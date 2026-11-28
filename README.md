@@ -17,7 +17,7 @@ free tiers in parallel,<br>routing each sub-task to the model that fits it and t
 
 [Install](#install) · [Quick start](#quick-start) · [Commands](#commands) · [How it works](#how-it-works) · [Documentation](#documentation) · [Website](https://quota-boss.neocities.org)
 
-![A real Claude Code session: boss mode on, one feature task, the Opus boss hands the code to a GPT worker through Codex, re-runs the tests and says who did what (waiting parts sped up)](https://raw.githubusercontent.com/CrazyToto/quota-boss/main/docs/assets/demo.gif)
+![Illustration: one task in Claude Code with boss mode on. Opus plans four parts and runs them at once as subagents on Codex, Copilot, Gemini and the free Junie Lite, checks the result and shows who did what, while the status line shows each plan's limit](https://raw.githubusercontent.com/CrazyToto/quota-boss/main/docs/assets/demo.gif)
 
 </div>
 
