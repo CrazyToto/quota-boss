@@ -138,7 +138,7 @@ function largeWorkHint(input, deadline, paths = lib.getPaths()) {
   lib.writeJson(state, { key });
   return NUDGE + ' since the last prompt you wrote ' + work.lines + ' lines in ' + Math.max(work.files, 1) + '+ files yourself, with no worker and no route call.'
     + ' Unless this is CRITICAL, run node "' + lib.substituteHome('{{QUOTA_BOSS_HOME}}') + '/scripts/quota-boss.js" route --size large <category> <tier>'
-    + ' and hand the remaining work to that worker in one handover; that saves your quota.';
+    + ' and hand the remaining work, bundled with related medium jobs, to that worker in one handover; that saves your quota.';
 }
 function main() {
   try {
