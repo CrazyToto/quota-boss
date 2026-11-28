@@ -4,6 +4,14 @@ This format follows Keep a Changelog, and the project uses Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-11-28
+
+### Changed
+
+- `quota-boss savings` now counts your whole account by default, across all projects. `--project` limits it to the current project, and `--all` is still accepted. Claude, Codex and the journals each get their own scan budget, so busy Claude history no longer hides Codex work.
+- When the boss writes a large job itself (5 or more files or 200 or more lines since your last message) without a worker or a `route` call, a hook reminds it once per message to size the job with `quota-boss route --size large` and hand out the rest. It is a hint only and never blocks a tool.
+- New demo GIF and social preview: one session where the boss runs Codex and Haiku workers in parallel.
+
 ## [0.5.1] - 2026-11-28
 
 ### Added
