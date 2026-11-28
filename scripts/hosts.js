@@ -5,9 +5,10 @@ const lib = require('./lib');
 const START = '<!-- quota-boss:start -->';
 const END = '<!-- quota-boss:end -->';
 const RULES_LOADED = '[quota-boss] Boss rules loaded.';
-// PreToolUse: worker handover gate (Agent, Task) and the saved-output read guard (Read).
-const PRE_TOOL_MATCHER = 'Agent|Task|Read|Bash';
-const LEGACY_PRE_TOOL_MATCHERS = ['Agent|Task', 'Agent|Task|Read'];
+// PreToolUse: worker handover gate (Agent, Task), the saved-output read guard (Read), the runner heredoc rewrite (Bash)
+// and the large-job hint when the boss writes a large job itself (Write, Edit, MultiEdit, NotebookEdit).
+const PRE_TOOL_MATCHER = 'Agent|Task|Read|Bash|Write|Edit|MultiEdit|NotebookEdit';
+const LEGACY_PRE_TOOL_MATCHERS = ['Agent|Task', 'Agent|Task|Read', 'Agent|Task|Read|Bash'];
 function boot() {
   return lib.substituteHome(lib.readBounded(path.join(__dirname, '..', 'templates', 'BOOT.md'), 65536).trim());
 }

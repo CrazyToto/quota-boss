@@ -415,5 +415,5 @@ function savings(options = {}) {
   return formatReport(collect(settings), settings);
 }
 
-module.exports = { MAX_BYTES, MAX_FILES, DEFAULT_WEIGHTS, parseArgs, encodedProject, sameProject, reader, jsonLines,
+module.exports = { LARGE_FILES, LARGE_LINES, EDIT_TOOLS, bossWork, MAX_BYTES, MAX_FILES, DEFAULT_WEIGHTS, parseArgs, encodedProject, sameProject, reader, jsonLines,
   duration, weighted, PRICED_AS, price, claudeJob, codexJob, windowDelta, windowUse, collect, median, formatReport, savings };

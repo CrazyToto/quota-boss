@@ -95,6 +95,51 @@ function runnerRewrite(input, save = lib.savePrompt) {
   }
   return 'node "' + match[1] + '/scripts/' + match[2] + '.js"' + match[3] + ' --prompt-file ' + save(match[5] + '\n');
 }
+// The boss writing a large job itself is the biggest measured leak (savings --details): handing it out saves its quota.
+const NUDGE = '[quota-boss] Large job:';
+/** Tool calls since the last real user prompt, read from the transcript tail (a compaction starts a new task); null on a timeout. */
+function sincePrompt(file, deadline) {
+  const fd = lib.openRegular(file);
+  try {
+    const size = fs.fstatSync(fd).size, offset = Math.max(0, size - TAIL_BYTES);
+    const bytes = Buffer.alloc(Math.min(size, TAIL_BYTES));
+    const lines = bytes.subarray(0, fs.readSync(fd, bytes, 0, bytes.length, offset)).toString('utf8').split('\n');
+    if (offset) lines.shift();
+    const entries = [];
+    for (let i = lines.length - 1; i >= 0; i--) {
+      if (Date.now() > deadline) return null;
+      if (!lines[i].includes('"user"') && !lines[i].includes('tool_use') && !lines[i].includes('compact')) continue;
+      let line;
+      try { line = JSON.parse(lines[i]); } catch { continue; }
+      if (line?.subtype === 'compact_boundary' || line?.isCompactSummary === true) break;
+      if (line?.type === 'user' && !line.isMeta) {
+        const content = line.message?.content;
+        const text = typeof content === 'string' ? content : Array.isArray(content) && !content.some(b => b?.type === 'tool_result')
+          ? content.filter(b => b?.type === 'text').map(b => b.text).join('') : null;
+        if (text !== null && !/^\s*<(local-command|command-)/.test(text)) return { entries: entries.reverse(), prompt: line.uuid || String(i) };
+      }
+      if (line?.type === 'assistant') entries.push(line);
+    }
+    return { entries: entries.reverse(), prompt: 'start' };
+  } finally { fs.closeSync(fd); }
+}
+/** One hint per user prompt once the boss's own writes reach a large job without a worker or a route call. */
+function largeWorkHint(input, deadline, paths = lib.getPaths()) {
+  const savings = require('./savings');
+  if (!savings.EDIT_TOOLS.has(input?.tool_name) || typeof input.transcript_path !== 'string') return null;
+  const found = sincePrompt(input.transcript_path, deadline);
+  if (!found) return null;
+  const now = Date.now(), stamp = new Date(now).toISOString();
+  const pending = { type: 'assistant', timestamp: stamp, message: { content: [{ type: 'tool_use', id: 'pending', name: input.tool_name, input: input.tool_input || {} }] } };
+  const work = savings.bossWork([...found.entries, pending], { now: now + 1000, days: 1 });
+  if (work.delegated || work.routed || work.files < savings.LARGE_FILES && work.lines < savings.LARGE_LINES) return null;
+  const state = path.join(paths.quotaBossHome, 'large-hint.json'), key = String(input.session_id || '') + '|' + found.prompt;
+  if (lib.readJson(state, {})?.key === key) return null;
+  lib.writeJson(state, { key });
+  return NUDGE + ' since the last prompt you wrote ' + work.lines + ' lines in ' + Math.max(work.files, 1) + '+ files yourself, with no worker and no route call.'
+    + ' Unless this is CRITICAL, run node "' + lib.substituteHome('{{QUOTA_BOSS_HOME}}') + '/scripts/quota-boss.js" route --size large <category> <tier>'
+    + ' and hand the remaining work to that worker in one handover; that saves your quota.';
+}
 function main() {
   try {
     const deadline = Date.now() + 3000;
@@ -111,6 +156,11 @@ function main() {
       return;
     }
     const project = lib.findProjectConfig(input?.cwd);
+    if (require('./savings').EDIT_TOOLS.has(input?.tool_name)) {
+      const hint = project.enabled && project.host === 'claude-code' && largeWorkHint(input, deadline);
+      if (hint) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: hint } }));
+      return;
+    }
     if (!project.enabled || project.host !== 'claude-code' || project.rules !== 'tiny') return;
     const agents = fs.readdirSync(path.join(__dirname, '..', 'agents'), { withFileTypes: true })
       .filter(entry => entry.isFile() && entry.name.endsWith('.md')).map(entry => entry.name.slice(0, -3));
@@ -127,4 +177,4 @@ if (require.main === module) {
   process.stdout.on('error', () => {});
   main();
 }
-module.exports = { main, loaded, savedOutputReason, runnerRewrite, TAIL_BYTES, SAVED_OUTPUT_BYTES, DENY_LIMIT };
+module.exports = { main, loaded, sincePrompt, largeWorkHint, NUDGE, savedOutputReason, runnerRewrite, TAIL_BYTES, SAVED_OUTPUT_BYTES, DENY_LIMIT };

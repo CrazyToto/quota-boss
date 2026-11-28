@@ -256,6 +256,35 @@ test('read guard turns a whole read of a large saved output into a targeted one'
   }
 });
 
+test('large-job hint fires once per prompt when the boss writes 200+ lines itself, never after a worker or route call', () => {
+  enable();
+  const now = new Date().toISOString();
+  const edit = (id, lines) => ({ type: 'assistant', timestamp: now, message: { content: [{ type: 'tool_use', id, name: 'Edit',
+    input: { file_path: path.join(project, id + '.js'), new_string: Array(lines).fill('x').join('\n') } }] } });
+  const bash = (id, command) => ({ type: 'assistant', timestamp: now, message: { content: [{ type: 'tool_use', id, name: 'Bash', input: { command } }] } });
+  const ask = (text, uuid) => ({ type: 'user', uuid, message: { content: text } });
+  const result = { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 'a', content: 'ok' }] } };
+  const call = (file, lines = 20, session = 's1') => invoke(agent.main, JSON.stringify({ cwd: project, session_id: session, transcript_path: file,
+    tool_name: 'Edit', tool_input: { file_path: path.join(project, 'next.js'), new_string: Array(lines).fill('y').join('\n') } })).stdout;
+  // Lines before the last prompt belong to an earlier task.
+  assert.equal(call(transcript([edit('a', 190), ask('next task', 'p1'), edit('b', 100)])), '');
+  const big = transcript([ask('task', 'p2'), edit('a', 150), result, edit('b', 40)]);
+  const hint = JSON.parse(call(big)).hookSpecificOutput;
+  assert.equal(hint.hookEventName, 'PreToolUse');
+  assert.equal(hint.permissionDecision, undefined);
+  assert.match(hint.additionalContext, /^\[quota-boss\] Large job: .*210 lines.*route --size large/);
+  assert.equal(call(big), '', 'only once per prompt');
+  assert.notEqual(call(big, 20, 's2'), '', 'another session gets its own hint');
+  const routed = 'node "' + lib.substituteHome('{{QUOTA_BOSS_HOME}}') + '/scripts/quota-boss.js" route --size large implementation normal';
+  for (const done of [bash('r', routed), { type: 'assistant', timestamp: now, message: { content: [{ type: 'tool_use', id: 'w', name: 'Agent', input: {} }] } }]) {
+    assert.equal(call(transcript([ask('task', 'p3'), done, edit('a', 250)]), 20, 's3'), '');
+  }
+  enable({ enabled: false });
+  assert.equal(call(transcript([ask('task', 'p4'), edit('a', 250)]), 20, 's4'), '');
+  enable({ host: 'codex' });
+  assert.equal(call(transcript([ask('task', 'p5'), edit('a', 250)]), 20, 's5'), '');
+});
+
 test('worker gate ignores other agents, disabled boss and other hosts, and gates an old stored full rules field', () => {
   const file = transcript([]);
   enable({ rules: 'tiny' });
