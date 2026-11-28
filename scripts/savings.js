@@ -5,16 +5,18 @@ const path = require('node:path');
 const lib = require('./lib');
 const latency = require('./latency');
 const MAX_BYTES = 32 * 1024 * 1024;
-const MAX_FILES = 2000;
+const MAX_FILES = 5000;
+const MAX_ENTRIES = 50000;
 const DEFAULT_WEIGHTS = {
   claude: { input: 1, cache_creation: 1.25, cache_read: 0.1, output: 5 },
   codex: { input: 1, cached: 0.1, output: 8 }
 };
 
 function parseArgs(args, usage) {
-  let days = 30, all = false, details = false, seenDays = false;
+  // Account-wide by default; --project narrows to this project, --all stays accepted.
+  let days = 30, all = true, details = false, seenDays = false, scope = false;
   for (let i = 0; i < args.length; i++) {
-    if (args[i] === '--all' && !all) all = true;
+    if ((args[i] === '--all' || args[i] === '--project') && !scope) { all = args[i] === '--all'; scope = true; }
     else if (args[i] === '--details' && !details) details = true;
     else if (args[i] === '--days' && !seenDays && /^[1-9]\d{0,2}$/.test(args[i + 1]) && Number(args[i + 1]) <= 365) {
       days = Number(args[++i]); seenDays = true;
@@ -32,8 +34,8 @@ function sameProject(name, root, platform = process.platform) {
   return platform === 'win32' ? name.toLowerCase() === expected.toLowerCase() : name === expected;
 }
 
-// Share one budget across transcripts, sidecars and journals. Directory entries are
-// bounded too, so an unrelated tree cannot make a report scan indefinitely.
+// Each source (Claude, Codex, journals) gets its own budget, so a large Claude
+// history cannot crowd out Codex. Directory entries are bounded too.
 function reader() {
   let files = 0, entries = 0;
   return {
@@ -48,7 +50,7 @@ function reader() {
         lib.checkParents(path.join(dir, '_'));
         handle = fs.opendirSync(dir);
         let entry;
-        while (entries < MAX_FILES && (entry = handle.readSync())) {
+        while (entries < MAX_ENTRIES && (entry = handle.readSync())) {
           entries++;
           if (!entry.isSymbolicLink()) result.push(entry);
         }
@@ -187,7 +189,7 @@ function codexJob(entries, role, options) {
 
 function collect(options) {
   const { paths, root, all, platform, now, days, config } = options;
-  const io = reader(), jobs = [];
+  const io = reader(), codexIo = reader(), journalIo = reader(), jobs = [];
   let jobId = 0;
   const addJob = records => {
     for (const record of records) jobs.push({ ...record, jobId });
@@ -215,7 +217,7 @@ function collect(options) {
     }
   }
   function codexWalk(dir, depth, parts) {
-    for (const entry of io.list(dir, true)) {
+    for (const entry of codexIo.list(dir, true)) {
       const file = path.join(dir, entry.name);
       if (entry.isDirectory() && depth < 3 && /^\d+$/.test(entry.name)) {
         const next = [...parts, Number(entry.name)];
@@ -224,7 +226,7 @@ function collect(options) {
         codexWalk(file, depth + 1, next);
       }
       else if (entry.isFile() && /^rollout-.*\.jsonl$/.test(entry.name)) {
-        const text = io.read(file);
+        const text = codexIo.read(file);
         if (!text) continue;
         try {
           const role = isInteractiveCodexLog(file, text.split('\n', 1)[0]) ? 'boss' : 'worker:codex-exec';
@@ -241,12 +243,12 @@ function collect(options) {
   // readUsage can compact (write) its journal. Reuse its validator with a
   // strictly read-only bounded reader instead. Runs mirror readRuns' validation
   // and 30-day retention, while allowing injected paths and the same file cap.
-  const usage = jsonLines(io.read(paths.usageFile || path.join(paths.quotaBossHome, 'usage.jsonl')))
+  const usage = jsonLines(journalIo.read(paths.usageFile || path.join(paths.quotaBossHome, 'usage.jsonl')))
     .filter(e => lib.validUsage(e) && inWindow(e.t, now, days) && !['claude', 'codex'].includes(e.provider));
-  const runs = jsonLines(io.read(path.join(paths.quotaBossHome, 'runs.jsonl')))
+  const runs = jsonLines(journalIo.read(path.join(paths.quotaBossHome, 'runs.jsonl')))
     .filter(e => e.ok === true && Number.isFinite(e.seconds) && e.seconds > 0 && typeof e.model === 'string'
       && lib.TIERS.includes(e.tier) && inWindow(e.t, now, Math.min(days, latency.MAX_DAYS)));
-  const outcomes = jsonLines(io.read(paths.outcomesFile || path.join(paths.quotaBossHome, 'outcomes.jsonl')))
+  const outcomes = jsonLines(journalIo.read(paths.outcomesFile || path.join(paths.quotaBossHome, 'outcomes.jsonl')))
     .filter(e => lib.validOutcome(e) && !e.bench && inWindow(e.t, now, Math.min(days, 90)));
   return { jobs, usage, runs, outcomes };
 }
@@ -407,7 +409,7 @@ function details(data, bosses, workers, total) {
 }
 function savings(options = {}) {
   const project = options.root ? null : lib.findProjectConfig();
-  const settings = { days: 30, all: false, now: Date.now(), paths: lib.getPaths(), platform: process.platform,
+  const settings = { days: 30, all: true, now: Date.now(), paths: lib.getPaths(), platform: process.platform,
     root: project?.file ? project.directory : process.cwd(), ...options };
   settings.config = options.config || lib.loadConfig(project || undefined);
   return formatReport(collect(settings), settings);

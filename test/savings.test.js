@@ -221,8 +221,10 @@ test('empty report, stable ordering, compact totals, boss estimate and no sensit
 });
 
 test('argument parser accepts either flag order and rejects every unsupported form with USAGE', () => {
-  assert.deepEqual(savings.parseArgs([], 'USAGE'), { days: 30, all: false, details: false });
-  assert.deepEqual(savings.parseArgs(['--details', '--days', '3'], 'USAGE'), { days: 3, all: false, details: true });
+  assert.deepEqual(savings.parseArgs([], 'USAGE'), { days: 30, all: true, details: false });
+  assert.deepEqual(savings.parseArgs(['--project'], 'USAGE'), { days: 30, all: false, details: false });
+  assert.throws(() => savings.parseArgs(['--project', '--all'], 'USAGE'), /USAGE/);
+  assert.deepEqual(savings.parseArgs(['--details', '--days', '3'], 'USAGE'), { days: 3, all: true, details: true });
   for (const args of [['--all', '--days', '7'], ['--days', '7', '--all']]) assert.deepEqual(savings.parseArgs(args, 'USAGE'), { days: 7, all: true, details: false });
   for (const args of [['--days'], ['--days', '0'], ['--days', '-1'], ['--days', '1.5'], ['--days', '366'], ['--days', 'NaN'], ['--days', '01'], ['--wat'], ['extra'], ['--all', '--all'], ['--details', '--details'], ['--details=1'], ['--days', '7', '--days', '8']]) {
     assert.throws(() => savings.parseArgs(args, 'USAGE'), /^Error: USAGE$/);
@@ -243,7 +245,7 @@ test('CLI uses isolated home paths, both flag orders and no writes', t => {
   assert.equal(fs.existsSync(f.paths.quotaBossHome), false);
 });
 
-test('shared scan budget never reads more than 2000 files', t => {
+test('scan budget never reads more than MAX_FILES files', t => {
   const f = fixture(t), io = savings.reader();
   const file = f.write(path.join(f.dir, 'small'), { safe: true });
   for (let i = 0; i < savings.MAX_FILES; i++) assert.ok(io.read(file));
