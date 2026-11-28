@@ -4,8 +4,9 @@
 
 # Quota Boss
 
-**A multi-model orchestrator for your coding agent: a boss that hands each sub-task to the cheapest model that can
-do it,<br>across the subscriptions you already pay for and the free AI offers you choose.**
+**Use all your AI subscriptions at once, in one coding session.**<br>
+Your best model is the boss: it plans, then runs subagents on Claude, ChatGPT / Codex, Copilot, Gemini, Grok and
+free tiers in parallel,<br>routing each sub-task to the model that fits it and the plan that still has room.
 
 [![npm](https://img.shields.io/npm/v/quota-boss.svg)](https://www.npmjs.com/package/quota-boss)
 [![Tests](https://img.shields.io/github/actions/workflow/status/CrazyToto/quota-boss/ci.yml?branch=main&label=tests)](https://github.com/CrazyToto/quota-boss/actions/workflows/ci.yml)
@@ -20,14 +21,19 @@ do it,<br>across the subscriptions you already pay for and the free AI offers yo
 
 </div>
 
-Quota Boss is a harness around **Claude Code** or **Codex**: it adds the rules, the workers and the live quota numbers
-that turn your agent into an orchestrator. Your best model plans, decides and checks the results. Everything else goes
-to a cheaper model on one of your subscriptions (**Claude**, **ChatGPT / Codex**, **GitHub Copilot**, **Grok**,
+Most people pay for two or three AI plans and use one at a time, while the others sit idle. Quota Boss puts them all
+to work on the same task. It is a harness around **Claude Code** or **Codex**: it adds the rules, the workers and the
+live quota numbers that turn your agent into an orchestrator. Your best model plans, decides and checks the results.
+Everything else goes, often at the same time, to a subagent on one of your subscriptions (**Claude**, **ChatGPT / Codex**, **GitHub Copilot**, **Grok**,
 **Google Antigravity / Gemini**, **JetBrains AI**), to **Perplexity** for research, or to a free offer such as
 **Junie Lite**, **Devin's free model** or a local model you have switched on. When a free route is about as likely to succeed as a paid
 worker, it gets the job, so your paid limits last longer. An untested free route gets a few small jobs to prove itself;
 its own results decide after that.
 
+- **All your plans work at once.** One task can use Claude, Codex, Copilot and a free model side by side, each on
+  the part it does best, instead of you switching tools or picking one provider per prompt.
+- **It orchestrates, not just routes.** The boss splits the task, hands out the parts as subagents, runs independent
+  parts in parallel, checks every result and keeps the hard decisions for itself.
 - **It saves Claude where it counts.** On a large benchmark task with the Claude 5-hour limit 75% used, the boss used
   about a third less Claude for the same hidden test results ([numbers](#does-it-pay-off)).
 - **It picks the model for each job.** Every pick weighs how important the task is, how good each model is at that

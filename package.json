@@ -1,7 +1,7 @@
 {
   "name": "quota-boss",
   "version": "0.5.1",
-  "description": "Multi-model orchestrator and harness for Claude Code and Codex: the boss routes each sub-task across your Claude, ChatGPT/Codex, Copilot, Grok, Gemini and Perplexity subscriptions and optional free AI offers by task importance, model quality and remaining quota.",
+  "description": "Use all your AI subscriptions at once in Claude Code and Codex: a boss model plans and orchestrates subagents on Claude, ChatGPT/Codex, Copilot, Gemini, Grok, Perplexity and optional free AI offers in parallel, routing each sub-task by task importance, model quality and remaining quota.",
   "license": "MIT",
   "engines": {
     "node": ">=18"

@@ -196,7 +196,7 @@ function denied(file) {
   // The temp install path changes the rules' length, so expect whichever form the limit allows for this path.
   if (JSON.stringify(expected).length > agent.DENY_LIMIT) expected = 'Load the boss rules first: run node "' + lib.substituteHome('{{QUOTA_BOSS_HOME}}')
     + '/scripts/quota-boss.js" rules --host claude-code, then send this job again in the handover form from these rules.';
-  assert.ok(JSON.stringify(result.stdout).length < 10000);
+  assert.ok(result.stdout.length < 10000, 'denial is ' + result.stdout.length + ' characters');
   assert.deepEqual(JSON.parse(result.stdout), { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: expected } });
 }
 test('worker gate denies absent or pre-compaction markers, and allows markers after either boundary', t => {
