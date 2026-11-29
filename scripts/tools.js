@@ -250,6 +250,13 @@ function enabledIds(config) {
 }
 
 const check = (ids, options) => { const d = context(options); return ids.map(id => inspect(id, d)); };
+/** How to install a tool that is not on PATH, without starting anything; null when it is there or unknown. */
+function installHint(id, options) {
+  const d = context(options);
+  if (!Object.hasOwn(REGISTRY, id) || d.find(REGISTRY[id].binary)) return null;
+  const item = inspect(id, d);
+  return item.state === 'manual' ? item.source + ' (' + item.note + ')' : item.command + ' (' + item.source + ')';
+}
 const INSTALLABLE = new Set(['missing', 'outdated', 'broken']);
 const installable = items => items.filter(item => INSTALLABLE.has(item.state));
 
@@ -532,4 +539,4 @@ function command(args, config, options) {
   throw new Error('Usage: quota-boss tools | tools install <id...> | tools logins');
 }
 
-module.exports = { REGISTRY, enabledIds, check, installable, report, install, offerRemoval, readInstalled, logins, pendingLogins, runLogin, closeLogin, finishLogin, activate, storedKeys, runKeyLogin, openPage, command, isWingetTarget, isWingetPackageTarget, managerEnv };
+module.exports = { REGISTRY, enabledIds, check, installHint, installable, report, install, offerRemoval, readInstalled, logins, pendingLogins, runLogin, closeLogin, finishLogin, activate, storedKeys, runKeyLogin, openPage, command, isWingetTarget, isWingetPackageTarget, managerEnv };

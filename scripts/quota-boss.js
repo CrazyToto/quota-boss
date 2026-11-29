@@ -238,7 +238,10 @@ function useCommand(command, rest, { interactive = !!(process.stdin.isTTY && pro
     const gated = definition.evidence === 'docs' && !free;
     if (noTest) return output + (gated ? '\nSelf-test skipped: run ' + lib.selfCommand('providers test ' + id) + ' before it gets work.' : '');
     const tool = tools.enabledIds({ providers: { providers: { [id]: { ...definition, enabled: true } } } })[0];
-    if (!interactive) return output + '\nTo finish, run ' + lib.selfCommand('use ' + id + ' on') + ' in a terminal.';
+    if (!interactive) {
+      const hint = tool && tools.installHint(tool, toolsOptions);
+      return output + (hint ? '\nIts CLI is not installed yet. Install it with: ' + hint : '') + '\nTo finish, run ' + lib.selfCommand('use ' + id + ' on') + ' in a terminal.';
+    }
     const { selfTest, validSelfTest } = require('./self-test');
     const enabled = lib.loadConfig({});
     const models = Object.entries(enabled.models.models).filter(([, model]) => model.pool === id && model.enabled !== false);

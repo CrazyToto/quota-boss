@@ -309,6 +309,13 @@ test.describe('capability CLI and enabling self-tests', () => {
     assert.deepEqual(calls, []);
     assert.deepEqual(lib.readUsage().entries, []);
   });
+  test('non-terminal provider on names the install when its CLI is missing', t => {
+    const calls = fakeCli(t);
+    t.mock.method(lib, 'findExecutable', name => ['git', 'grok'].includes(name) ? null : process.execPath);
+    const text = cli.run(['use', 'grok', 'on'], { interactive: false });
+    assert.match(text, /\nIts CLI is not installed yet\. Install it with: https:\/\/github\.com\/xai-org\/grok-build \(official script; paste this into a terminal yourself: (irm|curl) [^\n]+\)\nTo finish, run /);
+    assert.deepEqual(calls, []);
+  });
   test('--no-test leaves the provider enabled and gated without any calls', t => {
     const calls = fakeCli(t);
     const text = cli.run(['use', 'grok', 'on', '--no-test']);
