@@ -40,6 +40,7 @@ const EFFORT_COST_BY_MODEL = {
 };
 const finite = (value, fallback) => typeof value === 'number' && Number.isFinite(value) ? value : fallback;
 const positive = (value, fallback) => Math.max(0.000001, finite(value, fallback));
+const micro = value => Math.round(value * 1e6) / 1e6;
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
 /** The model the boss runs on. When the host does not say, assume the model a boss would sensibly use. */
@@ -430,11 +431,11 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
           const bossSide = (fixed + perSize * s) * B + rework
             + (usesRelay(c.via, settings.host) ? relayCost : 0) + (c.pool === bossPool ? worker : 0);
           const total = bossSide + (c.pool === bossPool ? 0 : worker);
-          // Rounded to a microsecond so floating-point noise cannot cross the limit.
-          const extraSeconds = Math.round((handoverSeconds + s * (c.seconds ?? workSeconds) - s * (own.seconds ?? bossSeconds)) * 1e6) / 1e6;
+          // Time and limit are rounded to a microsecond so floating-point noise cannot cross the limit.
+          const extraSeconds = micro(handoverSeconds + s * (c.seconds ?? workSeconds) - s * (own.seconds ?? bossSeconds));
           const r = relief(c);
           const cMargin = margin + (idleMargin - margin) * r;
-          const cSeconds = maxExtraSeconds + (savingSeconds - maxExtraSeconds) * Math.min(1, 2 * r);
+          const cSeconds = micro(maxExtraSeconds + (savingSeconds - maxExtraSeconds) * Math.min(1, 2 * r));
           c.gate = { size, bossSide, total, selfCost, extraSeconds, ...(r ? { idle: r } : {}) };
           if (bossSide > cMargin * selfCost || total > (c.pool === bossPool ? cMargin : maxTotalRatio) * selfCost)
             c.reason = 'lost: handover costs more than it saves (' + size + ')';
