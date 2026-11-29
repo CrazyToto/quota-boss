@@ -235,6 +235,15 @@ test('a run time logged with its job size counts once, not again scaled by the g
   const c = worker(run({ runs: edge, models: timeModels, size: 'large' }));
   close(c.gate.extraSeconds, 300);
   assert.doesNotMatch(c.reason, /too slow/);
+  // Floating-point noise does not cross a limit: 50 + 0.1 * 144 - 0.1 * 344 is 30.000000000000007 unrounded.
+  const noise = [...Array.from({ length: 3 }, () => ({ ...runs[0], size: 'medium', seconds: 144 })), ...Array.from({ length: 3 }, () => ({ ...runs[0], model: 'boss', size: 'medium', seconds: 344 }))];
+  const tenth = { ...thresholds.gate, size: { ...thresholds.gate?.size, small: 0.1 } };
+  assert.equal(worker(run({ runs: noise, models: timeModels, size: 'small', thresholds: { ...thresholds, gate: tenth } })).gate.extraSeconds, 30);
+  // A zero or negative unit falls back to the default instead of dividing run times by almost nothing.
+  for (const bad of [0, -1]) {
+    const zero = { ...thresholds.gate, size: { ...thresholds.gate?.size, medium: bad } };
+    assert.equal(worker(run({ runs: noise, models: timeModels, thresholds: { ...thresholds, gate: zero } })).seconds, 144);
+  }
 });
 
 test('below-minimum or unusable boss gives no gate', () => {

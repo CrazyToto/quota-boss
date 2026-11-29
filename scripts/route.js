@@ -260,7 +260,8 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
   host = 'claude-code', allowTrainingProviders = false, history = {}, selfTests = {}, trials = {}, probes = {}, outcomes = [], runs = [], now = 0, previousPool = null, providers = BUILTIN_PROVIDERS, caps, bossModel = null, size = null, bossEffort = null, needs = [], context: contextTokens = null, findExecutable = lib.findExecutable, codexModels = null } = {}) {
   if (!['small', 'medium', 'large'].includes(size)) size = null;
   // Run times are compared per medium job, with the same work units the handover gate scales them by.
-  const sizeUnits = Object.fromEntries(Object.keys(SIZE_UNITS).map(key => [key, positive(thresholds.gate?.size?.[key], SIZE_UNITS[key])]));
+  // A missing, zero or negative unit falls back to the default for that size.
+  const sizeUnits = Object.fromEntries(Object.keys(SIZE_UNITS).map(key => [key, finite(thresholds.gate?.size?.[key], 0) > 0 ? finite(thresholds.gate.size[key], 0) : SIZE_UNITS[key]]));
   if (!['low', 'medium', 'high', 'xhigh', 'max'].includes(bossEffort)) bossEffort = null;
   if (caps) providers = { ...providers, caps: tightenCaps(providers.caps ?? {}, caps) };
   const context = providerContext(providers, limits, history);
@@ -429,7 +430,8 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
           const bossSide = (fixed + perSize * s) * B + rework
             + (usesRelay(c.via, settings.host) ? relayCost : 0) + (c.pool === bossPool ? worker : 0);
           const total = bossSide + (c.pool === bossPool ? 0 : worker);
-          const extraSeconds = handoverSeconds + s * (c.seconds ?? workSeconds) - s * (own.seconds ?? bossSeconds);
+          // Rounded to a microsecond so floating-point noise cannot cross the limit.
+          const extraSeconds = Math.round((handoverSeconds + s * (c.seconds ?? workSeconds) - s * (own.seconds ?? bossSeconds)) * 1e6) / 1e6;
           const r = relief(c);
           const cMargin = margin + (idleMargin - margin) * r;
           const cSeconds = maxExtraSeconds + (savingSeconds - maxExtraSeconds) * Math.min(1, 2 * r);
