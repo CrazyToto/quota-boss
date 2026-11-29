@@ -22,7 +22,7 @@ Take <args> from $ARGUMENTS; empty means status. Only these forms are allowed:
 - route [--explain] [category] [tier]
 - providers [guide|show <id> [--model <registry-id>]|test <id> [--model <registry-id>] [--effort <level>]]
 - local [on <model>|off]
-- add-api [<preset>|<id> <provider/model> --trains <yes|no> [--free] [--budget <amount> <unit> <window>]]
+- add-api [<preset>|<id> <provider/model> --trains <yes|no> [--free|--plan] [--budget <amount> <unit> <window>]]
 - remove-api <id>
 - tools [install <id...>|logins]
 - savings [--days <1-365>] [--project] [--details]

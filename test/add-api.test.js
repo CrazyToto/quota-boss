@@ -276,6 +276,17 @@ test('a custom API needs a training answer and stores its budget', () => {
   assert.equal(saved(dir, 'models').models['acme-api'].cost, 2);
 });
 
+test('a custom API on a paid plan is a subscription, and --plan with --free is refused', () => {
+  const dir = home();
+  const both = cli(dir, 'add-api', 'go-kimi', 'opencode-go/kimi-k3', '--trains', 'yes', '--plan', '--free');
+  assert.notEqual(both.status, 0);
+  assert.match(both.stderr, /not both/);
+  const result = cli(dir, 'add-api', 'go-kimi', 'opencode-go/kimi-k3', '--trains', 'yes', '--plan');
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(saved(dir, 'providers').providers['go-kimi'].kind, 'subscription');
+  assert.equal(saved(dir, 'models').models['go-kimi-api'].cost, 2);
+});
+
 test('invalid names, models and budgets change nothing', () => {
   const dir = home();
   for (const args of [

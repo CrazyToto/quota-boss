@@ -37,7 +37,7 @@ const USAGES = {
   'rules': 'rules --host <host>',
   'doctor': 'doctor [--probe|--report]',
   'tools': 'tools [install <id...>|logins]',
-  'add-api': 'add-api [<preset>|<id> <provider/model> --trains <yes|no> [--free] [--budget <amount> <unit> <window>]]',
+  'add-api': 'add-api [<preset>|<id> <provider/model> --trains <yes|no> [--free|--plan] [--budget <amount> <unit> <window>]]',
   'remove-api': 'remove-api <id>',
   'local': 'local [on <model>|off]',
   'savings': 'savings [--days N] [--project] [--details]',

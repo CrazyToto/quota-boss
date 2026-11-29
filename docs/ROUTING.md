@@ -161,6 +161,15 @@ neither does a job the boss does itself.
   goes to that route. Trial counts and fails are kept in `state.json` apart from the rolling history, so they never expire;
   a new model id starts over. Tables mark a trial row `[trial: run route first]`, so a table from the session start is never used for it.
   A `trialMargin` of 0 turns trials off.
+- **Paid plan trial.** A plan the user already pays for (provider kind `subscription`, not Claude or Codex) gets the same
+  trivial trials until it has `probationPasses` verified passes, or it would never earn its first pass while Codex or a
+  Claude worker wins every job and its quota would expire unused. No trial while that plan's pool price is above
+  `tightPrice`, none for a pay-per-token API (kind `api`), and on an equal count a free route goes first.
+  For an hour after an untested paid plan fails in a category, the retry goes to the route that would have won, as
+  after a free trial; this hold reads only facts the fail cannot change, so it errs toward that route. A proven plan,
+  the would-be winner itself, or a plan kept out by settings, setup or its terms holds back nothing. On Claude Code a
+  CLI trial runs through the Haiku relay, so a failed trial costs that relay plus the fallback job, as a free trial does;
+  a passed one replaces a Claude worker job with the cheaper relay. `paidTrials: false` turns these off.
 
 ## 5. Effort and escalation ladder
 

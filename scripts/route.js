@@ -373,6 +373,7 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
           tried: learned.filter(e => e.model === model.id && e.category === category && (e.result === 'pass' || lib.failedHere(e))),
           ledger: (v => v && typeof v === 'object' && !Array.isArray(v) ? v : {})(trials && typeof trials === 'object' && Object.hasOwn(trials, model.id + '|' + category) ? trials[model.id + '|' + category] : null),
           free: model.cost === 0 && ['free', 'local'].includes(provider.kind) && !manual && model.pool !== bossPool,
+          paidPlan: provider.kind === 'subscription' && !manual && model.pool !== bossPool && !['claude', 'codex'].includes(model.pool),
           utility: Number.isFinite(price) ? P ** alpha / (jobCost * price + (usesRelay(method, settings.host) ? relayCost : 0))
             * speedFactor(seconds, tier, thresholds) * (thinEvidence ? clamp(finite(thresholds.thinEvidenceFactor, 0.75), 0.1, 1) : 1) : 0,
           seconds, ...(breakers.models.get(model.id)?.halfOpen ? { probe: true } : {}),
@@ -508,6 +509,7 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
       // route with verified passes. In each category a route gets at most probationPasses trial jobs and no trial after
       // a logged fail there; the least tried goes first, so free routes take turns. A failed trial costs one step: the
       // route that would have won is next on the ladder, with no extra effort step for the trial.
+      // Paid plans the user already pays for take the same trials, see paidTrials below.
       const trialMargin = clamp(finite(rule.trialMargin, 0.15), 0, 0.3);
       const settled = winner && winner.free && !winner.thinEvidence;
       if (original && !belowThreshold && tier === 'trivial' && trialMargin > 0 && original.via !== 'self' && !settled) {
@@ -518,14 +520,28 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
         // A free route that failed in this category within the hour means a retry may be under way: it goes to the
         // route that would have won, not to the next trial. New trials open again after that.
         // A specialist that cannot take this job (no matching --needs) is not the one being retried.
-        const retry = evaluated.some(c => c.free && (models.models[c.model]?.specialist !== true || eligible.includes(c))
+        // A plan the user already pays for gets trials too, or it never earns passes while Codex or a Claude worker
+        // wins every job and its quota expires unused. Only while that pool is not tight; free routes go first on a tie.
+        const paidTrials = rule.paidTrials !== false;
+        const tryable = c => c.free || paidTrials && c.paidPlan && c.thinEvidence && !(poolPrice(c.pool, limits, history,
+          { ...thresholds, idleDiscount: 0 }, now, modes) > positive(rule.tightPrice, 2));
+        // The guard reads only facts a failed trial cannot change: no quota, price, P or cooldown, so a trial whose call
+        // made its pool tight or lowered its P still sends the retry to the original, never to a second trial. Only a
+        // route kept out by settings, setup, its terms or this job's needs runs no retry; any other reason (cooldown,
+        // cap, gate, replaced by a newer model) still counts, so a new reason errs toward the original. A paid plan counts
+        // while it still takes trials and is not the route that would win anyway.
+        const kept = c => /^(lacks |context unknown|specialist|no CLI configured|CLI not installed|self-test needed|training provider blocked|manual |worker unavailable|probation|provider tos avoid|lost: same pool)/.test(c.reason || '');
+        const retried = c => c.free || paidTrials && c.paidPlan && c.thinEvidence && c !== original;
+        // A specialist without a matching --needs is kept out by its reason; minP is not checked, the fail lowers P.
+        const retry = evaluated.some(c => retried(c) && !kept(c)
           && failedAt(c) !== null && failedAt(c) > now - 3600000);
-        const open = c => c.free && c.P >= minimum && c.P >= original.P - trialMargin
+        // A paid plan that wins anyway needs no trial slot, so a free trial behind it still runs.
+        const open = c => tryable(c) && (c.free || c !== original) && c.P >= minimum && c.P >= original.P - trialMargin
           && count(c) < probation && !c.tried.some(lib.failedHere) && failedAt(c) === null;
         // During that hour an unproven free winner from free first is no fallback either: the retry goes to the original.
         if (retry && winner !== original && winner.thinEvidence) { winner = original; displaced = null; }
         const trial = retry ? null : eligible.filter(open)
-          .sort((a, b) => count(a) - count(b) || b.P - a.P || b.utility - a.utility || probabilityOrder(a, b, previousPool))[0];
+          .sort((a, b) => count(a) - count(b) || Number(b.free) - Number(a.free) || b.P - a.P || b.utility - a.utility || probabilityOrder(a, b, previousPool))[0];
         if (trial && trial !== original && trial !== winner) {
           displaced = original;
           winner = trial; trialRun = true;
@@ -536,11 +552,11 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
         if (candidate === winner) {
           candidate.won = true;
           candidate.reason = !Number.isFinite(candidate.price) ? 'won: critical self emergency fallback'
-            : belowThreshold ? 'won: best P below minP' : trialRun ? 'won: free trial, its own results decide next time'
+            : belowThreshold ? 'won: best P below minP' : trialRun ? 'won: ' + (candidate.free ? 'free' : 'paid plan') + ' trial, its own results decide next time'
               : freeFirst ? 'won: free and about as likely to succeed'
               : 'won: highest utility (2% ties: P, then previous pool)';
         } else if (!candidate.reason) {
-          candidate.reason = trialRun && candidate === displaced ? 'lost: a free trial took the job, this is the next step'
+          candidate.reason = trialRun && candidate === displaced ? 'lost: a ' + (winner.free ? 'free' : 'paid plan') + ' trial took the job, this is the next step'
             : candidate.P < minimum && !belowThreshold ? 'lost: below minP'
             : !eligible.includes(candidate) ? 'lost: critical self fallback required'
               : belowThreshold ? 'lost: lower P in threshold fallback' : 'lost: lower utility or tie-break';

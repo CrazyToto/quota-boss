@@ -147,7 +147,7 @@ pinned to the public registries, and environment overrides for them are removed 
 
 `quota-boss add-api` (or `/boss-add-api`) registers an API as a provider that runs through OpenCode, which keeps
 the key in its own credential store. `quota-boss add-api` alone lists the presets. For anything else:
-`add-api <id> <provider/model> --trains <yes|no> [--free] [--budget <amount> <calls|usd|tokens> <daily|weekly|monthly>]`.
+`add-api <id> <provider/model> --trains <yes|no> [--free|--plan] [--budget <amount> <calls|usd|tokens> <daily|weekly|monthly>]`.
 `--trains` has no default because only you can check that service's terms. `remove-api <id>` undoes it and only works
 on APIs added this way. Added models start with cautious scores and improve from recorded outcomes.
 Use an API key in OpenCode, never a subscription login: Anthropic and Google do not allow those in other tools.
@@ -276,7 +276,7 @@ get an account suspended. This is a summary from November 2026, not legal advice
 - **OpenCode Zen** needs no key. Quota Boss offers only DeepSeek V4.1 Flash, whose provider, [according to OpenCode](https://opencode.ai/docs/zen/),
   keeps no data and does not train on it. It is free for a limited time.
 - **OpenCode Go** is a paid OpenCode plan ($10 a month, [OpenCode Go](https://opencode.ai/docs/go/)). If you have it, add a model
-  as a custom API, for example `quota-boss add-api go-kimi opencode-go/kimi-k3 --trains yes` (say `no` only where OpenCode states that the model's
+  as a custom API, for example `quota-boss add-api go-kimi opencode-go/kimi-k3 --trains yes --plan` (say `no` only where OpenCode states that the model's
   provider does not train on your data), then sign in with
   `opencode auth login -p opencode-go` and the key from the OpenCode console. `opencode models` lists the `opencode-go/...` ids.
   Go blocks requests at its 5-hour, weekly and monthly limits unless Extra Usage is on, which bills credits; check it in

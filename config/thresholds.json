@@ -127,11 +127,12 @@
   },
   "thinEvidenceFactor": 0.75,
   "freeFirst": {
-    "$comment": "Outside critical work a free route (cost 0, provider kind free or local) replaces a paid worker when its P is at least that worker's P minus margin; tightMargin applies while that worker's raw pool price is above tightPrice (1 = no pressure, 4 = full). On trivial work a free route with fewer than probationPasses logged jobs and no fail in that category also takes the job within trialMargin, least tried first, until its own results decide. The boss doing a job itself is never replaced.",
+    "$comment": "Outside critical work a free route (cost 0, provider kind free or local) replaces a paid worker when its P is at least that worker's P minus margin; tightMargin applies while that worker's raw pool price is above tightPrice (1 = no pressure, 4 = full). On trivial work a free route with fewer than probationPasses logged jobs and no fail in that category also takes the job within trialMargin, least tried first, until its own results decide. A plan the user pays for (kind subscription, not Claude or Codex) gets the same trivial trials while its pool price is at most tightPrice; paidTrials false turns that off. The boss doing a job itself is never replaced.",
     "margin": 0.02,
     "tightMargin": 0.05,
     "tightPrice": 2,
-    "trialMargin": 0.15
+    "trialMargin": 0.15,
+    "paidTrials": true
   },
   "minEffort": {
     "architecture": "medium"

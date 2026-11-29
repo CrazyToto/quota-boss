@@ -11,6 +11,13 @@ const diagnostics = require('../scripts/diagnostics');
 const shipped = require('../config/providers.json').providers;
 const registry = require('../config/models.json').models;
 const root = path.join(__dirname, 'fixtures', 'fake-cli');
+// clearTimeout also clears an interval, so the runner can cancel this like a plain timer.
+const afterStart = (file, fn, started = Date.now()) => {
+  const handle = setInterval(() => {
+    if (fs.existsSync(file) || Date.now() - started > 20000) { clearInterval(handle); setTimeout(fn, 100); }
+  }, 20);
+  return handle;
+};
 const cases = { success: ['ok', null], 'bad-output': ['ok', null], 'partial-write': ['failed', null],
   timeout: ['timeout', 'fail'], 'auth-error': ['unavailable', 'unavailable'], 'rate-limit': ['limited', 'fail'], cancel: ['failed', null], 'no-change': ['no-work', 'fail'] };
 
@@ -38,7 +45,10 @@ test('every shipped CLI template against local executables', { concurrency: true
         findExecutable: command => { assert.equal(command, original.cli.command); return process.execPath; },
         gitStatus: () => fs.existsSync(output) ? fs.readFileSync(output, 'utf8') : 'before', now: () => (clock += 1000),
         recordRun: value => journals.timing.push(value), appendOutcome: value => journals.feedback.push(value), appendUsage: (...args) => journals.usage.push(args),
-        setTimeout: (fn, ms) => setTimeout(fn, ms === runner.TIMEOUT_MS ? (scenario === 'timeout' ? 500 : 30000) : 300),
+        // The timeout fires only once the fake CLI has started and written argv.json: under load Node can take
+        // longer than a fixed delay to start, and killing it earlier left no argv.json to check.
+        setTimeout: (fn, ms) => ms === runner.TIMEOUT_MS && scenario === 'timeout' ? afterStart(observed, fn)
+          : setTimeout(fn, ms === runner.TIMEOUT_MS ? 30000 : 300),
         spawn(file, args, options) {
           if (file !== process.execPath) throw new Error('No external executables permitted');
           // cli-run adds Junie's private JSON report file and Copilot's session id; everything else is the template.

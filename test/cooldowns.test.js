@@ -175,7 +175,8 @@ function routing(outcomes, now, probes = {}) {
   const models = { categories: ['mechanical'], models: {
     cp: { pool: 'copilot', label: 'Copilot A', cost: 0.1, scores: { mechanical: 8 } },
     cq: { pool: 'copilot', label: 'Copilot B', cost: 0.1, scores: { mechanical: 8 } } } };
-  return route({ models, providers, host: 'claude-code', outcomes, now, probes, findExecutable: () => process.execPath, codexModels: [] });
+  // Paid plan trials would hand the job to the less tried plan; these tests are about cooldowns and stickiness.
+  return route({ models, providers, host: 'claude-code', outcomes, now, probes, thresholds: { freeFirst: { paidTrials: false } }, findExecutable: () => process.execPath, codexModels: [] });
 }
 const reasonOf = (result, model) => result.candidates.find(c => c.model === model && c.tier === 'trivial').reason;
 

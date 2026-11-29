@@ -41,7 +41,7 @@ const PRESETS = Object.freeze({
     limit: 'free, no published limit' },
 });
 
-const USAGE = 'Usage: quota-boss add-api [<preset>|<id> <provider/model> --trains <yes|no> [--free] [--budget <amount> <calls|usd|tokens> <daily|weekly|monthly>]]';
+const USAGE = 'Usage: quota-boss add-api [<preset>|<id> <provider/model> --trains <yes|no> [--free|--plan] [--budget <amount> <calls|usd|tokens> <daily|weekly|monthly>]]';
 // Passed as one argument to OpenCode: must contain a provider and can never look like a flag.
 const MODEL_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*\/[A-Za-z0-9][A-Za-z0-9._:/-]{0,126}$/;
 
@@ -49,6 +49,8 @@ function parseCustom(id, model, flags) {
   const spec = { label: id, model, free: false, trains: undefined, windows: undefined };
   for (let i = 0; i < flags.length; i++) {
     if (flags[i] === '--free') spec.free = true;
+    // A plan the user already pays for (OpenCode Go): routed like the other subscriptions, never per-token billing.
+    else if (flags[i] === '--plan') spec.plan = true;
     else if (flags[i] === '--trains' && /^(yes|no)$/.test(flags[i + 1] || '')) spec.trains = flags[++i] === 'yes';
     else if (flags[i] === '--budget' && flags[i + 3] && !flags.slice(i + 1, i + 4).some(v => v.startsWith('--'))) {
       const [amount, unit, window] = flags.slice(i + 1, i + 4);
@@ -56,12 +58,13 @@ function parseCustom(id, model, flags) {
       i += 3;
     } else throw new Error(USAGE);
   }
+  if (spec.free && spec.plan) throw new Error('Use --free for a free offer or --plan for a plan you pay for, not both.');
   if (spec.trains === undefined) throw new Error('Say whether this API may train on your data: --trains yes or --trains no.');
   return spec;
 }
 
 function providerEntry(spec) {
-  return { label: spec.label, kind: spec.free ? 'free' : 'api', enabled: true, custom: true, tos: 'api', trainsOnData: spec.trains,
+  return { label: spec.label, kind: spec.free ? 'free' : spec.plan ? 'subscription' : 'api', enabled: true, custom: true, tos: 'api', trainsOnData: spec.trains,
     quota: spec.windows ? { source: 'counter', windows: spec.windows } : { source: 'none' }, worker: 'cli-worker',
     cli: { command: 'opencode', args: ['run', '-m', '{model}', '{prompt}'], defaultModel: spec.model } };
 }
@@ -96,7 +99,7 @@ function list() {
     ...Object.entries(PRESETS).flatMap(([id, p]) => ['- ' + id + ': ' + p.model + ', ' + p.limit + (p.trains ? ', may train on your data' : ''),
       ...(PROVIDER_HELP[id]?.warning ? ['    Warning: ' + PROVIDER_HELP[id].warning] : [])]),
     'Any other API that OpenCode supports:',
-    '  quota-boss add-api <your-name> <provider/model> --trains <yes|no> [--free] [--budget <amount> <calls|usd|tokens> <daily|weekly|monthly>]'].join('\n');
+    '  quota-boss add-api <your-name> <provider/model> --trains <yes|no> [--free|--plan] [--budget <amount> <calls|usd|tokens> <daily|weekly|monthly>]'].join('\n');
 }
 
 function add(args) {

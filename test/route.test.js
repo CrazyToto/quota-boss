@@ -368,6 +368,81 @@ test('free trial: an untested free route gets trivial work until its own results
   assert.notEqual(first, second);
   assert.ok(['relayed', 'other'].includes(second));
 });
+
+test('paid plan trial: a plan the user pays for earns its first passes instead of idling', () => {
+  const plan = { ...lib.BUILTIN_PROVIDERS.providers['kilo-free'], kind: 'subscription', enabled: true, trainsOnData: false,
+    quota: { source: 'counter', windows: { monthly: { budget: 100, unit: 'calls' } } } };
+  const free = { ...lib.BUILTIN_PROVIDERS.providers['kilo-free'], enabled: true, trainsOnData: false };
+  const providers = (extra = {}) => ({ ...lib.BUILTIN_PROVIDERS, providers: { ...lib.BUILTIN_PROVIDERS.providers, 'kilo-free': free, paid: plan, ...extra } });
+  const haiku = { pool: 'claude', label: 'Haiku', agentModel: 'haiku', cost: 0.25, scores: { mechanical: 8 } };
+  const models = (more = {}) => ({ categories: ['mechanical'], models: { 'claude-haiku-5-5': haiku,
+    planned: { pool: 'paid', label: 'Plan', cost: 0.25, scores: { mechanical: 7 } }, ...more } });
+  const at = (result, extra = {}) => ({ t: clock, model: 'planned', category: 'mechanical', tier: 'trivial', result, ...extra });
+  const pick = ({ outcomes = [], thresholds = {}, m = models(), p = providers(), used = 0, tier = 'trivial', trials = {} } = {}) => route({
+    models: m, providers: p, thresholds, outcomes, trials, now: clock,
+    limits: { ...limits(0, 0, 0, 0), paid: { windows: { monthly: { used_percent: used } } } } }).rows.find(row => row.tier === tier && row.category === 'mechanical');
+  const trial = pick();
+  assert.equal(trial.via, 'cli-worker:paid');
+  assert.equal(trial.reason, 'won: paid plan trial, its own results decide next time');
+  assert.deepEqual(trial.ladder.map(step => step.via), ['cli-worker:paid', 'haiku-worker']);
+  // Off by setting, never on normal work, not while the plan is tight, not after a fail, and not once proven.
+  assert.equal(pick({ thresholds: { freeFirst: { paidTrials: false } } }).via, 'haiku-worker');
+  assert.equal(pick({ tier: 'normal' }).via, 'haiku-worker');
+  assert.equal(pick({ used: 90 }).via, 'haiku-worker');
+  assert.equal(pick({ outcomes: [at('fail')] }).via, 'haiku-worker');
+  assert.equal(pick({ trials: { 'planned|mechanical': { n: 3 } } }).via, 'haiku-worker');
+  assert.notEqual(pick({ outcomes: [at('pass'), at('pass'), at('pass')] }).reason, 'won: paid plan trial, its own results decide next time');
+  // A pay-per-token API never gets a trial: it would cost money.
+  assert.equal(pick({ p: providers({ paid: { ...plan, kind: 'api' } }) }).via, 'haiku-worker');
+  // On an equal count an untested free route goes before the paid plan.
+  const both = models({ gratis: { pool: 'kilo-free', label: 'Free', cost: 0, scores: { mechanical: 6 } } });
+  assert.equal(pick({ m: both }).via, 'cli-worker:kilo-free');
+  assert.equal(pick({ m: both, trials: { 'gratis|mechanical': { n: 1 } } }).via, 'cli-worker:paid');
+  // A proven plan that fails once does not hold back the free route's trial for an hour.
+  const proven = { outcomes: [at('pass'), at('pass'), at('pass')], trials: { 'planned|mechanical': { n: 3, failed: clock - 60000 } } };
+  assert.equal(pick({ m: both, ...proven }).via, 'cli-worker:kilo-free');
+  // With paid trials off, a fresh fail of an untested plan does not block the free route's trial either.
+  const failed = { trials: { 'planned|mechanical': { n: 1, failed: clock - 60000 } } };
+  assert.equal(pick({ m: both, ...failed }).via, 'haiku-worker');
+  assert.equal(pick({ m: both, ...failed, thresholds: { freeFirst: { paidTrials: false } } }).via, 'cli-worker:kilo-free');
+  // A trial whose call made the plan tight still sends the retry to the original, not to another trial.
+  assert.equal(pick({ m: both, ...failed, used: 90 }).via, 'haiku-worker');
+  // Nor does a plan the training setting or its terms keep out.
+  assert.equal(pick({ m: both, ...failed, p: providers({ paid: { ...plan, tos: 'avoid' } }) }).via, 'cli-worker:kilo-free');
+  assert.equal(pick({ m: both, ...failed, p: providers({ paid: { ...plan, trainsOnData: true } }) }).via, 'cli-worker:kilo-free');
+  // A failed paid trial whose P has dropped sends the retry to the original, not to a second paid trial.
+  const second = models({ planned: { pool: 'paid', label: 'Plan', cost: 0.25, scores: { mechanical: 3 } }, other: { pool: 'paid2', label: 'Plan 2', cost: 0.25, scores: { mechanical: 7 } } });
+  assert.equal(pick({ m: second, p: providers({ paid2: plan }), ...failed }).via, 'haiku-worker');
+  assert.equal(pick({ m: second, p: providers({ paid2: plan }) }).via, 'cli-worker:paid2');
+  // A plan that would win anyway and just failed does not take the job back from free first.
+  const strong = models({ 'claude-haiku-5-5': { ...haiku, scores: { mechanical: 2 } }, planned: { pool: 'paid', label: 'Plan', cost: 0.25, scores: { mechanical: 9 } }, gratis: { pool: 'kilo-free', label: 'Free', cost: 0, scores: { mechanical: 8 } } });
+  assert.equal(pick({ m: strong, ...failed }).via, 'cli-worker:kilo-free');
+  // A plan that wins anyway takes no trial slot from a free route that already had one trial.
+  const ahead = models({ 'claude-haiku-5-5': { ...haiku, scores: { mechanical: 2 } }, planned: { pool: 'paid', label: 'Plan', cost: 0.25, scores: { mechanical: 9 } }, gratis: { pool: 'kilo-free', label: 'Free', cost: 0, scores: { mechanical: 7 } } });
+  assert.equal(pick({ m: ahead }).via, 'cli-worker:kilo-free');
+  assert.equal(pick({ m: ahead, trials: { 'gratis|mechanical': { n: 1 } } }).via, 'cli-worker:kilo-free');
+  // Codex and the boss pool are no paid plan trial, even with no passes yet.
+  for (const pool of ['codex', 'claude']) {
+    const row = pick({ m: models({ planned: { pool, label: 'Plan', cost: 0.25, scores: { mechanical: 7 } } }) });
+    assert.doesNotMatch(row.reason, /paid plan trial/);
+  }
+});
+test('paid plan trial: a failed trial whose P drops out of the race still sends the retry to the original', () => {
+  const now = 1e9, sub = { ...lib.BUILTIN_PROVIDERS.providers['kilo-free'], kind: 'subscription', enabled: true, trainsOnData: false, quota: { source: 'none' } };
+  const providers = { ...lib.BUILTIN_PROVIDERS, providers: { ...lib.BUILTIN_PROVIDERS.providers, paid: sub, other: sub } };
+  const models = { categories: ['mechanical'], models: {
+    'claude-haiku-5-5': { pool: 'claude', label: 'Haiku', agentModel: 'haiku', cost: 0.25, scores: { mechanical: 8 } },
+    'p-1': { pool: 'paid', label: 'P1', cost: 1, scores: { mechanical: 7 } }, 'p-2': { pool: 'paid', label: 'P2', cost: 1, scores: { mechanical: 7 } },
+    q: { pool: 'other', label: 'Q', cost: 1, scores: { mechanical: 6 } } } };
+  const fail = (model, tier, t) => ({ t, model, category: 'mechanical', tier, result: 'fail' });
+  const pick = (outcomes, trials, thresholds = {}) => route({ models, providers, outcomes, trials, thresholds, now, codexModels: [], findExecutable: () => process.execPath })
+    .rows.find(row => row.tier === 'trivial' && row.category === 'mechanical').via;
+  const before = [fail('p-2', 'normal', now - 7200000)];
+  assert.equal(pick(before, {}), 'cli-worker:paid');
+  const after = [...before, fail('p-1', 'trivial', now - 1)], ledger = { 'p-1|mechanical': { n: 1, failed: now - 1 } };
+  assert.equal(pick(after, ledger), 'haiku-worker');
+  assert.equal(pick(after, ledger, { freeFirst: { paidTrials: false } }), 'haiku-worker');
+});
 test('free trial: the lasting ledger keeps a used or failed trial closed and a retry goes to the original fallback', () => {
   const free = lib.BUILTIN_PROVIDERS.providers['kilo-free'];
   const providers = { ...lib.BUILTIN_PROVIDERS, providers: { ...lib.BUILTIN_PROVIDERS.providers,
@@ -751,7 +826,7 @@ function thinRoute(outcomes = [], thresholds = {}) {
     haiku: { pool: 'claude', agentModel: 'haiku', label: 'Haiku', cost: 0.25, scores: { implementation: 8 } },
     codex: { pool: 'codex', label: 'Codex', cost: 100, scores: { implementation: 8 } }
   } };
-  return route({ models, providers, outcomes, thresholds: { relayCost: { trivial: 0.047 }, ...thresholds }, now: clock, findExecutable: () => process.execPath });
+  return route({ models, providers, outcomes, thresholds: { relayCost: { trivial: 0.047 }, freeFirst: { paidTrials: false }, ...thresholds }, now: clock, findExecutable: () => process.execPath });
 }
 const freeCandidate = result => result.candidates.find(c => c.model === 'free' && c.tier === 'trivial');
 const trivialWinner = result => result.rows.find(c => c.tier === 'trivial').model;

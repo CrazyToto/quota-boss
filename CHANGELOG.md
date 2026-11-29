@@ -11,12 +11,15 @@ This format follows Keep a Changelog, and the project uses Semantic Versioning.
 
 ### Added
 
+- Plans you already pay for (Grok, Antigravity, JetBrains AI, Copilot, an OpenCode Go plan) now get a few trial jobs on trivial work, as free routes already did. Before, such a plan never earned its first pass while Codex or a Claude worker won every job, so its quota expired unused. No trial while that plan is tight, never for a pay-per-token API, and free routes go first. `paidTrials: false` in thresholds.json turns it off.
+- `add-api ... --plan` registers a model of a plan you pay for (for example OpenCode Go) as a subscription, so it is routed like the other plans and gets those trials.
 - Workers take the job size as its own flag, `--size small|medium|large`, next to the tier. A run logged with its size counts per medium job (a large one as a third of its time), so a few large jobs no longer make a model look slow for small ones, and the handover gate no longer counts a large job's time twice. A heredoc runner call with `--size` still gets its prompt-file rewrite. `codex-run` keeps a size passed as the tier (`--tier large`) as the size instead of dropping it.
 - Benchmark reports show how many runs passed every hidden check and the Claude cost per accepted run.
 - `quota-boss use <id> on` outside a terminal names the install command when the provider's CLI is missing, instead of only saying to finish in a terminal.
 
 ### Fixed
 
+- The provider contract test no longer fails under load: its timeout case waits until the fake CLI has started.
 - Codex workers no longer fail and restart when they pass a job size as tier (for example `--tier large`) or write the tier in capitals. `codex-run` lowercases the value and drops an unknown one with a note. `cli-run` still refuses it, because the value labels the logged result, but now names the valid values.
 
 ## [0.5.2] - 2026-11-28
