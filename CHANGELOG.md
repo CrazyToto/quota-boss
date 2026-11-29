@@ -7,6 +7,7 @@ This format follows Keep a Changelog, and the project uses Semantic Versioning.
 ### Changed
 
 - Learning trusts proven models more. A failure still counts almost twice while a model has few results, but that extra weight fades as results pile up, so a model that passes 90% of its jobs is now rated near 90% instead of being held at 82% for good. Untried models and the table with no history are unchanged. Set `failWeightDecay: false` in thresholds.json for the old rule.
+- The boss rules cut two repeat reads seen in benchmark sessions: on Claude Code a file the boss will change is opened with Read instead of `cat` first (Edit and Write need the Read anyway), and `verify --fresh` is only for CRITICAL work and the listed environment changes, so a passed check on NORMAL work is not run again.
 
 ### Added
 
