@@ -451,3 +451,17 @@ test passed in all runs.
 Every boss-on run handed the code to Codex, which the saving-mode table routes normal implementation to. Before the
 change no boss-on run delegated on the mixed task in saving mode (+11% on 2026-11-22). The boss-on runs took two to
 three times as long.
+
+### Claude Code: the large-job hint (2026-11-29)
+
+Release 0.5.2 moved the bundling advice from the rules into a hint that the router gives for large jobs. Normal mode,
+three runs per arm, mean Claude USD from the session logs. A run counts as accepted when every hidden test passed.
+
+| Task | Boss off | Boss on | Change | Accepted off / on | Claude USD per accepted, off / on | Codex per on run | Time on/off |
+|---|---|---|---|---|---|---|---|
+| Large | 0.890 | 0.629 | -29% | 3/3 / 3/3 | 0.890 / 0.629 | 0.160 | 1.4x |
+| Mixed | 0.455 | 0.467 | +3% | 3/3 / 3/3 | 0.455 / 0.467 | 0.094 | 2.3x |
+
+Every boss-on run handed one job to Codex. On the large task that saved about 29% Claude, close to the earlier large-job
+results. On the mixed task the Claude cost stayed within noise of working without boss mode (off runs spread from 0.377
+to 0.548), so the Codex share was extra work rather than replaced work there, and the runs took about twice as long.
