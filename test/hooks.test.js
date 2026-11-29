@@ -764,6 +764,9 @@ test('PreToolUse moves a runner heredoc into a prompt file and changes nothing e
   assert.equal(lib.takePrompt(name, 1024), body + '\n');
   assert.throws(() => lib.takePrompt(name, 1024), 'a prompt file is read once');
   assert.match(rewritten(cli(' --model gpt-6.2-sol --effort medium --sandbox workspace-write --cwd "sub dir"', body, 'QB_SPEC_EOF', 'codex-run') + '\n'), /codex-run\.js" --model gpt-6\.2-sol --effort medium --sandbox workspace-write --cwd "sub dir" --prompt-file qb-/);
+  // The job size is a runner flag too.
+  assert.match(rewritten(cli(' --model gpt-6.2-sol --tier normal --size large', body, 'QB_SPEC_EOF', 'codex-run')), /codex-run\.js" --model gpt-6\.2-sol --tier normal --size large --prompt-file qb-/);
+  assert.match(rewritten(cli(' --provider junie-lite --size small')), /cli-run\.js" --provider junie-lite --size small --prompt-file qb-/);
   const before = fs.readdirSync(lib.promptsDir()).length;
   // Anything else stays as it is for the normal permission check, and no file is written.
   for (const command of [

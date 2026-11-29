@@ -36,10 +36,10 @@ function parseArgs(argv) {
   if (!SANDBOXES.has(options.sandbox)) throw new Error('Invalid --sandbox (read-only or workspace-write only).');
   if (options.resume !== undefined && !/^[A-Za-z0-9-]{8,64}$/.test(options.resume)) throw new Error('Invalid --resume id.');
   // Category, tier and size only label the latency log, so a wrong label is dropped, not fatal. A job size passed as the
-  // tier ("--tier large") is kept as the size, so the run still counts for that size.
+  // tier ("--tier large") is kept as the size; without a real tier the run is logged but no median uses it.
   if (options.tier !== undefined && lib.SIZES.includes(options.tier.toLowerCase()) && options.size === undefined) {
     options.size = options.tier.toLowerCase();
-    process.stderr.write('codex-run: --tier ' + options.size + ' is a job size; recorded as --size ' + options.size + ' (tiers: ' + lib.TIERS.join(', ') + ').\n');
+    process.stderr.write('codex-run: --tier ' + options.size + ' is a job size, kept as --size ' + options.size + '; pass a tier too (' + lib.TIERS.join(', ') + ') so the run counts for timing.\n');
     delete options.tier;
   }
   for (const [key, list] of [['category', lib.CATEGORIES], ['tier', lib.TIERS], ['size', lib.SIZES]]) {

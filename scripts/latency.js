@@ -7,6 +7,8 @@ const TOLERANCE = { trivial: 120, normal: 600, critical: 1800 };
 const WEIGHT = { trivial: 0.5, normal: 0.25, critical: 0 };
 const MIN_SAMPLES = 3;
 const MAX_DAYS = 30;
+// Work units of a job size, as the handover gate counts them (thresholds.gate.size).
+const SIZE_UNITS = Object.freeze({ small: 0.3, medium: 1, large: 3 });
 
 function recordRun(entry) {
   try {
@@ -31,16 +33,17 @@ function readRuns(now = Date.now()) {
   });
 }
 
-/** Median run time of a model for a tier, from its category when that has enough runs; with a job size, from runs of
- * that size when those are enough, since a large job takes longer than a small one of the same tier. */
-function medianSeconds(runs, model, category, tier, size = null) {
+/** Median run time of a model for a tier per medium job, from its category when that has enough runs. A run logged with
+ * a job size counts as its time divided by that size's units, so small and large jobs pool into one estimate that the
+ * handover gate scales back by the size of the job at hand; a run without a size or with an unknown one counts as medium. */
+function medianSeconds(runs, model, category, tier, units = SIZE_UNITS) {
   const valid = (Array.isArray(runs) ? runs : []).filter(run => run?.model === model && run.tier === tier);
   const categorized = valid.filter(run => run.category === category);
-  let selected = categorized.length >= MIN_SAMPLES ? categorized : valid.length >= MIN_SAMPLES ? valid : [];
+  const selected = categorized.length >= MIN_SAMPLES ? categorized : valid;
   if (selected.length < MIN_SAMPLES) return null;
-  const sized = selected.filter(run => run.size === size);
-  if (size && sized.length >= MIN_SAMPLES) selected = sized;
-  const values = selected.map(run => run.seconds).sort((a, b) => a - b);
+  const unitOf = key => Number.isFinite(units?.[key]) && units[key] > 0 ? units[key] : SIZE_UNITS[key];
+  const unit = size => unitOf(typeof size === 'string' && Object.hasOwn(SIZE_UNITS, size) ? size : 'medium');
+  const values = selected.map(run => run.seconds / unit(run.size)).sort((a, b) => a - b);
   const middle = Math.floor(values.length / 2);
   return values.length % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2;
 }
@@ -55,4 +58,4 @@ function speedFactor(seconds, tier, thresholds = {}) {
   return ratio <= 1 ? 1 : 1 / (1 + weight * (ratio - 1));
 }
 
-module.exports = { TOLERANCE, WEIGHT, MIN_SAMPLES, MAX_DAYS, recordRun, readRuns, medianSeconds, speedFactor };
+module.exports = { TOLERANCE, WEIGHT, MIN_SAMPLES, MAX_DAYS, SIZE_UNITS, recordRun, readRuns, medianSeconds, speedFactor };

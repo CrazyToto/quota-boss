@@ -2,7 +2,7 @@
 
 const { CATEGORIES, TIERS, EFFORT_ORDER, sanitizeLabel, normalizeProject, computeModes, historySettings,
   recentOutcomes, unavailableModels, cooldowns, activeProbe, providerContext, QUOTA_WINDOWS, validProviderId, validCliModel, cliArgsForModel, BUILTIN_PROVIDERS, tightenCaps, bossScore, pickBoss, newerFirst, familyKey } = require('./lib');
-const { medianSeconds, speedFactor } = require('./latency');
+const { medianSeconds, speedFactor, SIZE_UNITS } = require('./latency');
 const lib = require('./lib');
 const { validSelfTest } = require('./self-test');
 const INPUTS = ['text', 'image', 'pdf', 'video', 'audio'];
@@ -259,6 +259,8 @@ function inheritScores(id, model, all = {}) {
 function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {},
   host = 'claude-code', allowTrainingProviders = false, history = {}, selfTests = {}, trials = {}, probes = {}, outcomes = [], runs = [], now = 0, previousPool = null, providers = BUILTIN_PROVIDERS, caps, bossModel = null, size = null, bossEffort = null, needs = [], context: contextTokens = null, findExecutable = lib.findExecutable, codexModels = null } = {}) {
   if (!['small', 'medium', 'large'].includes(size)) size = null;
+  // Run times are compared per medium job, with the same work units the handover gate scales them by.
+  const sizeUnits = Object.fromEntries(Object.keys(SIZE_UNITS).map(key => [key, positive(thresholds.gate?.size?.[key], SIZE_UNITS[key])]));
   if (!['low', 'medium', 'high', 'xhigh', 'max'].includes(bossEffort)) bossEffort = null;
   if (caps) providers = { ...providers, caps: tightenCaps(providers.caps ?? {}, caps) };
   const context = providerContext(providers, limits, history);
@@ -362,7 +364,7 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
           else if (!Number.isFinite(price)) reason = model.pool === 'claude' ? 'pool emergency' : 'pool exhausted';
         }
         const thinEvidence = !['claude', 'codex'].includes(model.pool) && model.passes < normalProbation;
-        const seconds = medianSeconds(runs, model.id, category, tier, size);
+        const seconds = medianSeconds(runs, model.id, category, tier, sizeUnits);
         const jobCost = Math.max(model.cost, 0.2) * effortCost(model, self ? bossEffort : effort, thresholds) * (method === 'claude-worker' ? freshCli : 1);
         return { tier, category, model: model.id, cliModel: model.cliModel || null, label: sanitizeLabel(model.label), pool: model.pool, via: method,
           inputs, capabilityReason, effort, ...(self ? { chargedEffort: bossEffort } : {}), P, prior: successProbability(model, category, tier, [], thresholds, now, effort), price, thinEvidence, jobCost,
@@ -384,7 +386,7 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
       }
       if (own && size) {
         const gate = thresholds.gate ?? {};
-        const s = positive(gate.size?.[size], { small: 0.3, medium: 1, large: 3 }[size]);
+        const s = sizeUnits[size];
         const margin = clamp(finite(gate.margin, 0.8), 0, 1);
         const maxTotalRatio = Math.max(1, finite(gate.maxTotalRatio, 1.3));
         // Only normal implementation was measured in the Claude Code saving-mode benchmark (docs/BENCHMARKS.md).
@@ -637,7 +639,7 @@ function formatTable(result, { ladder: withLadder = true } = {}) {
 function formatExplain(result) {
   const metric = value => Number.isFinite(value) ? value.toFixed(6) : 'Infinity';
   return (result.note ? result.note + '\n' : '') + result.candidates.map(c => c.tier + ' ' + c.category + ' ' + sanitizeLabel(c.label)
-    + ' P=' + metric(c.P) + ' price=' + metric(c.price) + ' utility=' + metric(c.utility) + ' | latency=' + (c.seconds === null ? '?' : c.seconds + 's') + ' | ' + c.reason + (c.thinEvidence ? ' | thin evidence' : '')
+    + ' P=' + metric(c.P) + ' price=' + metric(c.price) + ' utility=' + metric(c.utility) + ' | latency=' + (c.seconds === null ? '?' : Math.round(c.seconds) + 's') + ' | ' + c.reason + (c.thinEvidence ? ' | thin evidence' : '')
     + ' | inputs=' + c.inputs.join(',')
     + (c.chargedEffort ? ' | boss effort ' + c.chargedEffort : '')
     + (c.gate ? ' | gate ' + c.gate.size + ': ' + (c.via === 'self' ? 'self=' + c.gate.selfCost.toFixed(3)

@@ -31,15 +31,20 @@ test('median never mixes difficulty tiers and category needs three samples', () 
   assert.equal(latency.medianSeconds(runs.slice(0, 6), 'model', 'implementation', 'normal'), 20);
 });
 
-test('median prefers runs of the same job size once there are three', () => {
-  const sized = (seconds, size) => ({ ...run('model', 'implementation', 'normal', seconds), size });
-  const runs = [sized(10, 'small'), sized(20, 'small'), sized(30, 'small'), sized(300, 'large'), sized(400, 'large')];
-  assert.equal(latency.medianSeconds(runs, 'model', 'implementation', 'normal', 'small'), 20);
-  // Two large runs are too few, so all five count.
-  assert.equal(latency.medianSeconds(runs, 'model', 'implementation', 'normal', 'large'), 30);
-  runs.push(sized(500, 'large'));
-  assert.equal(latency.medianSeconds(runs, 'model', 'implementation', 'normal', 'large'), 400);
-  assert.equal(latency.medianSeconds(runs, 'model', 'implementation', 'normal'), 165);
+test('median counts sized runs per medium job, so job sizes pool instead of replacing the sample', () => {
+  const sized = (seconds, size) => ({ ...run('model', 'implementation', 'normal', seconds), ...(size ? { size } : {}) });
+  // small 0.3, medium 1, large 3 units: 30 / 0.3 = 100, 300 / 3 = 100, 600 / 3 = 200; unsized counts as medium.
+  const runs = [sized(30, 'small'), sized(300, 'large'), sized(600, 'large'), sized(80), sized(90, 'medium')];
+  assert.equal(latency.medianSeconds(runs, 'model', 'implementation', 'normal'), 100);
+  // Three slow large runs shift a large pooled sample only a little.
+  const many = [...Array.from({ length: 20 }, () => sized(100)), sized(570, 'large'), sized(600, 'large'), sized(630, 'large')];
+  assert.equal(latency.medianSeconds(many, 'model', 'implementation', 'normal'), 100);
+  // Configured units and unknown sizes: an unknown size counts as medium.
+  assert.equal(latency.medianSeconds([sized(400, 'large'), sized(400, 'large'), sized(400, 'huge')], 'model', 'implementation', 'normal', { large: 4 }), 100);
+  assert.equal(latency.medianSeconds([sized(400, 'large'), sized(400, 'large'), sized(400, 'huge')], 'model', 'implementation', 'normal'), 400 / 3);
+  // A configured medium unit counts for sized and unsized medium runs alike, and the median is not rounded.
+  assert.equal(latency.medianSeconds([sized(100), sized(100, 'medium'), sized(100)], 'model', 'implementation', 'normal', { medium: 2 }), 50);
+  assert.equal(latency.medianSeconds([sized(100), sized(101), sized(102), sized(103)], 'model', 'implementation', 'normal'), 101.5);
 });
 
 test('readRuns drops invalid, failed, old, future and oversized entries', () => {

@@ -59,7 +59,7 @@ test('successful run prints one status line with session id, truncates the repor
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qb-codex-run-'));
   const home = path.join(dir, 'home');
   fs.mkdirSync(home);
-  const result = exec(['--model', 'gpt-6.1-sol', '--sandbox', 'workspace-write', '--category', 'implementation', '--tier', 'normal'],
+  const result = exec(['--model', 'gpt-6.1-sol', '--sandbox', 'workspace-write', '--category', 'implementation', '--tier', 'normal', '--size', 'large'],
     { QUOTA_BOSS_CODEX_JS: fakeCodex(dir, 'ok'), QUOTA_BOSS_HOME: home });
   assert.equal(result.status, 0, result.stderr);
   const lines = result.stdout.trim().split('\n');
@@ -71,6 +71,10 @@ test('successful run prints one status line with session id, truncates the repor
   assert.equal(runs[0].model, 'gpt-6.1-sol');
   assert.equal(runs[0].ok, true);
   assert.equal(typeof runs[0].seconds, 'number');
+  assert.equal(runs[0].size, 'large');
+  assert.equal(exec(['--model', 'gpt-6.1-sol', '--tier', 'normal'], { QUOTA_BOSS_CODEX_JS: fakeCodex(dir, 'ok'), QUOTA_BOSS_HOME: home }).status, 0);
+  const second = fs.readFileSync(path.join(home, 'runs.jsonl'), 'utf8').trim().split('\n').map(JSON.parse)[1];
+  assert.equal(Object.hasOwn(second, 'size'), false);
 });
 
 test('usage limit is reported as FAILED with a feedback hint and non-zero exit', () => {

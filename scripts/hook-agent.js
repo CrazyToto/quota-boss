@@ -62,8 +62,8 @@ const RUNNER = /^node "([^"\n]+)\/scripts\/(cli-run|codex-run)\.js"((?: [^ "\n]+
 const TOKEN = / (--[a-z][a-z-]*|"[^"$`\\\n]*"|[A-Za-z0-9._:/@+=][A-Za-z0-9._:/@+=-]*)/y;
 // The flags each runner takes; true = no value. A command with any other flag stays as it is.
 const RUNNER_FLAGS = {
-  'cli-run': { provider: false, model: false, effort: false, category: false, tier: false, cwd: false, 'expect-changes': true },
-  'codex-run': { model: false, effort: false, sandbox: false, resume: false, category: false, tier: false, cwd: false, search: false },
+  'cli-run': { provider: false, model: false, effort: false, category: false, tier: false, size: false, cwd: false, 'expect-changes': true },
+  'codex-run': { model: false, effort: false, sandbox: false, resume: false, category: false, tier: false, size: false, cwd: false, search: false },
 };
 /** The same runner call with its heredoc moved to a prompt file, or null when the command is not exactly that form. */
 function runnerRewrite(input, save = lib.savePrompt) {

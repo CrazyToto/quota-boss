@@ -103,7 +103,11 @@ test('Claude validates the CLI model before launch and uses cliModel when presen
     assert.equal((await runner.run(['--provider', 'claude', '--model', CLAUDE_MODEL], h.deps)).code, 0);
     assert.equal(h.records.spawns[0].args[2], cliModel ?? CLAUDE_MODEL);
     assert.equal(h.records.timing[0].model, CLAUDE_MODEL);
+    assert.equal(Object.hasOwn(h.records.timing[0], 'size'), false);
   }
+  const sized = claudeHarness();
+  assert.equal((await runner.run(['--provider', 'claude', '--model', CLAUDE_MODEL, '--size', 'small'], sized.deps)).code, 0);
+  assert.equal(sized.records.timing[0].size, 'small');
 });
 
 test('Claude sends the full literal prompt on stdin and ends it, without adding it to argv', async () => {

@@ -10,7 +10,7 @@ This format follows Keep a Changelog, and the project uses Semantic Versioning.
 
 ### Added
 
-- Workers take the job size as its own flag, `--size small|medium|large`, next to the tier. Run times are then compared with runs of the same size once there are three, so a large job no longer makes a model look slow for small ones. `codex-run` keeps a size passed as the tier (`--tier large`) as the size instead of dropping it.
+- Workers take the job size as its own flag, `--size small|medium|large`, next to the tier. A run logged with its size counts per medium job (a large one as a third of its time), so a few large jobs no longer make a model look slow for small ones, and the handover gate no longer counts a large job's time twice. A heredoc runner call with `--size` still gets its prompt-file rewrite. `codex-run` keeps a size passed as the tier (`--tier large`) as the size instead of dropping it.
 - Benchmark reports show how many runs passed every hidden check and the Claude cost per accepted run.
 - `quota-boss use <id> on` outside a terminal names the install command when the provider's CLI is missing, instead of only saying to finish in a terminal.
 

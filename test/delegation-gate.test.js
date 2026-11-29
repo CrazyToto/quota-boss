@@ -221,6 +221,22 @@ test('slow worker fails time only after passing costs', () => {
   assert.equal(costly.reason, 'lost: handover costs more than it saves (small)');
 });
 
+test('a run time logged with its job size counts once, not again scaled by the gate', () => {
+  const runs = Array.from({ length: 3 }, () => ({ model: 'worker', category: 'implementation', tier: 'normal', seconds: 300, size: 'large' }));
+  // 300 s for 3 units is 100 s per medium job; the gate scales it back: handover 50 + 3 * 100 - 3 * 50.
+  assert.equal(worker(run({ runs, models: timeModels, size: 'large' })).gate.extraSeconds, 200);
+  assert.equal(worker(run({ runs, models: timeModels, size: 'medium' })).gate.extraSeconds, 100);
+  assert.equal(worker(run({ runs, models: timeModels, size: 'large' })).seconds, 100);
+  // Configured units count for both: 300 / 5 = 60 per medium job, 50 + 5 * 60 - 5 * 50.
+  const gate = { ...thresholds.gate, size: { ...thresholds.gate?.size, large: 5 } };
+  assert.equal(worker(run({ runs, models: timeModels, size: 'large', thresholds: { ...thresholds, gate } })).gate.extraSeconds, 100);
+  // Medians keep full precision: 50 + 401 - 151 is exactly the large limit (rounding first gave 302 and a loss).
+  const edge = [...Array.from({ length: 3 }, () => ({ ...runs[0], seconds: 401 })), ...Array.from({ length: 3 }, () => ({ ...runs[0], model: 'boss', seconds: 151 }))];
+  const c = worker(run({ runs: edge, models: timeModels, size: 'large' }));
+  close(c.gate.extraSeconds, 300);
+  assert.doesNotMatch(c.reason, /too slow/);
+});
+
 test('below-minimum or unusable boss gives no gate', () => {
   const below = fixture(); below.models.boss.scores.implementation = 0;
   for (const extra of [{ models: below }, { outcomes: [{ t: now, model: 'boss', category: 'implementation', tier: 'normal', result: 'unavailable' }] }]) {
