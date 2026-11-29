@@ -78,9 +78,21 @@ function report(out) {
       model: g.model,
       n: g.values.length,
       metrics,
+      ...perAccepted(g.values),
       totalUsdRatioToOff: off ? ratio(g.values.map(v => v.totalUsd).filter(Number.isFinite), off.values.map(v => v.totalUsd).filter(Number.isFinite)) : null,
     };
   });
+}
+
+/** A run is accepted when every hidden check passed. Cost per accepted job charges failed runs to the ones that
+ * passed, so a cheap arm that fails more often does not look cheaper than it is. */
+function perAccepted(values) {
+  const accepted = values.filter(v => v.hiddenPassRate === 1).length;
+  const per = key => {
+    const known = values.map(v => v[key]).filter(Number.isFinite);
+    return accepted && known.length === values.length ? known.reduce((t, x) => t + x, 0) / accepted : null;
+  };
+  return { accepted, claudeUsdPerAccepted: per('claudeUsd'), totalUsdPerAccepted: per('totalUsd') };
 }
 
 function tokenSum(models) {
@@ -97,9 +109,9 @@ function markdown(groups) {
   const keys = Object.keys(groups[0].metrics);
   const fmt = s => !s || s.mean === null ? 'NA' : `${s.mean.toFixed(4)} [${s.ci ? s.ci.map(x => x.toFixed(4)).join(', ') : 'NA'}]${s.n !== undefined ? ' n=' + s.n : ''}`;
   return [
-    '| Task | Arm | Host | Model | n | ' + keys.join(' | ') + ' | USD / off |',
-    '|' + Array(keys.length + 6).fill('---').join('|') + '|',
-    ...groups.map(g => `| ${g.task} | ${g.arm} | ${g.host} | ${g.model} | ${g.n} | ${keys.map(k => fmt(g.metrics[k])).join(' | ')} | ${fmt(g.totalUsdRatioToOff)} |`),
+    '| Task | Arm | Host | Model | n | ' + keys.join(' | ') + ' | USD / off | accepted | Claude USD / accepted |',
+    '|' + Array(keys.length + 8).fill('---').join('|') + '|',
+    ...groups.map(g => `| ${g.task} | ${g.arm} | ${g.host} | ${g.model} | ${g.n} | ${keys.map(k => fmt(g.metrics[k])).join(' | ')} | ${fmt(g.totalUsdRatioToOff)} | ${g.accepted}/${g.n} | ${g.claudeUsdPerAccepted === null ? 'NA' : g.claudeUsdPerAccepted.toFixed(4)} |`),
   ].join('\n');
 }
 

@@ -8,6 +8,11 @@ This format follows Keep a Changelog, and the project uses Semantic Versioning.
 
 - Learning trusts proven models more. A failure still counts almost twice while a model has few results, but that extra weight fades as results pile up, so a model that passes 90% of its jobs is now rated near 90% instead of being held at 82% for good. Untried models and the table with no history are unchanged. Set `failWeightDecay: false` in thresholds.json for the old rule.
 
+### Added
+
+- Workers take the job size as its own flag, `--size small|medium|large`, next to the tier. Run times are then compared with runs of the same size once there are three, so a large job no longer makes a model look slow for small ones. `codex-run` keeps a size passed as the tier (`--tier large`) as the size instead of dropping it.
+- Benchmark reports show how many runs passed every hidden check and the Claude cost per accepted run.
+
 ### Fixed
 
 - Codex workers no longer fail and restart when they pass a job size as tier (for example `--tier large`) or write the tier in capitals. `codex-run` lowercases the value and drops an unknown one with a note. `cli-run` still refuses it, because the value labels the logged result, but now names the valid values.

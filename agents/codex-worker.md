@@ -13,11 +13,11 @@ If codex-run did not start (the call was denied or the command could not run), r
 1. Run Codex once from the project root, passing the boss's spec verbatim on stdin through a quoted heredoc,
    plus the line "Work only inside the given files/scope. Run the relevant tests. Return at most 10 lines: `STATUS: done | FAILED: <reason> | ADVICE NEEDED: <question>`, `CHANGED: <paths>`, `CHECK: <command> -> pass|fail [failing tests]`, `OPEN: <issues or none>`.":
    ```
-   node "{{QUOTA_BOSS_HOME}}/scripts/codex-run.js" --model <model> --effort <effort> --sandbox workspace-write --category <category> --tier <tier> [--search live] <<'QB_SPEC_EOF'
+   node "{{QUOTA_BOSS_HOME}}/scripts/codex-run.js" --model <model> --effort <effort> --sandbox workspace-write --category <category> --tier <tier> [--size <size>] [--search live] <<'QB_SPEC_EOF'
    <spec>
    QB_SPEC_EOF
    ```
-   Model, effort, category and tier come from the boss (defaults: `gpt-6.2-sol`, `medium`, `implementation`, `normal`). Start the line with `node`: put no `cd ... &&` in front (pass `--cwd <dir>` for another folder), because permission rules do not match a chained heredoc command.
+   Model, effort, category and tier come from the boss (defaults: `gpt-6.2-sol`, `medium`, `implementation`, `normal`); pass `--size small|medium|large` only when the boss gave a job size, never as the tier. Start the line with `node`: put no `cd ... &&` in front (pass `--cwd <dir>` for another folder), because permission rules do not match a chained heredoc command.
    Run it in the foreground in one Bash call with a 10-minute limit (`timeout: 600000`), never in the background and never with a
    sleep or polling loop. If the host moves the call to the background, Codex is still writing: do not start it again, do not
    report yet, and do not read its output file while it runs. End your turn and wait for the host's notification that the task

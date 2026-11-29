@@ -60,7 +60,7 @@ and every provider can be **capped** by the user (e.g. "Grok may use at most 20 
 - Provider ids: `^[a-z][a-z0-9-]{1,31}$`. Unknown/disabled providers are ignored with a warning in `quota-boss status`.
 
 From the project root, pipe the spec to `node <QUOTA_BOSS_HOME>/scripts/cli-run.js --provider <id> --model <registry-id>
---effort <level> --category <category> --tier <tier> --expect-changes`. Optional flags can be omitted; without
+--effort <level> --category <category> --tier <tier> [--size small|medium|large] --expect-changes`. Optional flags can be omitted; without
 `--model` the provider must have a single registry model. PowerShell can pipe a single-quoted here-string;
 Bash can use a quoted heredoc. Claude Code asks about (and headless runs deny) a heredoc whose body holds JSON,
 so on Claude Code the Quota Boss PreToolUse hook moves the body of exactly this runner form into

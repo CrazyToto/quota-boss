@@ -77,7 +77,9 @@ bootstrap intervals (2,000 resamples). Review score averages the three judge dim
 total checks, and own test count is pass + fail. Missing metrics show NA. Reviews are optional; a nonempty reviews file
 requires its map. Cost ratios compare independent samples against off within the same task/host/model; zero baseline
 means have no ratio. These are descriptive intervals for independent runs, not corrections for multiple comparisons.
-Codex USD remains a token-price estimate, not a subscription invoice.
+Codex USD remains a token-price estimate, not a subscription invoice. `accepted` counts the runs that passed every hidden
+check, and `Claude USD / accepted` divides the Claude cost of all runs, failed ones included, by that count, so an arm
+that saves per run but fails more often does not look cheaper than it is.
 
 Suggested full plan: 6 tasks × 3 arms (off, on, on:quality) × 5 repetitions × 2 hosts = **180 runs**, followed by
 180 blinded reviews if every run succeeds. Fix model/effort per host, schedule balanced batches across time, and keep

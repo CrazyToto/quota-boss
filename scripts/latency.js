@@ -31,11 +31,15 @@ function readRuns(now = Date.now()) {
   });
 }
 
-function medianSeconds(runs, model, category, tier) {
+/** Median run time of a model for a tier, from its category when that has enough runs; with a job size, from runs of
+ * that size when those are enough, since a large job takes longer than a small one of the same tier. */
+function medianSeconds(runs, model, category, tier, size = null) {
   const valid = (Array.isArray(runs) ? runs : []).filter(run => run?.model === model && run.tier === tier);
   const categorized = valid.filter(run => run.category === category);
-  const selected = categorized.length >= MIN_SAMPLES ? categorized : valid.length >= MIN_SAMPLES ? valid : [];
+  let selected = categorized.length >= MIN_SAMPLES ? categorized : valid.length >= MIN_SAMPLES ? valid : [];
   if (selected.length < MIN_SAMPLES) return null;
+  const sized = selected.filter(run => run.size === size);
+  if (size && sized.length >= MIN_SAMPLES) selected = sized;
   const values = selected.map(run => run.seconds).sort((a, b) => a - b);
   const middle = Math.floor(values.length / 2);
   return values.length % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2;

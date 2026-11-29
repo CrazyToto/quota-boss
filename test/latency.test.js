@@ -31,6 +31,17 @@ test('median never mixes difficulty tiers and category needs three samples', () 
   assert.equal(latency.medianSeconds(runs.slice(0, 6), 'model', 'implementation', 'normal'), 20);
 });
 
+test('median prefers runs of the same job size once there are three', () => {
+  const sized = (seconds, size) => ({ ...run('model', 'implementation', 'normal', seconds), size });
+  const runs = [sized(10, 'small'), sized(20, 'small'), sized(30, 'small'), sized(300, 'large'), sized(400, 'large')];
+  assert.equal(latency.medianSeconds(runs, 'model', 'implementation', 'normal', 'small'), 20);
+  // Two large runs are too few, so all five count.
+  assert.equal(latency.medianSeconds(runs, 'model', 'implementation', 'normal', 'large'), 30);
+  runs.push(sized(500, 'large'));
+  assert.equal(latency.medianSeconds(runs, 'model', 'implementation', 'normal', 'large'), 400);
+  assert.equal(latency.medianSeconds(runs, 'model', 'implementation', 'normal'), 165);
+});
+
 test('readRuns drops invalid, failed, old, future and oversized entries', () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'qb-latency-'));
   const previous = process.env.QUOTA_BOSS_HOME;

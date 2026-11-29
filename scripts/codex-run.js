@@ -26,8 +26,8 @@ function parseArgs(argv) {
   const options = { effort: 'medium', sandbox: 'read-only' };
   for (let i = 0; i < argv.length; i += 2) {
     const key = argv[i], value = argv[i + 1];
-    if (!['--model', '--effort', '--sandbox', '--resume', '--category', '--tier', '--cwd', '--search', '--prompt-file'].includes(key) || !value || value.startsWith('--')) {
-      throw new Error('Usage: codex-run.js --model <id> [--effort low|medium|high|xhigh] [--sandbox read-only|workspace-write] [--resume <id>] [--category <c> --tier <t>] [--cwd <dir>] [--search cached|live|disabled] [--prompt-file <name>] < prompt');
+    if (!['--model', '--effort', '--sandbox', '--resume', '--category', '--tier', '--size', '--cwd', '--search', '--prompt-file'].includes(key) || !value || value.startsWith('--')) {
+      throw new Error('Usage: codex-run.js --model <id> [--effort low|medium|high|xhigh] [--sandbox read-only|workspace-write] [--resume <id>] [--category <c> --tier <t>] [--size small|medium|large] [--cwd <dir>] [--search cached|live|disabled] [--prompt-file <name>] < prompt');
     }
     options[key.slice(2)] = value;
   }
@@ -35,8 +35,14 @@ function parseArgs(argv) {
   if (!EFFORTS.has(options.effort)) throw new Error('Invalid --effort.');
   if (!SANDBOXES.has(options.sandbox)) throw new Error('Invalid --sandbox (read-only or workspace-write only).');
   if (options.resume !== undefined && !/^[A-Za-z0-9-]{8,64}$/.test(options.resume)) throw new Error('Invalid --resume id.');
-  // Category and tier only label the latency log, so a wrong label (often a job size like "large") is dropped, not fatal.
-  for (const [key, list] of [['category', lib.CATEGORIES], ['tier', lib.TIERS]]) {
+  // Category, tier and size only label the latency log, so a wrong label is dropped, not fatal. A job size passed as the
+  // tier ("--tier large") is kept as the size, so the run still counts for that size.
+  if (options.tier !== undefined && lib.SIZES.includes(options.tier.toLowerCase()) && options.size === undefined) {
+    options.size = options.tier.toLowerCase();
+    process.stderr.write('codex-run: --tier ' + options.size + ' is a job size; recorded as --size ' + options.size + ' (tiers: ' + lib.TIERS.join(', ') + ').\n');
+    delete options.tier;
+  }
+  for (const [key, list] of [['category', lib.CATEGORIES], ['tier', lib.TIERS], ['size', lib.SIZES]]) {
     if (options[key] === undefined) continue;
     const value = options[key].toLowerCase();
     if (list.includes(value)) options[key] = value;
@@ -126,7 +132,7 @@ function main() {
   const problem = ok ? null : limitError((result.stderr || '') + (result.stdout || '')) || (result.error ? 'could not start Codex' : 'exit ' + result.status);
   const until = problem && /usage limit/i.test(problem) ? lib.resetHint((result.stderr || '') + '\n' + (result.stdout || '')) : null;
   latency.recordRun({ t: Date.now(), model: options.model, category: options.category || null, tier: options.tier || null,
-    seconds, ok, sandbox: options.sandbox });
+    ...(options.size ? { size: options.size } : {}), seconds, ok, sandbox: options.sandbox });
   const lines = last.trim().split('\n');
   const report = lines.length > MAX_REPORT_LINES ? lines.slice(0, MAX_REPORT_LINES).concat('[... ' + (lines.length - MAX_REPORT_LINES) + ' more lines cut]') : lines;
   process.stdout.write([

@@ -28,7 +28,7 @@ const COPILOT_EVENTS_MAX = 32 * 1024 * 1024;
 // Booked when a credit counter has no meter reading: about a median Copilot worker job (4.6-10 credits seen).
 const CREDIT_ESTIMATE = 5;
 const CLAUDE_CLI = { command: 'claude', args: ['-p', '--model', '{model}', '--effort', '{effort}', '--output-format', 'json', '--permission-mode', 'acceptEdits'] };
-const USAGE = 'Usage: cli-run.js --provider <id> [--model <registry-id>] [--effort <level>] [--category <c> --tier <t>] [--cwd <dir>] [--expect-changes] [--prompt-file <name>] [--input <file|YouTube URL>] < prompt';
+const USAGE = 'Usage: cli-run.js --provider <id> [--model <registry-id>] [--effort <level>] [--category <c> --tier <t>] [--size small|medium|large] [--cwd <dir>] [--expect-changes] [--prompt-file <name>] [--input <file|YouTube URL>] < prompt';
 // The Gemini API CLI sends a file inline only up to 14 MB; bigger files need its upload step.
 const MAX_INPUT = 14 * 1024 * 1024;
 const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
@@ -65,7 +65,7 @@ function parseArgs(argv) {
     const key = argv[i].replace(/^--/, '');
     if (!argv[i].startsWith('--') || Object.hasOwn(options, key)) throw new Error(USAGE);
     if (key === 'expect-changes') { options[key] = true; continue; }
-    if (!['provider', 'model', 'effort', 'category', 'tier', 'cwd', 'prompt-file', 'input'].includes(key) || !argv[i + 1] || argv[i + 1].startsWith('--')) throw new Error(USAGE);
+    if (!['provider', 'model', 'effort', 'category', 'tier', 'size', 'cwd', 'prompt-file', 'input'].includes(key) || !argv[i + 1] || argv[i + 1].startsWith('--')) throw new Error(USAGE);
     options[key] = argv[++i];
   }
   if (!lib.validProviderId(options.provider)) throw new Error('Invalid --provider.');
@@ -75,8 +75,13 @@ function parseArgs(argv) {
   for (const [key, list] of [['category', lib.CATEGORIES], ['tier', lib.TIERS]]) {
     if (options[key] === undefined) continue;
     options[key] = options[key].toLowerCase();
-    if (!list.includes(options[key])) throw new Error('Invalid --' + key + ': use ' + list.join(', ') + (key === 'tier' ? ' (job size is not a tier).' : '.'));
+    if (!list.includes(options[key])) throw new Error('Invalid --' + key + ': use ' + list.join(', ') + (key === 'tier' ? ' (job size is not a tier; pass it as --size).' : '.'));
   }
+  // The size only labels the timing log, so a wrong one is dropped with a note instead of failing the run.
+  if (options.size !== undefined && !lib.SIZES.includes(options.size.toLowerCase())) {
+    process.stderr.write('cli-run: ignored --size ' + JSON.stringify(options.size).slice(0, 40) + ' (use ' + lib.SIZES.join(', ') + ').\n');
+    delete options.size;
+  } else if (options.size !== undefined) options.size = options.size.toLowerCase();
   return options;
 }
 
@@ -503,7 +508,7 @@ async function run(argv, deps = {}) {
   const recording = [], errors = [];
   const record = (label, action) => { try { action(); recording.push(label); } catch { errors.push(label); } };
   record('timing', () => (deps.recordRun || latency.recordRun)({ t: now(), model: selected.model,
-    category: options.category || null, tier: options.tier || null, seconds, ok, ...(tokens ? { tokens } : {}), ...(ran.length ? { ran } : {}) }));
+    category: options.category || null, tier: options.tier || null, ...(options.size ? { size: options.size } : {}), seconds, ok, ...(tokens ? { tokens } : {}), ...(ran.length ? { ran } : {}) }));
   const feedback = slot.timeout ? null : { limited: 'fail', unavailable: 'unavailable', structural: 'fail', context: 'fail', timeout: 'fail', 'no-work': 'fail' }[outcome.kind];
   if (feedback) record('feedback', () => (deps.appendOutcome || lib.appendOutcome)({ model: selected.model,
     category: options.category || 'mechanical', tier: options.tier || 'trivial', result: feedback,

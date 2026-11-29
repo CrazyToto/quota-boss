@@ -1133,5 +1133,9 @@ test('Copilot runs book the AI credits from their own session events', async t =
 
 test('labels are case-insensitive and a wrong tier names the valid values', () => {
   assert.equal(runner.parseArgs(['--provider', 'trial', '--tier', 'Normal']).tier, 'normal');
-  assert.throws(() => runner.parseArgs(['--provider', 'trial', '--tier', 'large']), /critical, normal, trivial/);
+  assert.throws(() => runner.parseArgs(['--provider', 'trial', '--tier', 'large']), /critical, normal, trivial.*--size/);
+  assert.equal(runner.parseArgs(['--provider', 'trial', '--size', 'Large']).size, 'large');
+  // The size only labels timing, so a wrong one is dropped instead of failing the run.
+  assert.equal(runner.parseArgs(['--provider', 'trial', '--size', 'huge']).size, undefined);
+  assert.throws(() => runner.parseArgs(['--provider', 'trial', '--size', '--tier', 'normal']), /Usage/);
 });

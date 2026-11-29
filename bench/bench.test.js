@@ -150,6 +150,28 @@ test('report known statistics and joins', t => {
   }
   assert.deepEqual(a, report(d));
   assert.deepEqual(stats([1, 2, 3]), stats([1, 2, 3]));
+  // No run passed every hidden check, so nothing was accepted and there is no cost per accepted job.
+  assert.equal(a[0].accepted, 0);
+  assert.equal(a[0].claudeUsdPerAccepted, null);
+});
+
+test('report charges failed runs to accepted ones', t => {
+  const d = temporary(t);
+  const base = { task: 'small', arm: 'off', host: 'claude', model: 'fake', codexUsd: 0.5, seconds: 1 };
+  fs.writeFileSync(path.join(d, 'results.jsonl'), [
+    { ...base, runName: 'a', claude: { usd: 1 }, hidden: '5/5' },
+    { ...base, runName: 'b', claude: { usd: 2 }, hidden: '5/5' },
+    { ...base, runName: 'c', claude: { usd: 3 }, hidden: '4/5' },
+    { ...base, runName: 'd', claude: { usd: 9 }, hidden: '5/5', limited: true },
+  ].map(JSON.stringify).join('\n'));
+  const [g] = report(d);
+  assert.equal(g.accepted, 2);
+  assert.equal(g.claudeUsdPerAccepted, 3);
+  assert.equal(g.totalUsdPerAccepted, 3.75);
+  assert.match(require('./report').markdown([g]), /\| 2\/3 \| 3\.0000 \|$/);
+  // A run without a Claude cost makes the sum unknown, not smaller.
+  fs.appendFileSync(path.join(d, 'results.jsonl'), '\n' + JSON.stringify({ ...base, runName: 'e', hidden: '5/5' }));
+  assert.equal(report(d)[0].claudeUsdPerAccepted, null);
 });
 
 test('empty and missing CLI data', t => {

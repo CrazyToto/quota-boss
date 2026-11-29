@@ -128,6 +128,13 @@ test('parseArgs lowercases labels and drops a wrong one instead of failing the r
   const dropped = run.parseArgs(['--model', 'gpt-6.2-sol', '--category', 'implementation', '--tier', 'large']);
   assert.equal(dropped.tier, undefined);
   assert.equal(dropped.category, 'implementation');
+  // A job size in the tier slot is kept as the size, unless a size was also given.
+  assert.equal(dropped.size, 'large');
+  const both = run.parseArgs(['--model', 'gpt-6.2-sol', '--tier', 'Small', '--size', 'medium']);
+  assert.equal(both.tier, undefined);
+  assert.equal(both.size, 'medium');
+  assert.equal(run.parseArgs(['--model', 'gpt-6.2-sol', '--tier', 'normal', '--size', 'LARGE']).size, 'large');
+  assert.equal(run.parseArgs(['--model', 'gpt-6.2-sol', '--size', 'huge']).size, undefined);
   assert.equal(run.parseArgs(['--model', 'gpt-6.2-sol', '--category', 'code-review']).category, undefined);
   // A missing label value must not swallow the next flag, such as --cwd.
   assert.throws(() => run.parseArgs(['--model', 'gpt-6.2-sol', '--tier', '--cwd', 'x']), /Usage/);

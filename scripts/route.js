@@ -362,7 +362,7 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
           else if (!Number.isFinite(price)) reason = model.pool === 'claude' ? 'pool emergency' : 'pool exhausted';
         }
         const thinEvidence = !['claude', 'codex'].includes(model.pool) && model.passes < normalProbation;
-        const seconds = medianSeconds(runs, model.id, category, tier);
+        const seconds = medianSeconds(runs, model.id, category, tier, size);
         const jobCost = Math.max(model.cost, 0.2) * effortCost(model, self ? bossEffort : effort, thresholds) * (method === 'claude-worker' ? freshCli : 1);
         return { tier, category, model: model.id, cliModel: model.cliModel || null, label: sanitizeLabel(model.label), pool: model.pool, via: method,
           inputs, capabilityReason, effort, ...(self ? { chargedEffort: bossEffort } : {}), P, prior: successProbability(model, category, tier, [], thresholds, now, effort), price, thinEvidence, jobCost,
