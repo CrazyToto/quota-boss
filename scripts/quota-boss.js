@@ -538,6 +538,8 @@ function run(args = process.argv.slice(2), options) {
       const result = routing({ ...config, ...active, bossModel, bossEffort: lib.currentBossEffort(active, state, bossModel), size: size ?? config.thresholds.gate?.defaultSize ?? 'medium', needs, context: contextTokens, limits, history: state.history, selfTests: state.selfTests, trials: state.trials, probes: state.probes, outcomes: lib.readOutcomes(now, config.thresholds), runs: latency.readRuns(now), now });
       const match = row => (!filters[0] || row.category === filters[0]) && (!filters[1] || row.tier === filters[1]);
       for (const key of ['rows', 'options', 'candidates']) result[key] = result[key].filter(match);
+      // The table says "[trial: run route first]", so the trials offered here are the ones a later fail belongs to.
+      lib.markTrials(result.rows, now);
       return (config.warning ? config.warning + '\n' : '') + (explain ? formatExplain(result) : formatTable(result));
     }
     return 'Quota Boss ' + (active.enabled ? 'on' : 'off') + ' | profile ' + active.profile

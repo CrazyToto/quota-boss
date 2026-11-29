@@ -401,9 +401,13 @@ test('paid plan trial: a plan the user pays for earns its first passes instead o
   // A proven plan that fails once does not hold back the free route's trial for an hour.
   const proven = { outcomes: [at('pass'), at('pass'), at('pass')], trials: { 'planned|mechanical': { n: 3, failed: clock - 60000 } } };
   assert.equal(pick({ m: both, ...proven }).via, 'cli-worker:kilo-free');
-  // With paid trials off, a fresh fail of an untested plan does not block the free route's trial either.
-  const failed = { trials: { 'planned|mechanical': { n: 1, failed: clock - 60000 } } };
+  // A fresh trial fail of an untested plan sends the retry to the original for an hour.
+  const failed = { trials: { 'planned|mechanical': { n: 1, failed: clock - 60000, offered: clock - 120000, trialFailed: clock - 60000 } } };
   assert.equal(pick({ m: both, ...failed }).via, 'haiku-worker');
+  assert.equal(pick({ m: both, trials: { 'planned|mechanical': { n: 1, failed: clock - 4000000, trialFailed: clock - 4000000 } } }).via, 'cli-worker:kilo-free');
+  // A fail of the plan used off the table (route never offered it a trial) does not hold the free route's trial.
+  assert.equal(pick({ m: both, trials: { 'planned|mechanical': { n: 1, failed: clock - 60000 } } }).via, 'cli-worker:kilo-free');
+  // With paid trials off, a fresh fail of an untested plan does not block the free route's trial either.
   assert.equal(pick({ m: both, ...failed, thresholds: { freeFirst: { paidTrials: false } } }).via, 'cli-worker:kilo-free');
   // A trial whose call made the plan tight still sends the retry to the original, not to another trial.
   assert.equal(pick({ m: both, ...failed, used: 90 }).via, 'haiku-worker');
@@ -439,7 +443,7 @@ test('paid plan trial: a failed trial whose P drops out of the race still sends 
     .rows.find(row => row.tier === 'trivial' && row.category === 'mechanical').via;
   const before = [fail('p-2', 'normal', now - 7200000)];
   assert.equal(pick(before, {}), 'cli-worker:paid');
-  const after = [...before, fail('p-1', 'trivial', now - 1)], ledger = { 'p-1|mechanical': { n: 1, failed: now - 1 } };
+  const after = [...before, fail('p-1', 'trivial', now - 1)], ledger = { 'p-1|mechanical': { n: 1, failed: now - 1, offered: now - 2, trialFailed: now - 1 } };
   assert.equal(pick(after, ledger), 'haiku-worker');
   assert.equal(pick(after, ledger, { freeFirst: { paidTrials: false } }), 'haiku-worker');
 });

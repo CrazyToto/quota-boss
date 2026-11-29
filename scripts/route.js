@@ -529,12 +529,13 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
         // made its pool tight or lowered its P still sends the retry to the original, never to a second trial. Only a
         // route kept out by settings, setup, its terms or this job's needs runs no retry; any other reason (cooldown,
         // cap, gate, replaced by a newer model) still counts, so a new reason errs toward the original. A paid plan counts
-        // while it still takes trials and is not the route that would win anyway.
+        // while it still takes trials and is not the route that would win anyway, and only for a fail after `route`
+        // offered it a trial (ledger trialFailed): a plan the boss used off the table holds no free trial.
         const kept = c => /^(lacks |context unknown|specialist|no CLI configured|CLI not installed|self-test needed|training provider blocked|manual |worker unavailable|probation|provider tos avoid|lost: same pool)/.test(c.reason || '');
-        const retried = c => c.free || paidTrials && c.paidPlan && c.thinEvidence && c !== original;
+        const retriedAt = c => c.free ? failedAt(c) : paidTrials && c.paidPlan && c.thinEvidence && c !== original
+          && Number.isFinite(c.ledger.trialFailed) ? c.ledger.trialFailed : null;
         // A specialist without a matching --needs is kept out by its reason; minP is not checked, the fail lowers P.
-        const retry = evaluated.some(c => retried(c) && !kept(c)
-          && failedAt(c) !== null && failedAt(c) > now - 3600000);
+        const retry = evaluated.some(c => !kept(c) && retriedAt(c) !== null && retriedAt(c) > now - 3600000);
         // A paid plan that wins anyway needs no trial slot, so a free trial behind it still runs.
         const open = c => tryable(c) && (c.free || c !== original) && c.P >= minimum && c.P >= original.P - trialMargin
           && count(c) < probation && !c.tried.some(lib.failedHere) && failedAt(c) === null;

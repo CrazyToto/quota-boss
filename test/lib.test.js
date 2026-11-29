@@ -517,6 +517,47 @@ test('feedback keeps a lasting trial ledger per model and category; benchmark an
   assert.equal(Object.hasOwn(lib.readState().trials ?? {}, 'ledgered|research'), false);
 });
 
+test('a fail counts as a trial fail only after route offered that trial, on trivial work, within the offer window', () => {
+  const now = 1000000000, models = { models: { offeredm: {}, other: {} } };
+  const value = { model: 'offeredm', category: 'review', tier: 'trivial', result: 'fail' };
+  lib.updateState(() => ({ trials: { 'other|review': { n: 2 } } }));
+  // Only trial rows with a known category are marked; other fields of the ledger stay.
+  lib.markTrials([{ model: 'offeredm', category: 'review', trial: true }, { model: 'other', category: 'review', trial: true },
+    { model: 'plain', category: 'review' }, { model: 'bad', category: 'nope', trial: true }, null], now);
+  const marked = lib.readState().trials;
+  assert.deepEqual(marked['offeredm|review'], { offered: now });
+  assert.deepEqual(marked['other|review'], { n: 2, offered: now });
+  assert.equal(Object.hasOwn(marked, 'plain|review') || Object.hasOwn(marked, 'bad|nope'), false);
+  lib.markTrials('not rows', now);
+  // Normal work is no trial and leaves the offer for the trial running meanwhile.
+  lib.appendOutcome({ ...value, tier: 'normal' }, models, [], now + 1);
+  lib.appendOutcome({ ...value, tier: 'normal', result: 'pass' }, models, [], now + 1);
+  assert.deepEqual(lib.readState().trials['offeredm|review'], { n: 2, failed: now + 1, offered: now });
+  // The first trivial outcome uses the offer up: a trivial pass, then a trivial fail without a new offer.
+  lib.appendOutcome({ ...value, result: 'pass' }, models, [], now + 2);
+  lib.appendOutcome(value, models, [], now + 2);
+  assert.deepEqual(lib.readState().trials['offeredm|review'], { n: 4, failed: now + 2 });
+  // A large-job alternative shown in the table is marked too.
+  lib.markTrials([{ model: 'plain', category: 'debugging', large: { model: 'offeredm', category: 'debugging', trial: true } }], now);
+  assert.deepEqual(lib.readState().trials['offeredm|debugging'], { offered: now });
+  // A trivial fail right after the offer is a trial fail; a later pass keeps it, a later fail without an offer does not renew it.
+  lib.markTrials([{ model: 'offeredm', category: 'review', trial: true }], now + 3);
+  lib.appendOutcome(value, models, [], now + 4);
+  assert.deepEqual(lib.readState().trials['offeredm|review'], { n: 5, failed: now + 4, trialFailed: now + 4 });
+  lib.appendOutcome({ ...value, result: 'pass' }, models, [], now + 5);
+  lib.appendOutcome(value, models, [], now + 6);
+  assert.deepEqual(lib.readState().trials['offeredm|review'], { n: 7, failed: now + 6, trialFailed: now + 4 });
+  // Without an offer, or after the window, a fail is no trial fail.
+  lib.appendOutcome({ ...value, model: 'other', category: 'debugging' }, models, [], now + 4);
+  assert.equal(Object.hasOwn(lib.readState().trials['other|debugging'], 'trialFailed'), false);
+  lib.appendOutcome({ ...value, model: 'other' }, models, [], now + lib.TRIAL_OFFER_MS);
+  assert.equal(Object.hasOwn(lib.readState().trials['other|review'], 'trialFailed'), false);
+  // An offer from the future (clock skew) does not count either.
+  lib.markTrials([{ model: 'other', category: 'architecture', trial: true }], now + 10);
+  lib.appendOutcome({ ...value, model: 'other', category: 'architecture' }, models, [], now + 5);
+  assert.equal(Object.hasOwn(lib.readState().trials['other|architecture'] ?? {}, 'trialFailed'), false);
+});
+
 });
 
 test('codex limits skip non-codex buckets such as an empty trailing "premium" entry', () => {

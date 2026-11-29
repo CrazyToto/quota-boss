@@ -309,3 +309,19 @@ test('remove-api deletes added APIs and refuses built-in providers', () => {
   assert.equal(saved(dir, 'providers').providers.cohere, undefined);
   assert.equal(saved(dir, 'models').models['cohere-api'], undefined);
 });
+
+test('route marks the trial it offers in the ledger, so a later trivial fail counts as a trial fail', t => {
+  const dir = inIsolatedHome(t);
+  const free = BUILTIN_PROVIDERS.providers['kilo-free'];
+  save(dir, 'providers', { providers: { tryme: { ...free, custom: true, enabled: true, trainsOnData: false, cli: { command: 'node', args: ['{prompt}'] } } } });
+  save(dir, 'models', { models: { trym: { pool: 'tryme', label: 'Try', cost: 0, scores: { mechanical: 6 } } } });
+  const lib = require('../scripts/lib');
+  assert.match(run(['route', '--explain', 'mechanical', 'trivial']), /Try .*won: free trial/);
+  const offered = lib.readState().trials['trym|mechanical'].offered;
+  assert.ok(Number.isFinite(offered) && offered <= Date.now());
+  // A filter that hides the trial row marks nothing.
+  run(['route', 'review', 'trivial']);
+  assert.equal(Object.hasOwn(lib.readState().trials, 'trym|review'), false);
+  lib.appendOutcome({ model: 'trym', category: 'mechanical', tier: 'trivial', result: 'fail' }, loadConfig().models);
+  assert.ok(Number.isFinite(lib.readState().trials['trym|mechanical'].trialFailed));
+});

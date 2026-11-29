@@ -165,8 +165,10 @@ neither does a job the boss does itself.
   trivial trials until it has `probationPasses` verified passes, or it would never earn its first pass while Codex or a
   Claude worker wins every job and its quota would expire unused. No trial while that plan's pool price is above
   `tightPrice`, none for a pay-per-token API (kind `api`), and on an equal count a free route goes first.
-  For an hour after an untested paid plan fails in a category, the retry goes to the route that would have won, as
-  after a free trial; this hold reads only facts the fail cannot change, so it errs toward that route. A proven plan,
+  For an hour after an untested paid plan fails a trial in a category, the retry goes to the route that would have won,
+  as after a free trial; this hold reads only facts the fail cannot change, so it errs toward that route. A fail counts
+  as a trial fail only when it is trivial work and the first trivial result within a day after `route` showed that trial (`offered` and
+  `trialFailed` in the ledger in state.json), so a plan the boss used off the table holds back no free trial. A proven plan,
   the would-be winner itself, or a plan kept out by settings, setup or its terms holds back nothing. On Claude Code a
   CLI trial runs through the Haiku relay, so a failed trial costs that relay plus the fallback job, as a free trial does;
   a passed one replaces a Claude worker job with the cheaper relay. `paidTrials: false` turns these off.

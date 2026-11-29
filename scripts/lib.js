@@ -983,6 +983,24 @@ function readOutcomes(now = Date.now(), thresholds = {}) {
   return recentOutcomes(values, now, thresholds);
 }
 
+/** How long a trial `route` offered stays the reason a later trivial fail counts as a trial fail. */
+const TRIAL_OFFER_MS = 24 * 3600000;
+/** Notes the trial rows `route` showed, so appendOutcome can tell a trial fail from a fail off the table. Best effort. */
+function markTrials(rows, now = Date.now()) {
+  // A table row can carry its large-job alternative, which the table shows with the same trial mark.
+  const shown = (Array.isArray(rows) ? rows : []).flatMap(row => row && typeof row === 'object' ? [row, row.large] : []);
+  const keys = [...new Set(shown.filter(row => row?.trial === true && typeof row.model === 'string'
+    && CATEGORIES.includes(row.category)).map(row => row.model + '|' + row.category))];
+  if (!keys.length) return;
+  try {
+    updateState(current => {
+      const trials = { ...object(current.trials) };
+      for (const key of keys) trials[key] = { ...object(trials[key]), offered: now };
+      return { trials };
+    });
+  } catch { /* the trial still runs; its fail then holds no retry */ }
+}
+
 /** Feedback is an append-only journal; each validated record is one O_APPEND write. */
 function appendOutcome(value, models, cache = [], now = Date.now()) {
   const entry = { t: now, model: value?.model, category: value?.category, tier: value?.tier, result: value?.result };
@@ -1019,8 +1037,16 @@ function appendOutcome(value, models, cache = [], now = Date.now()) {
       updateState(current => {
         const trials = { ...object(current.trials) }, key = entry.model + '|' + entry.category;
         const before = object(trials[key]);
+        // A trivial fail as the first trivial outcome after `route` offered this route a trial counts as a trial fail; only that holds a retry
+        // for a paid plan, so a plan used off the table never blocks the free trials.
+        const offered = Number.isFinite(before.offered) && before.offered <= now && now - before.offered < TRIAL_OFFER_MS;
         trials[key] = { n: Math.min((Number.isInteger(before.n) ? before.n : 0) + 1, 10000),
-          ...(failedHere(entry) ? { failed: now } : Number.isFinite(before.failed) ? { failed: before.failed } : {}) };
+          ...(failedHere(entry) ? { failed: now } : Number.isFinite(before.failed) ? { failed: before.failed } : {}),
+          // A trivial outcome uses the offer up (trials are trivial only, so other work leaves it for the trial running
+          // meanwhile); the next `route` that shows the trial offers it again.
+          ...(entry.tier !== 'trivial' && Number.isFinite(before.offered) ? { offered: before.offered } : {}),
+          ...(failedHere(entry) && entry.tier === 'trivial' && offered ? { trialFailed: now }
+            : Number.isFinite(before.trialFailed) ? { trialFailed: before.trialFailed } : {}) };
         return { trials };
       });
     } catch { /* the outcome is logged; the trial count is best effort */ }
@@ -1712,7 +1738,7 @@ function clipMiddle(text, limit = OUTPUT_CAP) {
   return text.slice(0, head) + '\n[... ' + (text.length - limit) + ' characters cut]\n' + text.slice(-tail);
 }
 
-module.exports = { DEFAULT_FIELDS, readDefaults, saveDefaults, defaultsFile, dropInput, savePrompt, takePrompt, promptsDir, OUTPUT_CAP, clipMiddle, NATIVE_LAUNCHERS, nativeLauncher, childEnv, envValue, mergeEnv, cliFingerprint, shimTarget, systemLink, normalizeUse, projectUse, readUse, useFile, validUseModelId, planModelsFile, readPlanModels, applyPlanModels, delegationBoss, revisionFingerprint, verifyCommand, shellCommand, projectHash, recordBossModel, EFFORT_ORDER, CONTEXT_SUGGEST_MIN, CONTEXT_SUGGEST_MAX, askLine, runInNewWindow, childProcessOptions, findExecutable, npmCommand, selfCommand, executableInvocation, runExecutable, systemCmd, trustedHomeText, substituteHome, checkParents, regularStat, openRegular, appendRegular, withLock, projectKey, readProjects, updateProjects, saveProject, ignoredProjectFiles, MAX_PROJECT_BYTES, tightenCaps, detectCodeIntel, HOSTS, newestLogs, updateState, BUILTIN_PROVIDERS, PROVIDER_ID, QUOTA_WINDOWS, USAGE_UNITS, validProviderId, validCliModel, cliArgsForModel, validateCaps, validateProviders, mergeProviders, mergeCaps, readProviderConfig, loadProviders, retiredProviders, counterWindow, validUsage, readUsage, appendUsage, readProviderLimits, providerWindows, providerContext, providerWarnings, formatProvidersCompact, TIERS, SIZES, RESULTS, FAILURE_KINDS, qualityFailure, failedHere, historySettings, recordUsageHistory, validOutcome, recentOutcomes, readOutcomes, appendOutcome, unavailableModels, rateLimitedModels, transientOutcome, resetHint, cooldowns, activeProbe, claimProbe, releaseProbe, PROBE_LEASE_MS, CATEGORIES, PROFILES, MAX_LOG_BYTES, getPaths, readJson, readBounded,
+module.exports = { DEFAULT_FIELDS, readDefaults, saveDefaults, defaultsFile, dropInput, savePrompt, takePrompt, promptsDir, OUTPUT_CAP, clipMiddle, NATIVE_LAUNCHERS, nativeLauncher, childEnv, envValue, mergeEnv, cliFingerprint, shimTarget, systemLink, normalizeUse, projectUse, readUse, useFile, validUseModelId, planModelsFile, readPlanModels, applyPlanModels, delegationBoss, revisionFingerprint, verifyCommand, shellCommand, projectHash, recordBossModel, EFFORT_ORDER, CONTEXT_SUGGEST_MIN, CONTEXT_SUGGEST_MAX, askLine, runInNewWindow, childProcessOptions, findExecutable, npmCommand, selfCommand, executableInvocation, runExecutable, systemCmd, trustedHomeText, substituteHome, checkParents, regularStat, openRegular, appendRegular, withLock, projectKey, readProjects, updateProjects, saveProject, ignoredProjectFiles, MAX_PROJECT_BYTES, tightenCaps, detectCodeIntel, HOSTS, newestLogs, updateState, BUILTIN_PROVIDERS, PROVIDER_ID, QUOTA_WINDOWS, USAGE_UNITS, validProviderId, validCliModel, cliArgsForModel, validateCaps, validateProviders, mergeProviders, mergeCaps, readProviderConfig, loadProviders, retiredProviders, counterWindow, validUsage, readUsage, appendUsage, readProviderLimits, providerWindows, providerContext, providerWarnings, formatProvidersCompact, TIERS, SIZES, RESULTS, FAILURE_KINDS, qualityFailure, failedHere, historySettings, recordUsageHistory, validOutcome, recentOutcomes, readOutcomes, TRIAL_OFFER_MS, markTrials, appendOutcome, unavailableModels, rateLimitedModels, transientOutcome, resetHint, cooldowns, activeProbe, claimProbe, releaseProbe, PROBE_LEASE_MS, CATEGORIES, PROFILES, MAX_LOG_BYTES, getPaths, readJson, readBounded,
   atomicWrite, writeJson, loadConfig, statuslineFile, showsWithoutBoss, statuslineLook, saveStatusline, STATUSLINE_STYLES, normalizeProject, findProjectConfig, readState, writeState, logTail,
   sanitizeLabel, updateClaudeLimits, readCodexLimits, readCodexModels, readCodexBossModel, currentBossModel, currentBossEffort, cleanModelId, bossScore, pickBoss, newerFirst, familyKey, limitValues,
   computeModes, formatMode, formatReset, formatLimits, readStdin, readInput };
