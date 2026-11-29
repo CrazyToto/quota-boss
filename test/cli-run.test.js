@@ -1130,3 +1130,8 @@ test('Copilot runs book the AI credits from their own session events', async t =
     assert.deepEqual(resumed.h.records.usage.map(u => u.slice(0, 3)), [['trial', 5, 'credits']]);
   }
 });
+
+test('labels are case-insensitive and a wrong tier names the valid values', () => {
+  assert.equal(runner.parseArgs(['--provider', 'trial', '--tier', 'Normal']).tier, 'normal');
+  assert.throws(() => runner.parseArgs(['--provider', 'trial', '--tier', 'large']), /critical, normal, trivial/);
+});

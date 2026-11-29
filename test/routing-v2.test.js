@@ -18,8 +18,29 @@ test('verified failures shift the choice; passes and off-tier evidence use the s
   const candidate = { ...models.models.cheap, id: 'cheap' };
   const prior = successProbability(candidate, 'implementation', 'normal', [], thresholds, now);
   const P = successProbability(candidate, 'implementation', 'normal', [outcome('pass'), outcome('fail', { tier: 'critical' })], thresholds, now);
-  assert.ok(Math.abs(P - (prior * thresholds.n0 + 1) / (thresholds.n0 + 2)) < 1e-12);
+  const failWeight = 1 + (thresholds.failWeight - 1) * thresholds.n0 / (thresholds.n0 + 1.5);
+  assert.ok(Math.abs(P - (prior * thresholds.n0 + 1) / (thresholds.n0 + 1 + failWeight * 0.5)) < 1e-12);
   assert.equal(successProbability(candidate, 'implementation', 'normal', [outcome('fail', { t: now - 91 * 86400000 })], thresholds, now), prior);
+});
+
+test('the extra failure weight fades with evidence, so a proven model nears its real pass rate', () => {
+  const candidate = { ...models.models.cheap, id: 'cheap' };
+  const many = [...Array(90).fill(0).map(() => outcome('pass')), ...Array(10).fill(0).map(() => outcome('fail'))];
+  const P = settings => successProbability(candidate, 'implementation', 'normal', many, { ...thresholds, ...settings }, now);
+  const prior = successProbability(candidate, 'implementation', 'normal', [], thresholds, now);
+  assert.equal(successProbability(candidate, 'implementation', 'normal', [], { ...thresholds, failWeightDecay: false }, now), prior);
+  assert.ok(Math.abs(P({ failWeightDecay: false }) - (prior * 6 + 90) / (6 + 90 + 20)) < 1e-12);
+  const fade = 1 + 6 / 106;
+  assert.ok(Math.abs(P({}) - (prior * 6 + 90) / (6 + 90 + fade * 10)) < 1e-12);
+  assert.ok(P({}) > 0.88 && P({ failWeightDecay: false }) < 0.83);
+  assert.ok(Math.abs(P({ failWeight: 0.2, failWeightDecay: false }) - (prior * 6 + 90) / 106) < 1e-12);
+  assert.ok(Math.abs(P({ failWeight: 'x', failWeightDecay: 'false' }) - (prior * 6 + 90) / 116) < 1e-12);
+  assert.ok(Math.abs(P({ failWeight: 1e308, failWeightDecay: false }) - (prior * 6 + 90) / 196) < 1e-12);
+  assert.equal(successProbability(candidate, 'implementation', 'normal', [], { ...thresholds, failWeight: 1e308 }, now), prior);
+  const bare = successProbability(candidate, 'implementation', 'normal', many, { n0: 6 }, now);
+  assert.ok(Math.abs(bare - (prior * 6 + 90) / 116) < 1e-12);
+  const one = successProbability(candidate, 'implementation', 'normal', [outcome('fail')], thresholds, now);
+  assert.ok(Math.abs(one - prior * 6 / (6 + 1 + 6 / 7)) < 1e-12);
 });
 
 test('pace projects usage to reset and prices an impending quota shortage', () => {

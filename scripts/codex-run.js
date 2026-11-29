@@ -26,7 +26,7 @@ function parseArgs(argv) {
   const options = { effort: 'medium', sandbox: 'read-only' };
   for (let i = 0; i < argv.length; i += 2) {
     const key = argv[i], value = argv[i + 1];
-    if (!['--model', '--effort', '--sandbox', '--resume', '--category', '--tier', '--cwd', '--search', '--prompt-file'].includes(key) || value === undefined || key === '--cwd' && (!value || value.startsWith('--'))) {
+    if (!['--model', '--effort', '--sandbox', '--resume', '--category', '--tier', '--cwd', '--search', '--prompt-file'].includes(key) || !value || value.startsWith('--')) {
       throw new Error('Usage: codex-run.js --model <id> [--effort low|medium|high|xhigh] [--sandbox read-only|workspace-write] [--resume <id>] [--category <c> --tier <t>] [--cwd <dir>] [--search cached|live|disabled] [--prompt-file <name>] < prompt');
     }
     options[key.slice(2)] = value;
@@ -35,8 +35,13 @@ function parseArgs(argv) {
   if (!EFFORTS.has(options.effort)) throw new Error('Invalid --effort.');
   if (!SANDBOXES.has(options.sandbox)) throw new Error('Invalid --sandbox (read-only or workspace-write only).');
   if (options.resume !== undefined && !/^[A-Za-z0-9-]{8,64}$/.test(options.resume)) throw new Error('Invalid --resume id.');
-  if (options.category !== undefined && !lib.CATEGORIES.includes(options.category)) throw new Error('Invalid --category.');
-  if (options.tier !== undefined && !lib.TIERS.includes(options.tier)) throw new Error('Invalid --tier.');
+  // Category and tier only label the latency log, so a wrong label (often a job size like "large") is dropped, not fatal.
+  for (const [key, list] of [['category', lib.CATEGORIES], ['tier', lib.TIERS]]) {
+    if (options[key] === undefined) continue;
+    const value = options[key].toLowerCase();
+    if (list.includes(value)) options[key] = value;
+    else { process.stderr.write('codex-run: ignored --' + key + ' ' + JSON.stringify(options[key]).slice(0, 40) + ' (use ' + list.join(', ') + ').\n'); delete options[key]; }
+  }
   if (options.search !== undefined && !SEARCHES.has(options.search)) throw new Error('Invalid --search (cached, live or disabled).');
   return options;
 }

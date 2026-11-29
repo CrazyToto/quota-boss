@@ -107,7 +107,9 @@ function effortWeight(outcome, effort) {
   return lib.qualityFailure(outcome) === (done < wanted) ? 0.5 : 1;
 }
 
-/** Registry prior plus a tier-weighted posterior; failures count twice. */
+/** Registry prior plus a tier-weighted posterior. Failures count failWeight times while evidence is thin; with
+ * failWeightDecay that extra weight fades as outcomes pile up, so a proven model converges to its real pass rate
+ * instead of p/(p+2(1-p)) and no longer ranks below untried models that keep their optimistic prior. */
 function successProbability(model, category, tier, outcomes = [], thresholds = {}, now = 0, effort = null) {
   const score = clamp(finite(model.scores?.[category], 0), 0, 10);
   const difficulty = finite(thresholds.difficulty?.[tier], DIFFICULTY[tier]);
@@ -121,7 +123,9 @@ function successProbability(model, category, tier, outcomes = [], thresholds = {
     if (outcome.result === 'pass') wins += weight;
     if (lib.qualityFailure(outcome)) fails += weight;
   }
-  return (prior * n0 + wins) / (n0 + wins + 2 * fails);
+  const failWeight = clamp(finite(thresholds.failWeight, 2), 1, 10);
+  const weight = thresholds.failWeightDecay === true ? 1 + (failWeight - 1) * n0 / (n0 + wins + fails) : failWeight;
+  return (prior * n0 + wins) / (n0 + wins + weight * fails);
 }
 
 /** Project one quota window, discarding history across a counter reset. */

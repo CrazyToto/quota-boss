@@ -122,3 +122,13 @@ test('empty prompt is rejected before Codex starts', () => {
   assert.equal(result.status, 2);
   assert.equal(fs.existsSync(path.join(dir, 'args.json')), false);
 });
+
+test('parseArgs lowercases labels and drops a wrong one instead of failing the run', () => {
+  assert.equal(run.parseArgs(['--model', 'gpt-6.2-sol', '--tier', 'CRITICAL']).tier, 'critical');
+  const dropped = run.parseArgs(['--model', 'gpt-6.2-sol', '--category', 'implementation', '--tier', 'large']);
+  assert.equal(dropped.tier, undefined);
+  assert.equal(dropped.category, 'implementation');
+  assert.equal(run.parseArgs(['--model', 'gpt-6.2-sol', '--category', 'code-review']).category, undefined);
+  // A missing label value must not swallow the next flag, such as --cwd.
+  assert.throws(() => run.parseArgs(['--model', 'gpt-6.2-sol', '--tier', '--cwd', 'x']), /Usage/);
+});

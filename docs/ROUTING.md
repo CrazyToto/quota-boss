@@ -28,8 +28,15 @@ and escalate through a ladder instead of always starting with the most expensive
 1. Prior from the registry score: `d = difficulty[tier]` (critical 8.5, normal 6.5, trivial 4.5),
    `prior = 1 / (1 + exp(-1.1 * (score - d)))`.
 2. Learned posterior (Beta-Bernoulli): over outcomes for (model, category) of the last 90 days,
-   with weights `w = 1` for tier match and `0.5` otherwise, and **failures weighted 2x** (asymmetric penalty):
-   `P = (prior * n0 + wins) / (n0 + wins + 2*fails)`, `n0 = 6`.
+   with weights `w = 1` for tier match and `0.5` otherwise, and failures weighted extra while evidence is thin:
+   `P = (prior * n0 + wins) / (n0 + wins + fw*fails)`, `n0 = 6`,
+   `fw = 1 + (failWeight - 1) * n0 / (n0 + wins + fails)` with `failWeight = 2`.
+   A new model's first failure counts nearly twice; with many outcomes `fw` nears 1, so a proven model's P
+   nears its real pass rate. A fixed `2x` (`failWeightDecay: false`) would hold a 90% model at 82% for good and
+   rank it below untried models that keep their prior. An offline backtest on 113 real outcomes
+   (2026-11-08 to 11-28) improved log loss slightly (0.4237 to 0.4231) and raised the mean estimate from 0.82
+   toward the real 0.92. The boss's own P rises too, which can tighten the delegation gate, but workers' rework
+   estimates fall with it; on that data no route changed for any job size. `failWeight` is clamped to 1..10.
 3. `unavailable` outcomes in the last 24 h => model excluded (e.g. "model not supported for this plan" or
    "requires newer CLI"). Shown by `quota-boss route --explain`.
 

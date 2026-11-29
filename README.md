@@ -143,7 +143,7 @@ utility = P(success) ^ alpha(tier, profile)  /  ( cost × quota price )
 ```
 
 - **P(success)** starts from a quality score per model and category, and is updated from the results the boss
-  verifies. Failures count double.
+  verifies. A failure counts up to twice while evidence is thin; that extra weight fades as outcomes pile up.
 - **Quota price** rises when a subscription would run dry before its reset, and falls when plenty of quota is about
   to reset unused.
 - **Alpha** sets how much quality matters. For critical work quality wins; for trivial work the cheapest adequate

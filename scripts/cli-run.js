@@ -71,8 +71,12 @@ function parseArgs(argv) {
   if (!lib.validProviderId(options.provider)) throw new Error('Invalid --provider.');
   if (options.model !== undefined && !lib.validUseModelId(options.model)) throw new Error('Invalid --model.');
   if (options.effort !== undefined && !['low', 'medium', 'high', 'xhigh'].includes(options.effort)) throw new Error('Invalid --effort.');
-  if (options.category !== undefined && !lib.CATEGORIES.includes(options.category)) throw new Error('Invalid --category.');
-  if (options.tier !== undefined && !lib.TIERS.includes(options.tier)) throw new Error('Invalid --tier.');
+  // These label the logged outcome, so a wrong one fails, naming the valid values so the retry is immediate.
+  for (const [key, list] of [['category', lib.CATEGORIES], ['tier', lib.TIERS]]) {
+    if (options[key] === undefined) continue;
+    options[key] = options[key].toLowerCase();
+    if (!list.includes(options[key])) throw new Error('Invalid --' + key + ': use ' + list.join(', ') + (key === 'tier' ? ' (job size is not a tier).' : '.'));
+  }
   return options;
 }
 
