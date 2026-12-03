@@ -4,6 +4,8 @@
 
 # Quota Boss
 
+[![HOL Guard](https://img.shields.io/endpoint?url=https%3A%2F%2Fhol.org%2Fapi%2Fregistry%2Fbadges%2Fplugin%3Fslug%3Dcrazytoto%252Fquota-boss%26metric%3Drelease)](https://hol.org/registry/plugins/crazytoto%2Fquota-boss?utm_source=hol_marketplace&utm_medium=plugins_badge&utm_campaign=plugins&utm_content=crazytoto%2Fquota-boss&ref=plugin-author-40aff5ad)
+
 **Use all your AI subscriptions at once, in one coding session.**<br>
 Your best model is the boss: it plans, then runs subagents on Claude, ChatGPT / Codex, Copilot, Gemini, Grok and
 free tiers in parallel,<br>routing each sub-task to the model that fits it and the plan that still has room.
