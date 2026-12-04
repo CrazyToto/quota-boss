@@ -13,7 +13,6 @@ free tiers in parallel,<br>routing each sub-task to the model that fits it and t
 [![Node.js 18+](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json)
 [![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![HOL Guard](https://img.shields.io/endpoint?url=https%3A%2F%2Fhol.org%2Fapi%2Fregistry%2Fbadges%2Fplugin%3Fslug%3Dcrazytoto%252Fquota-boss%26metric%3Drelease)](https://hol.org/registry/plugins/crazytoto%2Fquota-boss?utm_source=hol_marketplace&utm_medium=plugins_badge&utm_campaign=plugins&utm_content=crazytoto%2Fquota-boss&ref=plugin-author-40aff5ad)
 
 [Install](#install) · [Quick start](#quick-start) · [Commands](#commands) · [How it works](#how-it-works) · [Documentation](#documentation) · [Website](https://quota-boss.neocities.org)
 
@@ -283,3 +282,9 @@ your keys, and on [models.dev](https://github.com/anomalyco/models.dev) for chec
 Not affiliated with or endorsed by Anthropic, OpenAI, Perplexity, GitHub, Google, xAI, JetBrains, Cognition, OpenRouter,
 Cloudflare, Cohere, NVIDIA, Z.ai, Kilo, OpenCode or Ollama. Their names are used only to say which services this tool can
 work with.
+
+<p align="center">
+<a href="https://www.claudeai.directory/launches/quota-boss"><img src="https://www.claudeai.directory/badge/quota-boss?theme=dark" alt="Quota Boss - Listed on Claude AI Directory" height="40"></a>
+<br>
+<a href="https://hol.org/registry/plugins/crazytoto%2Fquota-boss?utm_source=hol_marketplace&utm_medium=plugins_badge&utm_campaign=plugins&utm_content=crazytoto%2Fquota-boss&ref=plugin-author-40aff5ad"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fhol.org%2Fapi%2Fregistry%2Fbadges%2Fplugin%3Fslug%3Dcrazytoto%252Fquota-boss%26metric%3Drelease" alt="HOL Guard"></a>
+</p>
