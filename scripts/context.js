@@ -33,8 +33,17 @@ function parseSetting(value) {
 
 function reading(input) {
   const window = object(input?.context_window);
-  const size = finite(window.context_window_size), percent = finite(window.used_percentage);
-  if (!(size > 0) || percent === undefined || percent < 0) return null;
+  const size = finite(window.context_window_size);
+  if (!(size > 0)) return null;
+  // Claude Code can compute used_percentage against 200k while it reports a 1M window, so count the tokens themselves.
+  const usage = object(window.current_usage);
+  const parts = ['input_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens'].map(key => finite(usage[key]));
+  if (parts.some(value => value !== undefined)) {
+    const tokens = Math.min(size, parts.reduce((sum, value) => sum + Math.max(0, value ?? 0), 0));
+    return { tokens, percent: Math.round(tokens / size * 100), size };
+  }
+  const percent = finite(window.used_percentage);
+  if (percent === undefined || percent < 0) return null;
   return { tokens: Math.round(size * Math.min(percent, 100) / 100), percent: Math.round(Math.min(percent, 100)), size };
 }
 

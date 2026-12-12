@@ -42,6 +42,15 @@ test('a suggestion comes once, again only after real growth, and resets after th
   assert.equal(shrunk.entry.suggested_at_tokens, undefined);
 });
 
+test('token counts win over a percentage computed against a smaller window', () => {
+  // Real status line input: 65k tokens in a 1M window, but used_percentage was computed against 200k.
+  const input = { session_id: 'a', context_window: { context_window_size: 1000000, used_percentage: 33,
+    current_usage: { input_tokens: 2, output_tokens: 347, cache_creation_input_tokens: 474, cache_read_input_tokens: 64664 } } };
+  const entry = context.recordContext({}, input, 'p', 1).a;
+  assert.equal(entry.tokens, 65140);
+  assert.equal(entry.percent, 7);
+});
+
 test('only valid measurements are kept, for a bounded number of sessions', () => {
   assert.deepEqual(context.recordContext({}, { session_id: 'a', context_window: { used_percentage: null, context_window_size: 200000 } }, 'p', 1), {});
   assert.deepEqual(context.recordContext({}, { session_id: 'bad id!', ...window(5) }, 'p', 1), {});
