@@ -22,10 +22,9 @@ Prices are USD per million tokens at the standard rate.
 |---|---|---|---|---|
 | GPT-6 Astra | 10.00 | 1.00 | 50.00 | 32 |
 | GPT-6.2 Astra | 8.00 | 0.40 | 40.00 | 20 |
+| GPT-6.3 Astra | 8.00 | 0.40 | 40.00 | 8.7 (list price 20, see below) |
 | Claude Fable 5.2 | 8.00 | 0.20 | 40.00 | 17 |
-| GPT-5.6 Sol | 4.00 | 0.40 | 20.00 | 13 |
 | Claude Opus 5.5 | 4.00 | 0.20 | 20.00 | 10 |
-| GPT-5.6 Terra | 2.00 | 0.20 | 12.00 | 6.8 |
 | GPT-6 Sol | 2.00 | 0.20 | 10.00 | 6.5 |
 | GPT-6.2 Sol | 2.00 | 0.10 | 10.00 | 5 |
 | GPT-6.1 Sol | 2.00 | 0.10 | 10.00 | 5 |
@@ -38,6 +37,23 @@ Prices are USD per million tokens at the standard rate.
 Subscriptions do not publish their weights, but Codex's stated limits follow the same ratios. Local messages per five hours on
 Plus: Astra 5-45, GPT-6.1 Sol 15-160, GPT-6.1 Terra 35-285, GPT-6 Luna 350-3,000.
 
+GPT-6.3 Astra is the exception (checked 2026-12-16): it has the list price of GPT-6.2 Astra, but ChatGPT Plus, Pro and Business
+include three times the usage. OpenAI lists 18-150 messages for it, 6-50 for GPT-6.2 Astra and 17-180 for GPT-6.2 Sol, but we
+measured about 2.3 times, so its `cost` is 20 / 2.3 = 8.7. With an API key or credits it still costs the full 20;
+raise `cost` in your own `models.json` then.
+
+Measured on one Plus account on 2026-12-16 (Codex CLI 0.178.0, Standard speed), as points of the five-hour window per credit of
+list price: GPT-6.3 Astra 22 points for 90.9 credits, GPT-6.2 Sol 40 points for 72.1 credits, with input-heavy and output-heavy
+calls in line with each other. So the discount was about 2.3 times instead of 3, and one Astra token used about 1.7 times as much
+quota as one Sol token. Astra needs fewer tokens, though: on the scheduler task of `bench/effort.js` (2 runs per level, all 11/11) it
+wrote 739, 779 and 1,261 output tokens at low, medium and high, Sol 933, 1,235 and 2,235. With the measured discount a run used
+about 1.8, 1.6 and 1.4 times the quota of Sol at the same level. That is one short task; larger jobs are not measured yet. Two Pro users
+report no discount at all on their weekly limit ([openai/codex#67942](https://github.com/openai/codex/issues/67942), no answer from
+OpenAI there as of 2026-12-16).
+
+GPT-5.6 Sol and Terra left the table on 2026-12-16: Codex removed them from its model picker on 2026-12-02 and switches affected
+threads to GPT-6.2 Sol and GPT-6.1 Terra from 2026-12-23.
+
 ## Scores
 
 Scores are judgment informed by the numbers below. They are starting points, and logged outcomes move them per user.
@@ -48,7 +64,7 @@ the vendor's own runs; harness, effort and metric differ between rows, so compar
 | Task type | Best public signal | What it shows |
 |---|---|---|
 | implementation | DeepSWE v1.1, SWE-bench Pro, FrontierCode (vendor) | Gemini 4 Argon 77.9%, GPT-6.1 Sol 75.2% (high), GPT-6 Astra 74.1%, Gemini 3.8 Flash 73.7%, Grok 4.7 71.0%, GPT-6 Sol 68.8%, GPT-6 Luna 66.6% (max) on DeepSWE. Claude reports FrontierCode instead: Sonnet 5.5 52.1% (xhigh, v1.1), Haiku 5.5 46.4% (v1.1), Fable 5.2 49.1% and Opus 5.5 45.5% (v2.0). GPT-5.6 Sol/Terra/Luna 64.6/63.4/62.7% on SWE-bench Pro. |
-| debugging | Terminal-Bench 4.1 board (Snorkel), 2026-11-09 | Opus 5.5 65.8%, Sonnet 5.5 63.9%, GPT-6.1 Sol 60.9%, GPT-6 Astra 60.3%, GPT-6 Sol 50.3%, Grok 4.7 38.8%, GPT-5.6 Sol 38.5%, GPT-5.6 Terra 21.5%, Gemini 3.8 Flash 18.2%, GPT-5.6 Luna 17.6%, GPT-6 Luna 15.2%. Vals Terminal-Bench 4.0 (2026-11-19): GPT-6.2 Astra 63.1%, GPT-6.2 Sol 60.6%, GPT-6 Astra 59.6%, GPT-6.1 Sol 55.1%. Vendor Terminal-Bench 4.0: Gemini 4 Argon 57.4%, GPT-6.1 Terra 50.3% (max), Haiku 5.5 39.2%. |
+| debugging | Terminal-Bench 4.1 board (Snorkel), 2026-11-09 | Opus 5.5 65.8%, Sonnet 5.5 63.9%, GPT-6.1 Sol 60.9%, GPT-6 Astra 60.3%, GPT-6 Sol 50.3%, Grok 4.7 38.8%, GPT-5.6 Sol 38.5%, GPT-5.6 Terra 21.5%, Gemini 3.8 Flash 18.2%, GPT-5.6 Luna 17.6%, GPT-6 Luna 15.2%. Vals Terminal-Bench 4.0 (2026-11-19): GPT-6.2 Astra 63.1%, GPT-6.2 Sol 60.6%, GPT-6 Astra 59.6%, GPT-6.1 Sol 55.1%. OpenAI on Terminal-Bench 4.1 (2026-12-11): GPT-6.3 Astra 67.3%, Opus 5.5 65.8%. Vendor Terminal-Bench 4.0: Gemini 4 Argon 57.4%, GPT-6.1 Terra 50.3% (max), Haiku 5.5 39.2%. |
 | architecture | proxies only: Humanity's Last Exam with tools, ARC-AGI-2, GPQA Diamond | No benchmark measures software design. HLE with tools (Anthropic): Fable 5.2 74.2%, Opus 5.5 67.7%, Sonnet 5.5 64.5%, Haiku 5.5 57.4%. ARC-AGI-2 (ARC Prize, verified): Gemini 4 Argon 91.3%, GPT-6 Sol 89.6%, Grok 4.7 61.4%, GPT-6 Luna 59.3%. |
 | review | Qodo real-bug PR benchmark (F1), CodePanel, MacroscopeBench, Martian Code Review Bench | All from review-product vendors with different metrics. Qodo F1: Opus 5.5 56.8%, Sonnet 5.5 54.9%, GPT-6 Sol 48.7%, Gemini 3.8 Flash 47.0%, GPT-6 Astra 46.6%, GPT-6 Luna 42.2%. CodePanel bugs caught: GPT-6.1 Sol 89%, Gemini 4 Argon 82%, GPT-5.6 Sol 72%, Haiku 5.5 64%. MacroscopeBench: GPT-6.1 Terra 82.3, Fable 5.2 78.5. |
 | research | BrowseComp, HLE with tools, WANDR (vendor) | GPT-6 Astra 91.5% and GPT-5.6 Sol/Terra/Luna 90.4/87.5/83.3% on BrowseComp; Fable 5.2 82.1% and Opus 5.5 72.3% on WANDR. No public research numbers for GPT-6.1 Sol, Terra, GPT-6 Sol, Luna, Grok or Gemini. |
@@ -84,6 +100,9 @@ What follows from that:
 - **GPT-6.1 Sol** matches Astra on these benchmarks at about a sixth of the cost, so Astra rarely wins a route.
 - **GPT-6 Luna** is rated low for implementation. It is the cheapest option, and with a high score it would win every normal
   job and then fail most of them. OpenAI positions it for focused, high-volume work, which is where it stays.
+- **GPT-6.3 Astra** sits half a point above GPT-6.2 Astra for architecture, debugging, implementation and research, on OpenAI's own
+  numbers (FrontierCode-AA 2.0: 48.4%, Opus 5.5 46.9%). It takes the hard Codex jobs and is the suggested Codex boss; GPT-6.2 Sol
+  keeps ordinary implementation. Logged outcomes decide from there.
 - **Fable 5.2** has no worker, because its usage may bill to credits instead of plan limits. It only applies when you pick it as the boss.
 
 ## Effort

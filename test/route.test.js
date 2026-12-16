@@ -233,12 +233,11 @@ test('a Codex model missing from the Codex model cache while its family is liste
 
 test('critical uses probability floors and utility; manual research stays optional', () => {
   const config = lib.loadConfig();
-  // With nothing used at all, Sonnet 5.5 at high (measured cost 1.1) ties with GPT-6.2 Sol at high (the flat 1.25 until it is measured) for implementation. A little Claude use decides it.
   const result = route({ ...config, limits: limits(10, 10, 0, 0) });
   assert.equal(result.rows.length, 18);
   assert.equal(select(result, 'critical', 'architecture').model, 'claude-opus-5-5');
   const implementation = select(result, 'critical', 'implementation');
-  assert.equal(implementation.model, 'gpt-6.2-sol');
+  assert.equal(implementation.model, 'gpt-6.3-astra');
   assert.equal(implementation.via, 'codex-worker');
   assert.equal(implementation.effort, 'high');
   assert.equal(result.rows.some(row => row.pool === 'perplexity'), false);
@@ -620,7 +619,8 @@ test('the shipped registry keeps real prices and sends ordinary work to a capabl
   const shipped = registry.models;
   assert.ok(shipped['gpt-6.1-sol'].cost / shipped['gpt-6-luna'].cost >= 15, 'Luna costs about a twentieth of Sol');
   assert.ok(shipped['gpt-6.1-sol'].cost < shipped['gpt-6-sol'].cost, 'the newer Sol is cheaper on cached input');
-  assert.ok(shipped['gpt-5.6-sol'].cost > shipped['gpt-6.1-sol'].cost, 'the old Sol costs more than the new one');
+  assert.ok(Math.abs(shipped['gpt-6.3-astra'].cost * 2.3 - shipped['gpt-6.2-astra'].cost) < 0.2, 'plans include about 2.3 times the GPT-6.2 Astra usage (measured)');
+  for (const id of ['gpt-5.6-sol', 'gpt-5.6-terra']) assert.equal(shipped[id], undefined, 'Codex retired ' + id);
   for (const [id, model] of Object.entries(shipped)) {
     if (model.pool !== 'claude' && model.pool !== 'codex') continue;
     assert.ok(Array.isArray(model.efforts) && !model.efforts.includes('max') && !model.efforts.includes('ultra'), id);
@@ -662,8 +662,11 @@ test('emergency excludes Claude for normal and trivial and prefers qualified cri
   const result = route({ ...lib.loadConfig(), limits: limits(85, 0, 0, 0) });
   assert.equal(result.mode, 'emergency');
   assert.ok(result.rows.filter(row => row.tier !== 'critical').every(row => row.pool === 'codex'));
-  // Score 9 is below the v2 critical probability floor; the boss may fall back to self.
-  assert.equal(select(result, 'critical', 'architecture').pool, 'claude');
+  // GPT-6.3 Astra (9.5) clears the critical floor; a score of 9 does not, so without it the boss falls back to self.
+  assert.equal(select(result, 'critical', 'architecture').model, 'gpt-6.3-astra');
+  const config = lib.loadConfig(), models = { ...config.models, models: { ...config.models.models } };
+  delete models.models['gpt-6.3-astra'];
+  assert.equal(select(route({ ...config, models, limits: limits(85, 0, 0, 0) }), 'critical', 'architecture').pool, 'claude');
   const qualifying = route({ ...lib.loadConfig(), thresholds: { ...lib.loadConfig().thresholds, minP: { critical: 0.6 } }, limits: limits(85, 0, 0, 0) });
   assert.equal(select(qualifying, 'critical', 'architecture').pool, 'codex');
   assert.equal(select(result, 'critical', 'research').belowThreshold, true);

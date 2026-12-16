@@ -129,6 +129,36 @@
         "web-search"
       ]
     },
+    "gpt-6.3-astra": {
+      "$comment": "List price equals GPT-6.2-Astra (8/0.40/40 USD, cost 20), but ChatGPT plans include 3 times the usage (OpenAI, 2026-12-11: 18-150 local messages per 5 hours on Plus, GPT-6.2-Sol 17-180). Measured on one Plus account 2026-12-16 it was 2.3 times, so cost is 20 / 2.3 (docs/MODELS.md). Scores half a point above GPT-6.2-Astra until outcomes are logged: Terminal-Bench 4.1 67.3% and FrontierCode-AA 2.0 48.4% (OpenAI's own table, Opus 5.5 65.8% and 46.9%).",
+      "pool": "codex",
+      "label": "GPT-6.3-Astra",
+      "cost": 8.7,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "scores": {
+        "architecture": 9.5,
+        "debugging": 9.5,
+        "implementation": 9.5,
+        "review": 9,
+        "research": 8.5,
+        "mechanical": 8
+      },
+      "inputs": [
+        "text",
+        "image"
+      ],
+      "capabilitySource": "codex exec --image; $imagegen (gpt-image-2, ChatGPT plan limits 3-5x a turn); web_search=live; context: Codex CLI default (learn.chatgpt.com/docs/models)",
+      "contextTokens": 272000,
+      "tools": [
+        "image-gen",
+        "web-search"
+      ]
+    },
     "gpt-6.2-astra": {
       "$comment": "List price 8/0.40/40 USD (OpenAI, 2026-11-19), so cost 20 instead of GPT-6-Astra's 32. Scores follow GPT-6-Astra until outcomes are logged: Vals Terminal-Bench 4.0 rose from 59.6% to 63.1%, the Artificial Analysis coding agent index stayed flat.",
       "pool": "codex",
@@ -320,62 +350,6 @@
         "review": 4,
         "research": 5,
         "mechanical": 8
-      },
-      "inputs": [
-        "text",
-        "image"
-      ],
-      "capabilitySource": "codex exec --image; $imagegen (gpt-image-2, ChatGPT plan limits 3-5x a turn); web_search=live",
-      "tools": [
-        "image-gen",
-        "web-search"
-      ]
-    },
-    "gpt-5.6-sol": {
-      "pool": "codex",
-      "label": "GPT-5.6-Sol",
-      "cost": 13,
-      "efforts": [
-        "low",
-        "medium",
-        "high",
-        "xhigh"
-      ],
-      "scores": {
-        "architecture": 6,
-        "debugging": 6,
-        "implementation": 6,
-        "review": 6,
-        "research": 6,
-        "mechanical": 7
-      },
-      "inputs": [
-        "text",
-        "image"
-      ],
-      "capabilitySource": "codex exec --image; $imagegen (gpt-image-2, ChatGPT plan limits 3-5x a turn); web_search=live",
-      "tools": [
-        "image-gen",
-        "web-search"
-      ]
-    },
-    "gpt-5.6-terra": {
-      "pool": "codex",
-      "label": "GPT-5.6-Terra",
-      "cost": 6.8,
-      "efforts": [
-        "low",
-        "medium",
-        "high",
-        "xhigh"
-      ],
-      "scores": {
-        "architecture": 5,
-        "debugging": 5,
-        "implementation": 5,
-        "review": 5,
-        "research": 5,
-        "mechanical": 7
       },
       "inputs": [
         "text",
