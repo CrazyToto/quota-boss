@@ -14,7 +14,10 @@ let savedEnv;
 let savedCwd;
 
 test.beforeEach(() => {
-  temporary = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'quota-boss-test-'));
+  // macOS puts os.tmpdir() some 50 characters deep; the rules quote the install path four times, and a real
+  // ~/.claude/quota-boss is short, so the size tests run from /tmp there.
+  const base = process.platform === 'darwin' ? '/tmp' : os.tmpdir();
+  temporary = fs.mkdtempSync(path.join(fs.realpathSync(base), 'quota-boss-test-'));
   project = path.join(temporary, 'project');
   fs.mkdirSync(project);
   savedCwd = process.cwd();

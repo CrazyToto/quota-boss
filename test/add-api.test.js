@@ -314,7 +314,9 @@ test('route marks the trial it offers in the ledger, so a later trivial fail cou
   const dir = inIsolatedHome(t);
   const free = BUILTIN_PROVIDERS.providers['kilo-free'];
   save(dir, 'providers', { providers: { tryme: { ...free, custom: true, enabled: true, trainsOnData: false, cli: { command: 'node', args: ['{prompt}'] } } } });
-  save(dir, 'models', { models: { trym: { pool: 'tryme', label: 'Try', cost: 0, scores: { mechanical: 6 } } } });
+  // A cheap paid route wins clearly whatever this machine's Codex quota is, so Try gets the job only as a trial.
+  save(dir, 'models', { models: { trym: { pool: 'tryme', label: 'Try', cost: 0, scores: { mechanical: 6 } },
+    cheap: { pool: 'codex', label: 'Cheap', cost: 0.2, scores: { mechanical: 7.5 } } } });
   const lib = require('../scripts/lib');
   assert.match(run(['route', '--explain', 'mechanical', 'trivial']), /Try .*won: free trial/);
   const offered = lib.readState().trials['trym|mechanical'].offered;

@@ -473,11 +473,14 @@ function report(output, table, handScores) {
   ].join('\n');
 }
 
+// Fit values carry six decimals: Math.log and Math.exp differ in the last bits between platforms (macOS on ARM),
+// and the checked-in file must build byte for byte everywhere.
 function sorted(value) {
   if (Array.isArray(value)) return value.map(sorted);
   if (value !== null && typeof value === 'object') {
     return Object.fromEntries(Object.keys(value).sort(compare).map(key => [key, sorted(value[key])]));
   }
+  if (typeof value === 'number' && !Number.isInteger(value)) return round(value, 6);
   return value;
 }
 

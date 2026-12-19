@@ -66,14 +66,14 @@
         "review": 7
       },
       "sd": {
-        "architecture": 1.2236246911699202,
-        "debugging": 1.2526254504607521,
-        "implementation": 1.0085122519116088,
-        "mechanical": 0.1482445791576526,
-        "research": 0.6275312321643133,
-        "review": 1.1272287239293726
+        "architecture": 1.223625,
+        "debugging": 1.252625,
+        "implementation": 1.008512,
+        "mechanical": 0.148245,
+        "research": 0.627531,
+        "review": 1.127229
       },
-      "theta": -1.3417675759482979,
+      "theta": -1.341768,
       "traits": {
         "applied": {},
         "listed": []
@@ -98,10 +98,10 @@
         "review": "high"
       },
       "cost": {
-        "max": 2.867557251908397,
-        "min": 1.536338955569791,
+        "max": 2.867557,
+        "min": 1.536339,
         "pairs": 4,
-        "ratio": 1.705094800804311,
+        "ratio": 1.705095,
         "value": 17.05
       },
       "effortCost": {
@@ -157,14 +157,14 @@
         "review": 9.8
       },
       "sd": {
-        "architecture": 0.25406316652742283,
-        "debugging": 0.23070197807968795,
-        "implementation": 0.21512331493537779,
-        "mechanical": 0.02789624164935543,
-        "research": 0.11217622356565396,
-        "review": 0.20140313124945813
+        "architecture": 0.254063,
+        "debugging": 0.230702,
+        "implementation": 0.215123,
+        "mechanical": 0.027896,
+        "research": 0.112176,
+        "review": 0.201403
       },
-      "theta": 1.1042863415879913,
+      "theta": 1.104286,
       "traits": {
         "applied": {},
         "listed": []
@@ -189,10 +189,10 @@
         "review": "high"
       },
       "cost": {
-        "max": 0.2752468887982605,
-        "min": 0.05709240729841083,
+        "max": 0.275247,
+        "min": 0.057092,
         "pairs": 3,
-        "ratio": 0.15886584727444464,
+        "ratio": 0.158866,
         "value": 1.59
       },
       "effortCost": {
@@ -248,14 +248,14 @@
         "review": 5.1
       },
       "sd": {
-        "architecture": 0.514584203976083,
-        "debugging": 0.4688267335289484,
-        "implementation": 0.4423483798067041,
-        "mechanical": 0.05217412498607924,
-        "research": 0.26667735509980744,
-        "review": 0.46777119909598647
+        "architecture": 0.514584,
+        "debugging": 0.468827,
+        "implementation": 0.442348,
+        "mechanical": 0.052174,
+        "research": 0.266677,
+        "review": 0.467771
       },
-      "theta": -1.2748650890065527,
+      "theta": -1.274865,
       "traits": {
         "applied": {},
         "listed": [
@@ -336,14 +336,14 @@
         "review": 9.4
       },
       "sd": {
-        "architecture": 0.3763940819487702,
-        "debugging": 0.4244802993292238,
-        "implementation": 0.2854247397423681,
-        "mechanical": 0.03607913265729275,
-        "research": 0.22638670917833545,
-        "review": 0.3940831682913895
+        "architecture": 0.376394,
+        "debugging": 0.42448,
+        "implementation": 0.285425,
+        "mechanical": 0.036079,
+        "research": 0.226387,
+        "review": 0.394083
       },
-      "theta": 0.8426667387634668,
+      "theta": 0.842667,
       "traits": {
         "applied": {
           "debugging": 0.3,
@@ -371,10 +371,10 @@
         "review": "medium"
       },
       "cost": {
-        "max": 0.33544293869090913,
-        "min": 0.2836962919364332,
+        "max": 0.335443,
+        "min": 0.283696,
         "pairs": 3,
-        "ratio": 0.32325600238778807,
+        "ratio": 0.323256,
         "value": 3.23
       },
       "effortCost": {
@@ -430,14 +430,14 @@
         "review": 8.8
       },
       "sd": {
-        "architecture": 0.795865719647566,
-        "debugging": 0.7878157303801304,
-        "implementation": 0.619609381753204,
-        "mechanical": 0.10102803135644679,
-        "research": 0.45594363750626643,
-        "review": 0.8092126855234623
+        "architecture": 0.795866,
+        "debugging": 0.787816,
+        "implementation": 0.619609,
+        "mechanical": 0.101028,
+        "research": 0.455944,
+        "review": 0.809213
       },
-      "theta": 0.5593504815112962,
+      "theta": 0.55935,
       "traits": {
         "applied": {},
         "listed": [
@@ -516,14 +516,14 @@
         "review": 4.2
       },
       "sd": {
-        "architecture": 0.5028895486451912,
-        "debugging": 0.5541390776639568,
-        "implementation": 0.38919474090899553,
-        "mechanical": 0.07613280899949654,
-        "research": 0.29367088242526335,
-        "review": 0.5299865104176755
+        "architecture": 0.50289,
+        "debugging": 0.554139,
+        "implementation": 0.389195,
+        "mechanical": 0.076133,
+        "research": 0.293671,
+        "review": 0.529987
       },
-      "theta": -1.9123225219280597,
+      "theta": -1.912323,
       "traits": {
         "applied": {},
         "listed": []
@@ -594,14 +594,14 @@
         "review": 8.5
       },
       "sd": {
-        "architecture": 0.651099906584078,
-        "debugging": 0.6328810152384741,
-        "implementation": 0.5057293886220163,
-        "mechanical": 0.07444429382896645,
-        "research": 0.344861744615417,
-        "review": 0.612513783815366
+        "architecture": 0.6511,
+        "debugging": 0.632881,
+        "implementation": 0.505729,
+        "mechanical": 0.074444,
+        "research": 0.344862,
+        "review": 0.612514
       },
-      "theta": 0.32691986109339255,
+      "theta": 0.32692,
       "traits": {
         "applied": {},
         "listed": []
@@ -680,14 +680,14 @@
         "review": 9.4
       },
       "sd": {
-        "architecture": 0.3763940819487702,
-        "debugging": 0.4244802993292238,
-        "implementation": 0.2854247397423681,
-        "mechanical": 0.03607913265729275,
-        "research": 0.22638670917833545,
-        "review": 0.3940831682913895
+        "architecture": 0.376394,
+        "debugging": 0.42448,
+        "implementation": 0.285425,
+        "mechanical": 0.036079,
+        "research": 0.226387,
+        "review": 0.394083
       },
-      "theta": 0.8426667387634668,
+      "theta": 0.842667,
       "traits": {
         "applied": {
           "debugging": 0.3,
@@ -768,14 +768,14 @@
         "review": 8.8
       },
       "sd": {
-        "architecture": 0.795865719647566,
-        "debugging": 0.7878157303801304,
-        "implementation": 0.619609381753204,
-        "mechanical": 0.10102803135644679,
-        "research": 0.45594363750626643,
-        "review": 0.8092126855234623
+        "architecture": 0.795866,
+        "debugging": 0.787816,
+        "implementation": 0.619609,
+        "mechanical": 0.101028,
+        "research": 0.455944,
+        "review": 0.809213
       },
-      "theta": 0.5593504815112962,
+      "theta": 0.55935,
       "traits": {
         "applied": {},
         "listed": [
@@ -856,14 +856,14 @@
         "review": 8.2
       },
       "sd": {
-        "architecture": 0.261907250913206,
-        "debugging": 0.2648179557204625,
-        "implementation": 0.22579245612032847,
-        "mechanical": 0.034785157795320265,
-        "research": 0.16749224440278532,
-        "review": 0.29240290920489653
+        "architecture": 0.261907,
+        "debugging": 0.264818,
+        "implementation": 0.225792,
+        "mechanical": 0.034785,
+        "research": 0.167492,
+        "review": 0.292403
       },
-      "theta": 0.3008668713235668,
+      "theta": 0.300867,
       "traits": {
         "applied": {},
         "listed": []
@@ -913,14 +913,14 @@
         "review": 4
       },
       "sd": {
-        "architecture": 0.12520575970376702,
-        "debugging": 0.1200188706587632,
-        "implementation": 0.1089217416052928,
-        "mechanical": 0.012850050137694207,
-        "research": 0.05675438810814941,
-        "review": 0.10119414483434187
+        "architecture": 0.125206,
+        "debugging": 0.120019,
+        "implementation": 0.108922,
+        "mechanical": 0.01285,
+        "research": 0.056754,
+        "review": 0.101194
       },
-      "theta": -0.20202927685896988,
+      "theta": -0.202029,
       "traits": {
         "applied": {},
         "listed": []
@@ -970,14 +970,14 @@
         "review": 6
       },
       "sd": {
-        "architecture": 0.03755761905810483,
-        "debugging": 0.03686097932246177,
-        "implementation": 0.030245192228204994,
-        "mechanical": 0.004441948742004082,
-        "research": 0.01961860694385136,
-        "review": 0.03498034634328214
+        "architecture": 0.037558,
+        "debugging": 0.036861,
+        "implementation": 0.030245,
+        "mechanical": 0.004442,
+        "research": 0.019619,
+        "review": 0.03498
       },
-      "theta": -0.043964946019574416,
+      "theta": -0.043965,
       "traits": {
         "applied": {},
         "listed": []
@@ -1027,14 +1027,14 @@
         "review": 3
       },
       "sd": {
-        "architecture": 0.12671869165272642,
-        "debugging": 0.12146600692743299,
-        "implementation": 0.11024475788169641,
-        "mechanical": 0.013002660929976664,
-        "research": 0.05742841910739695,
-        "review": 0.10239595482356623
+        "architecture": 0.126719,
+        "debugging": 0.121466,
+        "implementation": 0.110245,
+        "mechanical": 0.013003,
+        "research": 0.057428,
+        "review": 0.102396
       },
-      "theta": -0.20389249256240802,
+      "theta": -0.203892,
       "traits": {
         "applied": {},
         "listed": []
@@ -1096,14 +1096,14 @@
         "review": 6.3
       },
       "sd": {
-        "architecture": 0.916906402522578,
-        "debugging": 0.9032522272224296,
-        "implementation": 0.7643049112349076,
-        "mechanical": 0.10502286438221177,
-        "research": 0.45400250941229064,
-        "review": 0.8124642719218882
+        "architecture": 0.916906,
+        "debugging": 0.903252,
+        "implementation": 0.764305,
+        "mechanical": 0.105023,
+        "research": 0.454003,
+        "review": 0.812464
       },
-      "theta": -0.7882855220726807,
+      "theta": -0.788286,
       "traits": {
         "applied": {},
         "listed": []
@@ -1174,14 +1174,14 @@
         "review": 8
       },
       "sd": {
-        "architecture": 1.482758479648341,
-        "debugging": 1.5117256221802353,
-        "implementation": 1.1535658780620759,
-        "mechanical": 0.18085779832026783,
-        "research": 0.7915031629405518,
-        "review": 1.415828466665292
+        "architecture": 1.482758,
+        "debugging": 1.511726,
+        "implementation": 1.153566,
+        "mechanical": 0.180858,
+        "research": 0.791503,
+        "review": 1.415828
       },
-      "theta": 0.3269694004460135,
+      "theta": 0.326969,
       "traits": {
         "applied": {
           "implementation": 0.3,
@@ -1209,10 +1209,10 @@
         "review": "high"
       },
       "cost": {
-        "max": 1.1203991781316867,
-        "min": 0.7886779184247539,
+        "max": 1.120399,
+        "min": 0.788678,
         "pairs": 2,
-        "ratio": 0.9545385482782203,
+        "ratio": 0.954539,
         "value": 9.55
       },
       "effortCost": {
@@ -1266,14 +1266,14 @@
         "review": 9.3
       },
       "sd": {
-        "architecture": 0.47083700799894,
-        "debugging": 0.4510280851963844,
-        "implementation": 0.35264338449106447,
-        "mechanical": 0.05581106835101006,
-        "research": 0.27179252953200667,
-        "review": 0.4789721570767235
+        "architecture": 0.470837,
+        "debugging": 0.451028,
+        "implementation": 0.352643,
+        "mechanical": 0.055811,
+        "research": 0.271793,
+        "review": 0.478972
       },
-      "theta": 0.76712279506181,
+      "theta": 0.767123,
       "traits": {
         "applied": {},
         "listed": [
@@ -1300,10 +1300,10 @@
         "review": "high"
       },
       "cost": {
-        "max": 0.15840365682137836,
-        "min": 0.11719101020095614,
+        "max": 0.158404,
+        "min": 0.117191,
         "pairs": 2,
-        "ratio": 0.13779733351116724,
+        "ratio": 0.137797,
         "value": 1.38
       },
       "effortCost": {
@@ -1358,14 +1358,14 @@
         "review": 8.3
       },
       "sd": {
-        "architecture": 0.33994197780195207,
-        "debugging": 0.3622615998158243,
-        "implementation": 0.2869242675876131,
-        "mechanical": 0.045455505192130215,
-        "research": 0.17518101474383854,
-        "review": 0.317132539757311
+        "architecture": 0.339942,
+        "debugging": 0.362262,
+        "implementation": 0.286924,
+        "mechanical": 0.045456,
+        "research": 0.175181,
+        "review": 0.317133
       },
-      "theta": 0.3052502454649034,
+      "theta": 0.30525,
       "traits": {
         "applied": {},
         "listed": [
@@ -1392,10 +1392,10 @@
         "review": "high"
       },
       "cost": {
-        "max": 0.38220815752461323,
-        "min": 0.26939251003189363,
+        "max": 0.382208,
+        "min": 0.269393,
         "pairs": 2,
-        "ratio": 0.32580033377825346,
+        "ratio": 0.3258,
         "value": 3.26
       },
       "effortCost": {
@@ -1451,14 +1451,14 @@
         "review": 9.4
       },
       "sd": {
-        "architecture": 0.3209047496041798,
-        "debugging": 0.369735382052857,
-        "implementation": 0.30883120688489113,
-        "mechanical": 0.04387921038054792,
-        "research": 0.1745242130023949,
-        "review": 0.3149813699104355
+        "architecture": 0.320905,
+        "debugging": 0.369735,
+        "implementation": 0.308831,
+        "mechanical": 0.043879,
+        "research": 0.174524,
+        "review": 0.314981
       },
-      "theta": 0.9157869665446378,
+      "theta": 0.915787,
       "traits": {
         "applied": {
           "implementation": 0.3,
@@ -1525,14 +1525,14 @@
         "review": 6.3
       },
       "sd": {
-        "architecture": 0.916906402522578,
-        "debugging": 0.9032522272224296,
-        "implementation": 0.7643049112349076,
-        "mechanical": 0.10502286438221177,
-        "research": 0.45400250941229064,
-        "review": 0.8124642719218882
+        "architecture": 0.916906,
+        "debugging": 0.903252,
+        "implementation": 0.764305,
+        "mechanical": 0.105023,
+        "research": 0.454003,
+        "review": 0.812464
       },
-      "theta": -0.7882855220726807,
+      "theta": -0.788286,
       "traits": {
         "applied": {},
         "listed": []
@@ -1588,14 +1588,14 @@
         "review": 6
       },
       "sd": {
-        "architecture": 0.8961592619659612,
-        "debugging": 0.9280764336858149,
-        "implementation": 0.7446017097174371,
-        "mechanical": 0.11236706642221965,
-        "research": 0.4742187948068379,
-        "review": 0.8523081020016139
+        "architecture": 0.896159,
+        "debugging": 0.928076,
+        "implementation": 0.744602,
+        "mechanical": 0.112367,
+        "research": 0.474219,
+        "review": 0.852308
       },
-      "theta": -0.9527949158707881,
+      "theta": -0.952795,
       "traits": {
         "applied": {},
         "listed": []
@@ -1620,10 +1620,10 @@
         "review": "medium"
       },
       "cost": {
-        "max": 8.35007427650856,
-        "min": 5.0992700729927005,
+        "max": 8.350074,
+        "min": 5.09927,
         "pairs": 2,
-        "ratio": 6.72467217475063,
+        "ratio": 6.724672,
         "value": 33.62
       },
       "effortCost": null,
@@ -1671,14 +1671,14 @@
         "review": 8.7
       },
       "sd": {
-        "architecture": 0.8536996865655292,
-        "debugging": 0.8262685926288915,
-        "implementation": 0.6612761420607784,
-        "mechanical": 0.10572110604467551,
-        "research": 0.4658727567642803,
-        "review": 0.8315529507209883
+        "architecture": 0.8537,
+        "debugging": 0.826269,
+        "implementation": 0.661276,
+        "mechanical": 0.105721,
+        "research": 0.465873,
+        "review": 0.831553
       },
-      "theta": 0.4750944202623509,
+      "theta": 0.475094,
       "traits": {
         "applied": {
           "debugging": 0.3,
@@ -1706,10 +1706,10 @@
         "review": "medium"
       },
       "cost": {
-        "max": 0.13430656934306567,
-        "min": 0.09565083982770971,
+        "max": 0.134307,
+        "min": 0.095651,
         "pairs": 3,
-        "ratio": 0.11056603661919805,
+        "ratio": 0.110566,
         "value": 0.55
       },
       "effortCost": {
@@ -1764,14 +1764,14 @@
         "review": 4.2
       },
       "sd": {
-        "architecture": 0.5028895486451912,
-        "debugging": 0.5541390776639568,
-        "implementation": 0.38919474090899553,
-        "mechanical": 0.07613280899949654,
-        "research": 0.29367088242526335,
-        "review": 0.5299865104176755
+        "architecture": 0.50289,
+        "debugging": 0.554139,
+        "implementation": 0.389195,
+        "mechanical": 0.076133,
+        "research": 0.293671,
+        "review": 0.529987
       },
-      "theta": -1.9123225219280597,
+      "theta": -1.912323,
       "traits": {
         "applied": {},
         "listed": []
@@ -1833,14 +1833,14 @@
         "review": 7.3
       },
       "sd": {
-        "architecture": 0.21519395811082875,
-        "debugging": 0.20266165145247256,
-        "implementation": 0.16883437661340522,
-        "mechanical": 0.02507708748553137,
-        "research": 0.11425187454973086,
-        "review": 0.20250428768642081
+        "architecture": 0.215194,
+        "debugging": 0.202662,
+        "implementation": 0.168834,
+        "mechanical": 0.025077,
+        "research": 0.114252,
+        "review": 0.202504
       },
-      "theta": -0.21322097561444636,
+      "theta": -0.213221,
       "traits": {
         "applied": {},
         "listed": []
@@ -1865,10 +1865,10 @@
         "review": "medium"
       },
       "cost": {
-        "max": 0.7763505772282441,
-        "min": 0.7182481751824817,
+        "max": 0.776351,
+        "min": 0.718248,
         "pairs": 2,
-        "ratio": 0.7472993762053629,
+        "ratio": 0.747299,
         "value": 3.74
       },
       "effortCost": null,
@@ -1917,14 +1917,14 @@
         "review": 8.5
       },
       "sd": {
-        "architecture": 0.651099906584078,
-        "debugging": 0.6328810152384741,
-        "implementation": 0.5057293886220163,
-        "mechanical": 0.07444429382896645,
-        "research": 0.344861744615417,
-        "review": 0.612513783815366
+        "architecture": 0.6511,
+        "debugging": 0.632881,
+        "implementation": 0.505729,
+        "mechanical": 0.074444,
+        "research": 0.344862,
+        "review": 0.612514
       },
-      "theta": 0.32691986109339255,
+      "theta": 0.32692,
       "traits": {
         "applied": {},
         "listed": []
@@ -1949,10 +1949,10 @@
         "review": "high"
       },
       "cost": {
-        "max": 1.8497219490370114,
-        "min": 0.43001079970326506,
+        "max": 1.849722,
+        "min": 0.430011,
         "pairs": 2,
-        "ratio": 1.1398663743701383,
+        "ratio": 1.139866,
         "value": 5.7
       },
       "effortCost": null,
@@ -2003,14 +2003,14 @@
         "review": 7.8
       },
       "sd": {
-        "architecture": 0.39389715479315407,
-        "debugging": 0.39213684234476504,
-        "implementation": 0.3186984831384807,
-        "mechanical": 0.04641066954933252,
-        "research": 0.18895422983794802,
-        "review": 0.34094149695462955
+        "architecture": 0.393897,
+        "debugging": 0.392137,
+        "implementation": 0.318698,
+        "mechanical": 0.046411,
+        "research": 0.188954,
+        "review": 0.340941
       },
-      "theta": 0.012521101798019595,
+      "theta": 0.012521,
       "traits": {
         "applied": {},
         "listed": []
@@ -2035,10 +2035,10 @@
         "review": "high"
       },
       "cost": {
-        "max": 3.6043795620437953,
-        "min": 2.102600922460256,
+        "max": 3.60438,
+        "min": 2.102601,
         "pairs": 3,
-        "ratio": 3.3760543323474645,
+        "ratio": 3.376054,
         "value": 16.88
       },
       "effortCost": {
@@ -2092,14 +2092,14 @@
         "review": 8.8
       },
       "sd": {
-        "architecture": 0.20403754642724842,
-        "debugging": 0.23446290596842004,
-        "implementation": 0.18093951742308542,
-        "mechanical": 0.02703223073728335,
-        "research": 0.10260947765439675,
-        "review": 0.18758521799326025
+        "architecture": 0.204038,
+        "debugging": 0.234463,
+        "implementation": 0.18094,
+        "mechanical": 0.027032,
+        "research": 0.102609,
+        "review": 0.187585
       },
-      "theta": 0.6562284781095837,
+      "theta": 0.656228,
       "traits": {
         "applied": {},
         "listed": []
@@ -2178,14 +2178,14 @@
         "review": 8.2
       },
       "sd": {
-        "architecture": 0.261907250913206,
-        "debugging": 0.2648179557204625,
-        "implementation": 0.22579245612032847,
-        "mechanical": 0.034785157795320265,
-        "research": 0.16749224440278532,
-        "review": 0.29240290920489653
+        "architecture": 0.261907,
+        "debugging": 0.264818,
+        "implementation": 0.225792,
+        "mechanical": 0.034785,
+        "research": 0.167492,
+        "review": 0.292403
       },
-      "theta": 0.3008668713235668,
+      "theta": 0.300867,
       "traits": {
         "applied": {},
         "listed": []
@@ -2210,10 +2210,10 @@
         "review": "medium"
       },
       "cost": {
-        "max": 2.5433801829148748,
-        "min": 1.8439201230575222,
+        "max": 2.54338,
+        "min": 1.84392,
         "pairs": 4,
-        "ratio": 2.2126080524275884,
+        "ratio": 2.212608,
         "value": 8.08
       },
       "effortCost": {
@@ -2269,14 +2269,14 @@
         "review": 9.6
       },
       "sd": {
-        "architecture": 0.7385474670033759,
-        "debugging": 0.6344319070008542,
-        "implementation": 0.5055199630203457,
-        "mechanical": 0.08542732437958582,
-        "research": 0.4515783278536219,
-        "review": 0.7951244066502487
+        "architecture": 0.738547,
+        "debugging": 0.634432,
+        "implementation": 0.50552,
+        "mechanical": 0.085427,
+        "research": 0.451578,
+        "review": 0.795124
       },
-      "theta": 1.1754587252254198,
+      "theta": 1.175459,
       "traits": {
         "applied": {},
         "listed": [
@@ -2351,14 +2351,14 @@
         "review": 6.9
       },
       "sd": {
-        "architecture": 0.31341591027845,
-        "debugging": 0.20062096029259027,
-        "implementation": 0.17340921832516665,
-        "mechanical": 0.02432531553611054,
-        "research": 0.23283830277270268,
-        "review": 0.3913962869160749
+        "architecture": 0.313416,
+        "debugging": 0.200621,
+        "implementation": 0.173409,
+        "mechanical": 0.024325,
+        "research": 0.232838,
+        "review": 0.391396
       },
-      "theta": -0.6194632742317946,
+      "theta": -0.619463,
       "traits": {
         "applied": {},
         "listed": [
@@ -2411,14 +2411,14 @@
         "review": 5
       },
       "sd": {
-        "architecture": 2.528460313503324,
-        "debugging": 2.4823933276143353,
-        "implementation": 2.03298456647209,
-        "mechanical": 0.2990665853044523,
-        "research": 1.3208774184279977,
-        "review": 2.3551493592725623
+        "architecture": 2.52846,
+        "debugging": 2.482393,
+        "implementation": 2.032985,
+        "mechanical": 0.299067,
+        "research": 1.320877,
+        "review": 2.355149
       },
-      "theta": -3.122309966886038,
+      "theta": -3.12231,
       "traits": {
         "applied": {},
         "listed": []
@@ -2497,14 +2497,14 @@
         "review": 9.4
       },
       "sd": {
-        "architecture": 0.3763940819487702,
-        "debugging": 0.4244802993292238,
-        "implementation": 0.2854247397423681,
-        "mechanical": 0.03607913265729275,
-        "research": 0.22638670917833545,
-        "review": 0.3940831682913895
+        "architecture": 0.376394,
+        "debugging": 0.42448,
+        "implementation": 0.285425,
+        "mechanical": 0.036079,
+        "research": 0.226387,
+        "review": 0.394083
       },
-      "theta": 0.8426667387634668,
+      "theta": 0.842667,
       "traits": {
         "applied": {
           "debugging": 0.3,
@@ -2585,14 +2585,14 @@
         "review": 8.8
       },
       "sd": {
-        "architecture": 0.795865719647566,
-        "debugging": 0.7878157303801304,
-        "implementation": 0.619609381753204,
-        "mechanical": 0.10102803135644679,
-        "research": 0.45594363750626643,
-        "review": 0.8092126855234623
+        "architecture": 0.795866,
+        "debugging": 0.787816,
+        "implementation": 0.619609,
+        "mechanical": 0.101028,
+        "research": 0.455944,
+        "review": 0.809213
       },
-      "theta": 0.5593504815112962,
+      "theta": 0.55935,
       "traits": {
         "applied": {},
         "listed": [
@@ -2671,14 +2671,14 @@
         "review": 4.2
       },
       "sd": {
-        "architecture": 0.5028895486451912,
-        "debugging": 0.5541390776639568,
-        "implementation": 0.38919474090899553,
-        "mechanical": 0.07613280899949654,
-        "research": 0.29367088242526335,
-        "review": 0.5299865104176755
+        "architecture": 0.50289,
+        "debugging": 0.554139,
+        "implementation": 0.389195,
+        "mechanical": 0.076133,
+        "research": 0.293671,
+        "review": 0.529987
       },
-      "theta": -1.9123225219280597,
+      "theta": -1.912323,
       "traits": {
         "applied": {},
         "listed": []
@@ -2757,14 +2757,14 @@
         "review": 8.2
       },
       "sd": {
-        "architecture": 0.261907250913206,
-        "debugging": 0.2648179557204625,
-        "implementation": 0.22579245612032847,
-        "mechanical": 0.034785157795320265,
-        "research": 0.16749224440278532,
-        "review": 0.29240290920489653
+        "architecture": 0.261907,
+        "debugging": 0.264818,
+        "implementation": 0.225792,
+        "mechanical": 0.034785,
+        "research": 0.167492,
+        "review": 0.292403
       },
-      "theta": 0.3008668713235668,
+      "theta": 0.300867,
       "traits": {
         "applied": {},
         "listed": []
@@ -2777,37 +2777,37 @@
       "architecture": {
         "center": 7.35,
         "n": 9,
-        "rmse": 0.7270606868790462,
+        "rmse": 0.727061,
         "slope": 2.04
       },
       "debugging": {
         "center": 7.48,
         "n": 9,
-        "rmse": 0.7498240705978968,
+        "rmse": 0.749824,
         "slope": 2
       },
       "implementation": {
         "center": 7.64,
         "n": 9,
-        "rmse": 0.4432257539174113,
+        "rmse": 0.443226,
         "slope": 1.65
       },
       "mechanical": {
         "center": 8.11,
         "n": 9,
-        "rmse": 0.5146477037461413,
+        "rmse": 0.514648,
         "slope": 0.24
       },
       "research": {
         "center": 6.95,
         "n": 9,
-        "rmse": 0.5521116871557412,
+        "rmse": 0.552112,
         "slope": 1.06
       },
       "review": {
         "center": 7.23,
         "n": 9,
-        "rmse": 0.6147124342771204,
+        "rmse": 0.614712,
         "slope": 1.89
       }
     },
