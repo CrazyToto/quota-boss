@@ -99,7 +99,7 @@ function validate(input, options) {
     lambdaK: ['value'], bootstrap: ['samples', 'seed'], confidence: ['high', 'medium'], traitBonus: ['specialty', 'cap'],
     costReference: ['pools', 'minPairs'], planFactor: ['factors']
   };
-  const policy = record(config.policy, policyAt, ['runnerWeights', 'halfLifeDays', 'staleDays', ...Object.keys(scoreFields)], ['scoreMap']);
+  const policy = record(config.policy, policyAt, ['runnerWeights', 'halfLifeDays', 'staleDays', ...Object.keys(scoreFields)], ['scoreMap', 'replayIntercept']);
   const weights = record(policy.runnerWeights, policyAt + '.runnerWeights', weightedRunners);
   for (const runner of weightedRunners) check(policyAt + '.runnerWeights', runner, unit(weights[runner]), 'in [0,1]');
   for (const field of ['halfLifeDays', 'staleDays']) check(policyAt, field, positiveInteger(policy[field]), 'a positive integer');
@@ -111,6 +111,7 @@ function validate(input, options) {
     new Set(value).size === value.length;
   const scorePolicy = {};
   if (own(policy, 'scoreMap')) scoreFields.scoreMap = ['default', 'categories'];
+  if (own(policy, 'replayIntercept')) scoreFields.replayIntercept = ['value'];
   for (const [field, keys] of Object.entries(scoreFields)) {
     const at = policyAt + '.' + field;
     scorePolicy[field] = record(policy[field], at, [...keys, 'reason']);
@@ -148,6 +149,10 @@ function validate(input, options) {
       check(location, 'rmse', line.n === 0 ? line.rmse === null : nonnegative(line.rmse),
         line.n === 0 ? 'null when n is zero' : 'a non-negative number');
     });
+  }
+  if (scorePolicy.replayIntercept) {
+    check(at('replayIntercept'), 'value', Number.isFinite(scorePolicy.replayIntercept.value) &&
+      Math.abs(scorePolicy.replayIntercept.value) <= 2, 'a number in [-2,2]');
   }
   for (const key of ['specialty', 'cap']) check(at('traitBonus'), key, nonnegative(scorePolicy.traitBonus[key]), 'a non-negative number');
   check(at('costReference'), 'minPairs', positiveInteger(scorePolicy.costReference.minPairs), 'a positive integer');

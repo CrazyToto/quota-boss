@@ -11,19 +11,19 @@
   ],
   "inputs": {
     "evidence": 208,
-    "sha256": "50bea8def770328da7693beb879465088eff4bb550bd1ee277e650d12da2815b",
+    "sha256": "3164393fe903a04248b70b0d4a55a70d1c3cca26e5a87b9ab3b3489ab1b968ae",
     "units": 14
   },
   "models": {
     "antigravity-claude-sonnet-4-6": {
       "catalog": "claude-sonnet-4-6",
       "computed": {
-        "architecture": 4.6,
-        "debugging": 4.8,
-        "implementation": 5.4,
-        "mechanical": 7.8,
-        "research": 5.6,
-        "review": 4.7
+        "architecture": 5.1,
+        "debugging": 5.3,
+        "implementation": 5.9,
+        "mechanical": 8.3,
+        "research": 6.1,
+        "review": 5.2
       },
       "confidence": {
         "architecture": "low",
@@ -61,8 +61,8 @@
         "architecture": 7,
         "debugging": 8,
         "implementation": 8,
-        "mechanical": 7.8,
-        "research": 5.6,
+        "mechanical": 8.3,
+        "research": 6.1,
         "review": 7
       },
       "sd": {
@@ -82,12 +82,12 @@
     "claude-fable-5-2": {
       "catalog": "claude-fable-5-2",
       "computed": {
-        "architecture": 9.7,
-        "debugging": 9.7,
-        "implementation": 9.5,
-        "mechanical": 8.4,
-        "research": 8.1,
-        "review": 9.3
+        "architecture": 10,
+        "debugging": 10,
+        "implementation": 10,
+        "mechanical": 8.9,
+        "research": 8.6,
+        "review": 9.8
       },
       "confidence": {
         "architecture": "high",
@@ -149,12 +149,12 @@
         ]
       },
       "scores": {
-        "architecture": 9.7,
-        "debugging": 9.7,
-        "implementation": 9.5,
-        "mechanical": 8.4,
-        "research": 8.1,
-        "review": 9.3
+        "architecture": 10,
+        "debugging": 10,
+        "implementation": 10,
+        "mechanical": 8.9,
+        "research": 8.6,
+        "review": 9.8
       },
       "sd": {
         "architecture": 0.25406316652742283,
@@ -173,12 +173,12 @@
     "claude-haiku-5-5": {
       "catalog": "claude-haiku-5-5",
       "computed": {
-        "architecture": 4.7,
-        "debugging": 5,
-        "implementation": 5.8,
-        "mechanical": 7.8,
-        "research": 5.5,
-        "review": 4.6
+        "architecture": 5.2,
+        "debugging": 5.5,
+        "implementation": 6.3,
+        "mechanical": 8.3,
+        "research": 6,
+        "review": 5.1
       },
       "confidence": {
         "architecture": "medium",
@@ -240,12 +240,12 @@
         ]
       },
       "scores": {
-        "architecture": 4.7,
-        "debugging": 5,
-        "implementation": 5.8,
-        "mechanical": 7.8,
-        "research": 5.5,
-        "review": 4.6
+        "architecture": 5.2,
+        "debugging": 5.5,
+        "implementation": 6.3,
+        "mechanical": 8.3,
+        "research": 6,
+        "review": 5.1
       },
       "sd": {
         "architecture": 0.514584203976083,
@@ -266,12 +266,12 @@
     "claude-opus-5-5": {
       "catalog": "claude-opus-5-5",
       "computed": {
-        "architecture": 9.1,
-        "debugging": 9.2,
-        "implementation": 9.2,
-        "mechanical": 8.3,
-        "research": 7.9,
-        "review": 8.9
+        "architecture": 9.6,
+        "debugging": 9.7,
+        "implementation": 9.7,
+        "mechanical": 8.8,
+        "research": 8.4,
+        "review": 9.4
       },
       "confidence": {
         "architecture": "high",
@@ -328,12 +328,12 @@
         ]
       },
       "scores": {
-        "architecture": 9.1,
-        "debugging": 9.2,
-        "implementation": 9.2,
-        "mechanical": 8.3,
-        "research": 7.9,
-        "review": 8.9
+        "architecture": 9.6,
+        "debugging": 9.7,
+        "implementation": 9.7,
+        "mechanical": 8.8,
+        "research": 8.4,
+        "review": 9.4
       },
       "sd": {
         "architecture": 0.3763940819487702,
@@ -355,12 +355,12 @@
     "claude-sonnet-5-5": {
       "catalog": "claude-sonnet-5-5",
       "computed": {
-        "architecture": 8.5,
-        "debugging": 8.6,
-        "implementation": 8.6,
-        "mechanical": 8.3,
-        "research": 7.6,
-        "review": 8.3
+        "architecture": 9,
+        "debugging": 9.1,
+        "implementation": 9.1,
+        "mechanical": 8.8,
+        "research": 8.1,
+        "review": 8.8
       },
       "confidence": {
         "architecture": "medium",
@@ -422,12 +422,12 @@
         ]
       },
       "scores": {
-        "architecture": 8.5,
-        "debugging": 8.6,
-        "implementation": 8.6,
-        "mechanical": 8.3,
-        "research": 7.6,
-        "review": 8.3
+        "architecture": 9,
+        "debugging": 9.1,
+        "implementation": 9.1,
+        "mechanical": 8.8,
+        "research": 8.1,
+        "review": 8.8
       },
       "sd": {
         "architecture": 0.795865719647566,
@@ -448,12 +448,12 @@
     "copilot-gpt-6-luna": {
       "catalog": "gpt-6-luna",
       "computed": {
-        "architecture": 3.7,
-        "debugging": 3.7,
-        "implementation": 4.7,
-        "mechanical": 7.6,
-        "research": 5,
-        "review": 3.7
+        "architecture": 4.2,
+        "debugging": 4.2,
+        "implementation": 5.2,
+        "mechanical": 8.1,
+        "research": 5.5,
+        "review": 4.2
       },
       "confidence": {
         "architecture": "medium",
@@ -508,12 +508,12 @@
         ]
       },
       "scores": {
-        "architecture": 3.7,
-        "debugging": 3.7,
-        "implementation": 4.7,
-        "mechanical": 7.6,
-        "research": 5,
-        "review": 3.7
+        "architecture": 4.2,
+        "debugging": 4.2,
+        "implementation": 5.2,
+        "mechanical": 8.1,
+        "research": 5.5,
+        "review": 4.2
       },
       "sd": {
         "architecture": 0.5028895486451912,
@@ -532,12 +532,12 @@
     "copilot-gpt-6.1-sol": {
       "catalog": "gpt-6.1-sol",
       "computed": {
-        "architecture": 8.2,
-        "debugging": 8.1,
-        "implementation": 8.2,
-        "mechanical": 8.2,
-        "research": 7.4,
-        "review": 8
+        "architecture": 8.7,
+        "debugging": 8.6,
+        "implementation": 8.7,
+        "mechanical": 8.7,
+        "research": 7.9,
+        "review": 8.5
       },
       "confidence": {
         "architecture": "medium",
@@ -586,12 +586,12 @@
         ]
       },
       "scores": {
-        "architecture": 8.2,
-        "debugging": 8.1,
-        "implementation": 8.2,
-        "mechanical": 8.2,
-        "research": 7.4,
-        "review": 8
+        "architecture": 8.7,
+        "debugging": 8.6,
+        "implementation": 8.7,
+        "mechanical": 8.7,
+        "research": 7.9,
+        "review": 8.5
       },
       "sd": {
         "architecture": 0.651099906584078,
@@ -610,12 +610,12 @@
     "devin-claude-opus-5-5": {
       "catalog": "claude-opus-5-5",
       "computed": {
-        "architecture": 9.1,
-        "debugging": 9.2,
-        "implementation": 9.2,
-        "mechanical": 8.3,
-        "research": 7.9,
-        "review": 8.9
+        "architecture": 9.6,
+        "debugging": 9.7,
+        "implementation": 9.7,
+        "mechanical": 8.8,
+        "research": 8.4,
+        "review": 9.4
       },
       "confidence": {
         "architecture": "high",
@@ -672,12 +672,12 @@
         ]
       },
       "scores": {
-        "architecture": 9.1,
-        "debugging": 9.2,
-        "implementation": 9.2,
-        "mechanical": 8.3,
-        "research": 7.9,
-        "review": 8.9
+        "architecture": 9.6,
+        "debugging": 9.7,
+        "implementation": 9.7,
+        "mechanical": 8.8,
+        "research": 8.4,
+        "review": 9.4
       },
       "sd": {
         "architecture": 0.3763940819487702,
@@ -699,12 +699,12 @@
     "devin-claude-sonnet-5-5": {
       "catalog": "claude-sonnet-5-5",
       "computed": {
-        "architecture": 8.5,
-        "debugging": 8.6,
-        "implementation": 8.6,
-        "mechanical": 8.3,
-        "research": 7.6,
-        "review": 8.3
+        "architecture": 9,
+        "debugging": 9.1,
+        "implementation": 9.1,
+        "mechanical": 8.8,
+        "research": 8.1,
+        "review": 8.8
       },
       "confidence": {
         "architecture": "medium",
@@ -760,12 +760,12 @@
         ]
       },
       "scores": {
-        "architecture": 8.5,
-        "debugging": 8.6,
-        "implementation": 8.6,
-        "mechanical": 8.3,
-        "research": 7.6,
-        "review": 8.3
+        "architecture": 9,
+        "debugging": 9.1,
+        "implementation": 9.1,
+        "mechanical": 8.8,
+        "research": 8.1,
+        "review": 8.8
       },
       "sd": {
         "architecture": 0.795865719647566,
@@ -786,12 +786,12 @@
     "devin-gpt-6.2-sol": {
       "catalog": "gpt-6.2-sol",
       "computed": {
-        "architecture": 7.9,
-        "debugging": 8.1,
-        "implementation": 8.3,
-        "mechanical": 8.2,
-        "research": 7.2,
-        "review": 7.7
+        "architecture": 8.4,
+        "debugging": 8.6,
+        "implementation": 8.8,
+        "mechanical": 8.7,
+        "research": 7.7,
+        "review": 8.2
       },
       "confidence": {
         "architecture": "high",
@@ -848,12 +848,12 @@
         ]
       },
       "scores": {
-        "architecture": 7.9,
-        "debugging": 8.1,
-        "implementation": 8.3,
-        "mechanical": 8.2,
-        "research": 7.2,
-        "review": 7.7
+        "architecture": 8.4,
+        "debugging": 8.6,
+        "implementation": 8.8,
+        "mechanical": 8.7,
+        "research": 7.7,
+        "review": 8.2
       },
       "sd": {
         "architecture": 0.261907250913206,
@@ -872,12 +872,12 @@
     "devin-swe-2": {
       "catalog": "swe-2",
       "computed": {
-        "architecture": 6.9,
-        "debugging": 7,
-        "implementation": 7.3,
-        "mechanical": 8.1,
-        "research": 6.7,
-        "review": 6.8
+        "architecture": 7.4,
+        "debugging": 7.5,
+        "implementation": 7.8,
+        "mechanical": 8.6,
+        "research": 7.2,
+        "review": 7.3
       },
       "confidence": {
         "architecture": "low",
@@ -929,12 +929,12 @@
     "devin-swe-2-1": {
       "catalog": "swe-2-1",
       "computed": {
-        "architecture": 7.3,
-        "debugging": 7.4,
-        "implementation": 7.6,
-        "mechanical": 8.1,
-        "research": 6.9,
-        "review": 7.1
+        "architecture": 7.8,
+        "debugging": 7.9,
+        "implementation": 8.1,
+        "mechanical": 8.6,
+        "research": 7.4,
+        "review": 7.6
       },
       "confidence": {
         "architecture": "low",
@@ -986,12 +986,12 @@
     "devin-swe-2-flash": {
       "catalog": "swe-2-flash",
       "computed": {
-        "architecture": 6.9,
-        "debugging": 7,
-        "implementation": 7.3,
-        "mechanical": 8.1,
-        "research": 6.7,
-        "review": 6.8
+        "architecture": 7.4,
+        "debugging": 7.5,
+        "implementation": 7.8,
+        "mechanical": 8.6,
+        "research": 7.2,
+        "review": 7.3
       },
       "confidence": {
         "architecture": "low",
@@ -1043,12 +1043,12 @@
     "gemini-3.8-flash": {
       "catalog": "gemini-3.8-flash",
       "computed": {
-        "architecture": 5.6,
-        "debugging": 5.8,
-        "implementation": 6.1,
-        "mechanical": 7.9,
-        "research": 6.1,
-        "review": 5.8
+        "architecture": 6.1,
+        "debugging": 6.3,
+        "implementation": 6.6,
+        "mechanical": 8.4,
+        "research": 6.6,
+        "review": 6.3
       },
       "confidence": {
         "architecture": "medium",
@@ -1088,12 +1088,12 @@
         ]
       },
       "scores": {
-        "architecture": 5.6,
-        "debugging": 5.8,
-        "implementation": 6.1,
-        "mechanical": 7.9,
-        "research": 6.1,
-        "review": 5.8
+        "architecture": 6.1,
+        "debugging": 6.3,
+        "implementation": 6.6,
+        "mechanical": 8.4,
+        "research": 6.6,
+        "review": 6.3
       },
       "sd": {
         "architecture": 0.916906402522578,
@@ -1112,12 +1112,12 @@
     "gemini-4-argon": {
       "catalog": "gemini-4-argon",
       "computed": {
-        "architecture": 7.7,
-        "debugging": 8,
-        "implementation": 8.3,
-        "mechanical": 8.5,
-        "research": 7.3,
-        "review": 7.8
+        "architecture": 8.2,
+        "debugging": 8.5,
+        "implementation": 8.8,
+        "mechanical": 9,
+        "research": 7.8,
+        "review": 8.3
       },
       "confidence": {
         "architecture": "low",
@@ -1169,8 +1169,8 @@
         "architecture": 9,
         "debugging": 9,
         "implementation": 9,
-        "mechanical": 8.5,
-        "research": 7.3,
+        "mechanical": 9,
+        "research": 7.8,
         "review": 8
       },
       "sd": {
@@ -1193,12 +1193,12 @@
     "gemini-4-carbon": {
       "catalog": "gemini-4-carbon",
       "computed": {
-        "architecture": 8.9,
-        "debugging": 9,
-        "implementation": 8.7,
-        "mechanical": 8.3,
-        "research": 7.8,
-        "review": 8.8
+        "architecture": 9.4,
+        "debugging": 9.5,
+        "implementation": 9.2,
+        "mechanical": 8.8,
+        "research": 8.3,
+        "review": 9.3
       },
       "confidence": {
         "architecture": "high",
@@ -1258,12 +1258,12 @@
         ]
       },
       "scores": {
-        "architecture": 8.9,
-        "debugging": 9,
-        "implementation": 8.7,
-        "mechanical": 8.3,
-        "research": 7.8,
-        "review": 8.8
+        "architecture": 9.4,
+        "debugging": 9.5,
+        "implementation": 9.2,
+        "mechanical": 8.8,
+        "research": 8.3,
+        "review": 9.3
       },
       "sd": {
         "architecture": 0.47083700799894,
@@ -1284,12 +1284,12 @@
     "gemini-4-hydrogen": {
       "catalog": "gemini-4-hydrogen",
       "computed": {
-        "architecture": 7.9,
-        "debugging": 8.1,
-        "implementation": 8.1,
-        "mechanical": 8.2,
-        "research": 7.2,
-        "review": 7.8
+        "architecture": 8.4,
+        "debugging": 8.6,
+        "implementation": 8.6,
+        "mechanical": 8.7,
+        "research": 7.7,
+        "review": 8.3
       },
       "confidence": {
         "architecture": "high",
@@ -1350,12 +1350,12 @@
         ]
       },
       "scores": {
-        "architecture": 7.9,
-        "debugging": 8.1,
-        "implementation": 8.1,
-        "mechanical": 8.2,
-        "research": 7.2,
-        "review": 7.8
+        "architecture": 8.4,
+        "debugging": 8.6,
+        "implementation": 8.6,
+        "mechanical": 8.7,
+        "research": 7.7,
+        "review": 8.3
       },
       "sd": {
         "architecture": 0.33994197780195207,
@@ -1376,12 +1376,12 @@
     "gemini-4-neon": {
       "catalog": "gemini-4-neon",
       "computed": {
-        "architecture": 9.2,
-        "debugging": 9.5,
-        "implementation": 9.4,
-        "mechanical": 8.6,
-        "research": 7.9,
-        "review": 8.9
+        "architecture": 9.7,
+        "debugging": 10,
+        "implementation": 9.9,
+        "mechanical": 9.1,
+        "research": 8.4,
+        "review": 9.4
       },
       "confidence": {
         "architecture": "high",
@@ -1443,12 +1443,12 @@
         ]
       },
       "scores": {
-        "architecture": 9.2,
-        "debugging": 9.5,
-        "implementation": 9.4,
-        "mechanical": 8.6,
-        "research": 7.9,
-        "review": 8.9
+        "architecture": 9.7,
+        "debugging": 10,
+        "implementation": 9.9,
+        "mechanical": 9.1,
+        "research": 8.4,
+        "review": 9.4
       },
       "sd": {
         "architecture": 0.3209047496041798,
@@ -1472,12 +1472,12 @@
     "gemini-media-3.8-flash": {
       "catalog": "gemini-3.8-flash",
       "computed": {
-        "architecture": 5.6,
-        "debugging": 5.8,
-        "implementation": 6.1,
-        "mechanical": 7.9,
-        "research": 6.1,
-        "review": 5.8
+        "architecture": 6.1,
+        "debugging": 6.3,
+        "implementation": 6.6,
+        "mechanical": 8.4,
+        "research": 6.6,
+        "review": 6.3
       },
       "confidence": {
         "architecture": "medium",
@@ -1517,12 +1517,12 @@
         ]
       },
       "scores": {
-        "architecture": 5.6,
-        "debugging": 5.8,
-        "implementation": 6.1,
-        "mechanical": 7.9,
-        "research": 6.1,
-        "review": 5.8
+        "architecture": 6.1,
+        "debugging": 6.3,
+        "implementation": 6.6,
+        "mechanical": 8.4,
+        "research": 6.6,
+        "review": 6.3
       },
       "sd": {
         "architecture": 0.916906402522578,
@@ -1541,12 +1541,12 @@
     "gpt-5.6-luna": {
       "catalog": "gpt-5.6-luna",
       "computed": {
-        "architecture": 5.5,
-        "debugging": 5.6,
-        "implementation": 6.1,
-        "mechanical": 7.9,
-        "research": 6,
-        "review": 5.5
+        "architecture": 6,
+        "debugging": 6.1,
+        "implementation": 6.6,
+        "mechanical": 8.4,
+        "research": 6.5,
+        "review": 6
       },
       "confidence": {
         "architecture": "medium",
@@ -1580,12 +1580,12 @@
         ]
       },
       "scores": {
-        "architecture": 5.5,
-        "debugging": 5.6,
-        "implementation": 6.1,
-        "mechanical": 7.9,
-        "research": 6,
-        "review": 5.5
+        "architecture": 6,
+        "debugging": 6.1,
+        "implementation": 6.6,
+        "mechanical": 8.4,
+        "research": 6.5,
+        "review": 6
       },
       "sd": {
         "architecture": 0.8961592619659612,
@@ -1604,12 +1604,12 @@
     "gpt-6-astra": {
       "catalog": "gpt-6-astra",
       "computed": {
-        "architecture": 8.4,
-        "debugging": 8.8,
-        "implementation": 8.8,
-        "mechanical": 8.2,
-        "research": 7.5,
-        "review": 8.2
+        "architecture": 8.9,
+        "debugging": 9.3,
+        "implementation": 9.3,
+        "mechanical": 8.7,
+        "research": 8,
+        "review": 8.7
       },
       "confidence": {
         "architecture": "medium",
@@ -1663,12 +1663,12 @@
         ]
       },
       "scores": {
-        "architecture": 8.4,
-        "debugging": 8.8,
-        "implementation": 8.8,
-        "mechanical": 8.2,
-        "research": 7.5,
-        "review": 8.2
+        "architecture": 8.9,
+        "debugging": 9.3,
+        "implementation": 9.3,
+        "mechanical": 8.7,
+        "research": 8,
+        "review": 8.7
       },
       "sd": {
         "architecture": 0.8536996865655292,
@@ -1690,12 +1690,12 @@
     "gpt-6-luna": {
       "catalog": "gpt-6-luna",
       "computed": {
-        "architecture": 3.7,
-        "debugging": 3.7,
-        "implementation": 4.7,
-        "mechanical": 7.6,
-        "research": 5,
-        "review": 3.7
+        "architecture": 4.2,
+        "debugging": 4.2,
+        "implementation": 5.2,
+        "mechanical": 8.1,
+        "research": 5.5,
+        "review": 4.2
       },
       "confidence": {
         "architecture": "medium",
@@ -1756,12 +1756,12 @@
         ]
       },
       "scores": {
-        "architecture": 3.7,
-        "debugging": 3.7,
-        "implementation": 4.7,
-        "mechanical": 7.6,
-        "research": 5,
-        "review": 3.7
+        "architecture": 4.2,
+        "debugging": 4.2,
+        "implementation": 5.2,
+        "mechanical": 8.1,
+        "research": 5.5,
+        "review": 4.2
       },
       "sd": {
         "architecture": 0.5028895486451912,
@@ -1780,12 +1780,12 @@
     "gpt-6-sol": {
       "catalog": "gpt-6-sol",
       "computed": {
-        "architecture": 6.9,
-        "debugging": 7,
-        "implementation": 7.2,
-        "mechanical": 8.1,
-        "research": 6.7,
-        "review": 6.8
+        "architecture": 7.4,
+        "debugging": 7.5,
+        "implementation": 7.7,
+        "mechanical": 8.6,
+        "research": 7.2,
+        "review": 7.3
       },
       "confidence": {
         "architecture": "high",
@@ -1825,12 +1825,12 @@
         ]
       },
       "scores": {
-        "architecture": 6.9,
-        "debugging": 7,
-        "implementation": 7.2,
-        "mechanical": 8.1,
-        "research": 6.7,
-        "review": 6.8
+        "architecture": 7.4,
+        "debugging": 7.5,
+        "implementation": 7.7,
+        "mechanical": 8.6,
+        "research": 7.2,
+        "review": 7.3
       },
       "sd": {
         "architecture": 0.21519395811082875,
@@ -1849,12 +1849,12 @@
     "gpt-6.1-sol": {
       "catalog": "gpt-6.1-sol",
       "computed": {
-        "architecture": 8.2,
-        "debugging": 8.1,
-        "implementation": 8.2,
-        "mechanical": 8.2,
-        "research": 7.4,
-        "review": 8
+        "architecture": 8.7,
+        "debugging": 8.6,
+        "implementation": 8.7,
+        "mechanical": 8.7,
+        "research": 7.9,
+        "review": 8.5
       },
       "confidence": {
         "architecture": "medium",
@@ -1909,12 +1909,12 @@
         ]
       },
       "scores": {
-        "architecture": 8.2,
-        "debugging": 8.1,
-        "implementation": 8.2,
-        "mechanical": 8.2,
-        "research": 7.4,
-        "review": 8
+        "architecture": 8.7,
+        "debugging": 8.6,
+        "implementation": 8.7,
+        "mechanical": 8.7,
+        "research": 7.9,
+        "review": 8.5
       },
       "sd": {
         "architecture": 0.651099906584078,
@@ -1933,12 +1933,12 @@
     "gpt-6.1-terra": {
       "catalog": "gpt-6.1-terra",
       "computed": {
-        "architecture": 7.5,
-        "debugging": 7.6,
-        "implementation": 7.8,
-        "mechanical": 8.1,
-        "research": 7,
-        "review": 7.3
+        "architecture": 8,
+        "debugging": 8.1,
+        "implementation": 8.3,
+        "mechanical": 8.6,
+        "research": 7.5,
+        "review": 7.8
       },
       "confidence": {
         "architecture": "high",
@@ -1995,12 +1995,12 @@
         ]
       },
       "scores": {
-        "architecture": 7.5,
-        "debugging": 7.6,
-        "implementation": 7.8,
-        "mechanical": 8.1,
-        "research": 7,
-        "review": 7.3
+        "architecture": 8,
+        "debugging": 8.1,
+        "implementation": 8.3,
+        "mechanical": 8.6,
+        "research": 7.5,
+        "review": 7.8
       },
       "sd": {
         "architecture": 0.39389715479315407,
@@ -2019,12 +2019,12 @@
     "gpt-6.2-astra": {
       "catalog": "gpt-6.2-astra",
       "computed": {
-        "architecture": 8.6,
-        "debugging": 8.9,
-        "implementation": 8.8,
-        "mechanical": 8.3,
-        "research": 7.6,
-        "review": 8.3
+        "architecture": 9.1,
+        "debugging": 9.4,
+        "implementation": 9.3,
+        "mechanical": 8.8,
+        "research": 8.1,
+        "review": 8.8
       },
       "confidence": {
         "architecture": "high",
@@ -2084,12 +2084,12 @@
         ]
       },
       "scores": {
-        "architecture": 8.6,
-        "debugging": 8.9,
-        "implementation": 8.8,
-        "mechanical": 8.3,
-        "research": 7.6,
-        "review": 8.3
+        "architecture": 9.1,
+        "debugging": 9.4,
+        "implementation": 9.3,
+        "mechanical": 8.8,
+        "research": 8.1,
+        "review": 8.8
       },
       "sd": {
         "architecture": 0.20403754642724842,
@@ -2108,12 +2108,12 @@
     "gpt-6.2-sol": {
       "catalog": "gpt-6.2-sol",
       "computed": {
-        "architecture": 7.9,
-        "debugging": 8.1,
-        "implementation": 8.3,
-        "mechanical": 8.2,
-        "research": 7.2,
-        "review": 7.7
+        "architecture": 8.4,
+        "debugging": 8.6,
+        "implementation": 8.8,
+        "mechanical": 8.7,
+        "research": 7.7,
+        "review": 8.2
       },
       "confidence": {
         "architecture": "high",
@@ -2170,12 +2170,12 @@
         ]
       },
       "scores": {
-        "architecture": 7.9,
-        "debugging": 8.1,
-        "implementation": 8.3,
-        "mechanical": 8.2,
-        "research": 7.2,
-        "review": 7.7
+        "architecture": 8.4,
+        "debugging": 8.6,
+        "implementation": 8.8,
+        "mechanical": 8.7,
+        "research": 7.7,
+        "review": 8.2
       },
       "sd": {
         "architecture": 0.261907250913206,
@@ -2194,12 +2194,12 @@
     "gpt-6.3-astra": {
       "catalog": "gpt-6.3-astra",
       "computed": {
-        "architecture": 9.4,
-        "debugging": 9.8,
-        "implementation": 9.7,
-        "mechanical": 8.4,
-        "research": 8,
-        "review": 9.1
+        "architecture": 9.9,
+        "debugging": 10,
+        "implementation": 10,
+        "mechanical": 8.9,
+        "research": 8.5,
+        "review": 9.6
       },
       "confidence": {
         "architecture": "medium",
@@ -2261,12 +2261,12 @@
         ]
       },
       "scores": {
-        "architecture": 9.4,
-        "debugging": 9.8,
-        "implementation": 9.7,
-        "mechanical": 8.4,
-        "research": 8,
-        "review": 9.1
+        "architecture": 9.9,
+        "debugging": 10,
+        "implementation": 10,
+        "mechanical": 8.9,
+        "research": 8.5,
+        "review": 9.6
       },
       "sd": {
         "architecture": 0.7385474670033759,
@@ -2288,12 +2288,12 @@
     "grok-4.7": {
       "catalog": "grok-4.7",
       "computed": {
-        "architecture": 6.4,
-        "debugging": 6.2,
-        "implementation": 6.6,
-        "mechanical": 8,
-        "research": 6.5,
-        "review": 6.4
+        "architecture": 6.9,
+        "debugging": 6.7,
+        "implementation": 7.1,
+        "mechanical": 8.5,
+        "research": 7,
+        "review": 6.9
       },
       "confidence": {
         "architecture": "high",
@@ -2343,12 +2343,12 @@
         ]
       },
       "scores": {
-        "architecture": 6.4,
-        "debugging": 6.2,
-        "implementation": 6.6,
-        "mechanical": 8,
-        "research": 6.5,
-        "review": 6.4
+        "architecture": 6.9,
+        "debugging": 6.7,
+        "implementation": 7.1,
+        "mechanical": 8.5,
+        "research": 7,
+        "review": 6.9
       },
       "sd": {
         "architecture": 0.31341591027845,
@@ -2370,12 +2370,12 @@
     "grok-build": {
       "catalog": "grok-build-0.1",
       "computed": {
-        "architecture": 0.9,
-        "debugging": 1.1,
-        "implementation": 2.3,
-        "mechanical": 7.4,
-        "research": 3.6,
-        "review": 1.3
+        "architecture": 1.4,
+        "debugging": 1.6,
+        "implementation": 2.8,
+        "mechanical": 7.9,
+        "research": 4.1,
+        "review": 1.8
       },
       "confidence": {
         "architecture": "low",
@@ -2406,7 +2406,7 @@
         "architecture": 5,
         "debugging": 5,
         "implementation": 6,
-        "mechanical": 7.4,
+        "mechanical": 7.9,
         "research": 5,
         "review": 5
       },
@@ -2427,12 +2427,12 @@
     "jetbrains-claude-opus-5-5": {
       "catalog": "claude-opus-5-5",
       "computed": {
-        "architecture": 9.1,
-        "debugging": 9.2,
-        "implementation": 9.2,
-        "mechanical": 8.3,
-        "research": 7.9,
-        "review": 8.9
+        "architecture": 9.6,
+        "debugging": 9.7,
+        "implementation": 9.7,
+        "mechanical": 8.8,
+        "research": 8.4,
+        "review": 9.4
       },
       "confidence": {
         "architecture": "high",
@@ -2489,12 +2489,12 @@
         ]
       },
       "scores": {
-        "architecture": 9.1,
-        "debugging": 9.2,
-        "implementation": 9.2,
-        "mechanical": 8.3,
-        "research": 7.9,
-        "review": 8.9
+        "architecture": 9.6,
+        "debugging": 9.7,
+        "implementation": 9.7,
+        "mechanical": 8.8,
+        "research": 8.4,
+        "review": 9.4
       },
       "sd": {
         "architecture": 0.3763940819487702,
@@ -2516,12 +2516,12 @@
     "jetbrains-claude-sonnet-5-5": {
       "catalog": "claude-sonnet-5-5",
       "computed": {
-        "architecture": 8.5,
-        "debugging": 8.6,
-        "implementation": 8.6,
-        "mechanical": 8.3,
-        "research": 7.6,
-        "review": 8.3
+        "architecture": 9,
+        "debugging": 9.1,
+        "implementation": 9.1,
+        "mechanical": 8.8,
+        "research": 8.1,
+        "review": 8.8
       },
       "confidence": {
         "architecture": "medium",
@@ -2577,12 +2577,12 @@
         ]
       },
       "scores": {
-        "architecture": 8.5,
-        "debugging": 8.6,
-        "implementation": 8.6,
-        "mechanical": 8.3,
-        "research": 7.6,
-        "review": 8.3
+        "architecture": 9,
+        "debugging": 9.1,
+        "implementation": 9.1,
+        "mechanical": 8.8,
+        "research": 8.1,
+        "review": 8.8
       },
       "sd": {
         "architecture": 0.795865719647566,
@@ -2603,12 +2603,12 @@
     "jetbrains-gpt-6-luna": {
       "catalog": "gpt-6-luna",
       "computed": {
-        "architecture": 3.7,
-        "debugging": 3.7,
-        "implementation": 4.7,
-        "mechanical": 7.6,
-        "research": 5,
-        "review": 3.7
+        "architecture": 4.2,
+        "debugging": 4.2,
+        "implementation": 5.2,
+        "mechanical": 8.1,
+        "research": 5.5,
+        "review": 4.2
       },
       "confidence": {
         "architecture": "medium",
@@ -2663,12 +2663,12 @@
         ]
       },
       "scores": {
-        "architecture": 3.7,
-        "debugging": 3.7,
-        "implementation": 4.7,
-        "mechanical": 7.6,
-        "research": 5,
-        "review": 3.7
+        "architecture": 4.2,
+        "debugging": 4.2,
+        "implementation": 5.2,
+        "mechanical": 8.1,
+        "research": 5.5,
+        "review": 4.2
       },
       "sd": {
         "architecture": 0.5028895486451912,
@@ -2687,12 +2687,12 @@
     "jetbrains-gpt-6.2-sol": {
       "catalog": "gpt-6.2-sol",
       "computed": {
-        "architecture": 7.9,
-        "debugging": 8.1,
-        "implementation": 8.3,
-        "mechanical": 8.2,
-        "research": 7.2,
-        "review": 7.7
+        "architecture": 8.4,
+        "debugging": 8.6,
+        "implementation": 8.8,
+        "mechanical": 8.7,
+        "research": 7.7,
+        "review": 8.2
       },
       "confidence": {
         "architecture": "high",
@@ -2749,12 +2749,12 @@
         ]
       },
       "scores": {
-        "architecture": 7.9,
-        "debugging": 8.1,
-        "implementation": 8.3,
-        "mechanical": 8.2,
-        "research": 7.2,
-        "review": 7.7
+        "architecture": 8.4,
+        "debugging": 8.6,
+        "implementation": 8.8,
+        "mechanical": 8.7,
+        "research": 7.7,
+        "review": 8.2
       },
       "sd": {
         "architecture": 0.261907250913206,
@@ -2771,6 +2771,7 @@
       }
     }
   },
+  "replayIntercept": 0.5,
   "scoreMap": {
     "categories": {
       "architecture": {

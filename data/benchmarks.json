@@ -123,6 +123,10 @@
         }
       },
       "reason": "Fitted to the hand scores of high-confidence cells on 2026-12-19; replay (phase 5) may refit."
+    },
+    "replayIntercept": {
+      "value": 0.5,
+      "reason": "Global level shift from the phase 5 outcome replay (2026-12-19): built scores ran about 0.7-1 point below the pass rates we logged for GPT-6.x Sol. +0.5 is a cautious value below the best fit (about +1) because the logged jobs are boss-picked and self-checked, so they lean optimistic. Hand-kept cells do not move."
     }
   },
   "sources": {

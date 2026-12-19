@@ -388,6 +388,8 @@ function build(input, { today, sha256, fitMap = false }) {
   const independent = new Set(units.flatMap(unit => unit.observations.filter(row => row.w > 0 && row.independent)
     .map(row => row.model)));
   const curves = new Map(Object.keys(catalog.models).map(model => [model, effortCostFor(units, model)]));
+  // One global level shift fitted on the outcome replay (phase 5); --fit-map leaves it alone. Hand-kept cells do not move.
+  const intercept = policy.replayIntercept?.value ?? 0;
   const models = {};
   const routed = new Set();
   for (const [model, { routes }] of Object.entries(catalog.models)) {
@@ -403,7 +405,7 @@ function build(input, { today, sha256, fitMap = false }) {
     for (const [category, cell] of Object.entries(modelCells)) {
       const { center, slope } = mapFor(policy.scoreMap, category);
       const bonus = modelTraits.applied[category] ?? 0;
-      data.computed[category] = round(clamp(center + slope * cell.ability + bonus, 0, 10), 1);
+      data.computed[category] = round(clamp(center + intercept + slope * cell.ability + bonus, 0, 10), 1);
       const { spread, level } = confidenceFor(sampled.get(model)?.[category] ?? [],
         cell.independent, independent.has(model), policy.confidence, policy.bootstrap.samples);
       data.sd[category] = spread;
@@ -425,7 +427,7 @@ function build(input, { today, sha256, fitMap = false }) {
   }
   return {
     today, inputs: { evidence: sum(units.map(unit => unit.observations.length)), units: units.length, sha256 },
-    scoreMap: policy.scoreMap, models, unscored: Object.keys(table.models).filter(id => !routed.has(id)).sort(compare), dropped
+    scoreMap: policy.scoreMap, ...(policy.replayIntercept ? { replayIntercept: policy.replayIntercept.value } : {}), models, unscored: Object.keys(table.models).filter(id => !routed.has(id)).sort(compare), dropped
   };
 }
 
@@ -466,7 +468,8 @@ function report(output, table, handScores) {
       const { center, slope } = mapFor(output.scoreMap, category);
       return '- ' + category + ': center ' + center + ', slope ' + slope;
     }),
-    '- ' + output.scoreMap.reason
+    '- ' + output.scoreMap.reason,
+    ...(output.replayIntercept ? ['- replay intercept: ' + output.replayIntercept + ' added to every built score'] : [])
   ].join('\n');
 }
 

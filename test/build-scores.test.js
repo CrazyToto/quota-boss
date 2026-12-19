@@ -355,3 +355,24 @@ test('real-data build scores every catalog route and reproduces the checked-in a
   }
   assert.deepEqual(bytes, fs.readFileSync(path.join(repo, 'data/scores.generated.json')));
 });
+
+test('replayIntercept shifts every built score but no hand-kept cell, and must be a bounded number', () => {
+  const plain = build(fixture(), { today, sha256: 'x' });
+  const input = fixture();
+  input.benchmarks.policy.replayIntercept = { value: 0.5, reason: 'Synthetic' };
+  const shifted = build(input, { today, sha256: 'x' });
+  assert.equal(shifted.replayIntercept, 0.5);
+  assert.equal(plain.replayIntercept, undefined);
+  let moved = 0;
+  for (const [id, model] of Object.entries(shifted.models)) {
+    for (const [category, value] of Object.entries(model.computed)) {
+      const before = plain.models[id].computed[category];
+      if (before + 0.5 <= 10 && before + 0.5 >= 0) { close(value, Math.round((before + 0.5) * 10) / 10); moved++; }
+      const kept = model.confidence[category] === 'low' && Number.isFinite(input.handScores.routes[id]?.[category]);
+      if (kept) assert.equal(model.scores[category], plain.models[id].scores[category]);
+    }
+  }
+  assert.ok(moved > 0);
+  input.benchmarks.policy.replayIntercept.value = 3;
+  assert.throws(() => build(input, { today, sha256: 'x' }), /replayIntercept/);
+});

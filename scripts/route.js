@@ -690,4 +690,4 @@ function formatExplain(result) {
       : 'boss=' + c.gate.bossSide.toFixed(3) + ' total=' + c.gate.total.toFixed(3) + ' self=' + c.gate.selfCost.toFixed(3) + ' extra=' + Math.round(c.gate.extraSeconds) + 's' + (c.gate.idle ? ' idle=' + c.gate.idle.toFixed(2) : '')) : '')).join('\n');
 }
 
-module.exports = { CAPABILITIES, bossModelId, bossModelNote, newerFirst, familyKey, effortCost, route, routeTable, formatTable, formatExplain, successProbability, projectWindow, poolPrice, poolIdle };
+module.exports = { CAPABILITIES, bossModelId, bossModelNote, newerFirst, familyKey, effortCost, route, routeTable, formatTable, formatExplain, successProbability, projectWindow, poolPrice, poolIdle, inheritScores, confidenceOf };
