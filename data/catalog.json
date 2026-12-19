@@ -152,7 +152,7 @@
       "vendor": "google",
       "released": "2026-12-18",
       "routes": {},
-      "aliases": { "artificial-analysis": ["Gemini Helium"], "vals": ["Gemini Helium"], "arena": ["Gemini Helium"] }
+      "aliases": { "artificial-analysis": ["Gemini Helium"], "vals": ["Gemini Helium"], "arena": ["Gemini Helium"], "cognition": ["Gemini Helium"], "google": ["Gemini Helium"] }
     },
     "gemini-3.8-flash": {
       "vendor": "google",
