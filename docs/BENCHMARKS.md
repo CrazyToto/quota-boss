@@ -465,3 +465,19 @@ three runs per arm, mean Claude USD from the session logs. A run counts as accep
 Every boss-on run handed one job to Codex. On the large task that saved about 29% Claude, close to the earlier large-job
 results. On the mixed task the Claude cost stayed within noise of working without boss mode (off runs spread from 0.377
 to 0.548), so the Codex share was extra work rather than replaced work there, and the runs took about twice as long.
+
+### Claude Code: the benchmark-built table (2026-12-19)
+
+The routing table now comes from public benchmarks (see [MODELS.md](MODELS.md)). Opus 5.5 boss at its default effort,
+large task, two runs per arm. Normal simulates Claude 5h use of 10%, saving 75%. Claude USD from the session logs.
+
+| Arm | Hidden | Time (s), mean (runs) | Claude USD, mean (runs) | Codex USD, mean (runs) | Claude change |
+|---|---|---|---|---|---|
+| off | 32/32 both | 128 (110, 146) | 0.786 (0.752, 0.820) | 0 | |
+| on, normal | 32/32 both | 262 (251, 273) | 0.655 (0.552, 0.757) | 0.143 (0.146, 0.140) | -17% |
+| on, saving | 32/32 both | 224 (251, 196) | 0.561 (0.625, 0.498) | 0.124 (0.137, 0.111) | -29% |
+
+Every boss-on run handed the build to one GPT-6.2 Sol worker at `low`, as the new table routes large normal implementation,
+and every worker passed. Claude use fell by 17% with quota to spare and 29% while saving, at the same hidden result. At list
+prices the total stayed level with quota to spare (0.798 against 0.786) and fell 13% while saving. The runs took about
+twice as long, as in the earlier large runs. Two runs per arm is a small sample: the normal runs spread from 0.552 to 0.757.
