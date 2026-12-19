@@ -6,6 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 const { validate, appendOnly, main } = require('../tools/evidence');
+const { policy: scorePolicy } = require('./fixtures/build-scores/fixture');
 
 const today = '2026-03-01';
 const website = 'https://example.com/results';
@@ -23,6 +24,10 @@ const trait = {
 };
 
 function fixture() {
+  const policy = scorePolicy();
+  policy.referenceModels.models = ['model'];
+  policy.costReference.pools = {};
+  policy.planFactor.factors = {};
   return {
     catalog: {
       $comment: 'Catalog', harnesses: { cli: 'CLI' },
@@ -31,7 +36,7 @@ function fixture() {
     },
     benchmarks: {
       $comment: 'Benchmarks',
-      policy: { runnerWeights: { 'independent-our-harness': 1, independent: 0.5, vendor: 0, community: 0.25 }, halfLifeDays: 180, staleDays: 28 },
+      policy: { ...policy, staleDays: 28 },
       sources: { site: { name: 'Site', url: website, license: 'Attribution' } },
       groups: { group: { cap: 1, reason: 'Shared tasks' } },
       benchmarks: { suite: {
@@ -124,6 +129,31 @@ test('policy, source and group constraints', () => {
   b.groups.group = { cap: -1, reason: ' ' };
   for (const pattern of [/missing field "independent"/, /vendor must/, /community must/, /halfLifeDays must/, /staleDays must/,
     /HTTPS URL/, /missing field "license"/, /cap must/, /reason must/]) invalid(input, pattern);
+});
+
+test('score policies require reasons and validate their values', () => {
+  const input = fixture();
+  const policy = input.benchmarks.policy;
+  for (const [field, record] of Object.entries(scorePolicy())) {
+    if (!Object.hasOwn(record, 'reason')) continue;
+    const saved = policy[field].reason;
+    delete policy[field].reason;
+    invalid(input, new RegExp('policy\\.' + field + ': missing field "reason"'));
+    policy[field].reason = saved;
+  }
+  delete policy.scoreMap;
+  assert.deepEqual(check(input), clean);
+  const bad = {
+    referenceModels: { models: ['absent'] }, oldVersionFactor: { value: '0.5' }, effortPreference: { order: ['high', 'high'] },
+    thetaRidge: { value: -1 }, lambdaK: { value: 0 }, bootstrap: { samples: 1.5, seed: -1 },
+    confidence: { high: { maxSd: -1, minIndependent: 0 }, medium: { maxSd: '1' } },
+    scoreMap: { center: Infinity, slope: '2', reason: 'Fit' }, traitBonus: { cap: null },
+    costReference: { pools: { pool: 'model' }, minPairs: 0 }, planFactor: { factors: { route: -1 } }
+  };
+  for (const [field, fields] of Object.entries(bad)) {
+    policy[field] = { ...policy[field], ...fields };
+    invalid(input, new RegExp('policy\\.' + field));
+  }
 });
 
 test('benchmark metadata and trait category constraints', () => {

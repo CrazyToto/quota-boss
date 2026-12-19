@@ -94,10 +94,62 @@ function validate(input, options) {
   const tableModels = map(table?.models, tableFile + ': models');
   const config = record(benchmarks, benchmarksFile, ['policy', 'sources', 'groups', 'benchmarks', 'traits'], ['$comment']);
   const policyAt = benchmarksFile + ': policy';
-  const policy = record(config.policy, policyAt, ['runnerWeights', 'halfLifeDays', 'staleDays']);
+  const scoreFields = {
+    referenceModels: ['models'], oldVersionFactor: ['value'], effortPreference: ['order'], thetaRidge: ['value'],
+    lambdaK: ['value'], bootstrap: ['samples', 'seed'], confidence: ['high', 'medium'], traitBonus: ['specialty', 'cap'],
+    costReference: ['pools', 'minPairs'], planFactor: ['factors']
+  };
+  const policy = record(config.policy, policyAt, ['runnerWeights', 'halfLifeDays', 'staleDays', ...Object.keys(scoreFields)], ['scoreMap']);
   const weights = record(policy.runnerWeights, policyAt + '.runnerWeights', weightedRunners);
   for (const runner of weightedRunners) check(policyAt + '.runnerWeights', runner, unit(weights[runner]), 'in [0,1]');
   for (const field of ['halfLifeDays', 'staleDays']) check(policyAt, field, positiveInteger(policy[field]), 'a positive integer');
+
+  const catalogModels = object(catalog?.models) ? catalog.models : {};
+  const nonnegative = value => Number.isFinite(value) && value >= 0;
+  const positive = value => Number.isFinite(value) && value > 0;
+  const uniqueStrings = value => Array.isArray(value) && value.length > 0 && value.every(nonempty) &&
+    new Set(value).size === value.length;
+  const scorePolicy = {};
+  if (own(policy, 'scoreMap')) scoreFields.scoreMap = ['center', 'slope'];
+  for (const [field, keys] of Object.entries(scoreFields)) {
+    const at = policyAt + '.' + field;
+    scorePolicy[field] = record(policy[field], at, [...keys, 'reason']);
+    string(at, 'reason', scorePolicy[field].reason);
+  }
+  const at = field => policyAt + '.' + field;
+  check(at('referenceModels'), 'models', uniqueStrings(scorePolicy.referenceModels.models), 'a non-empty array of unique model ids');
+  if (Array.isArray(scorePolicy.referenceModels.models)) {
+    for (const id of scorePolicy.referenceModels.models) reference(at('referenceModels'), 'catalog model', id, catalogModels);
+  }
+  check(at('effortPreference'), 'order', uniqueStrings(scorePolicy.effortPreference.order), 'a non-empty array of unique efforts');
+  check(at('oldVersionFactor'), 'value', unit(scorePolicy.oldVersionFactor.value), 'in [0,1]');
+  for (const field of ['thetaRidge', 'lambdaK']) check(at(field), 'value', positive(scorePolicy[field].value), 'positive');
+  check(at('bootstrap'), 'samples', positiveInteger(scorePolicy.bootstrap.samples), 'a positive integer');
+  check(at('bootstrap'), 'seed', Number.isInteger(scorePolicy.bootstrap.seed) && scorePolicy.bootstrap.seed >= 0 &&
+    scorePolicy.bootstrap.seed <= 0xffffffff, 'an unsigned 32-bit integer');
+  for (const level of ['high', 'medium']) {
+    const location = at('confidence.' + level);
+    const limit = record(scorePolicy.confidence[level], location, level === 'high' ? ['maxSd', 'minIndependent'] : ['maxSd']);
+    check(location, 'maxSd', nonnegative(limit.maxSd), 'a non-negative number');
+    if (level === 'high') check(location, 'minIndependent', positiveInteger(limit.minIndependent), 'a positive integer');
+  }
+  if (scorePolicy.scoreMap) {
+    check(at('scoreMap'), 'center', Number.isFinite(scorePolicy.scoreMap.center), 'a finite number');
+    check(at('scoreMap'), 'slope', Number.isFinite(scorePolicy.scoreMap.slope), 'a finite number');
+  }
+  for (const key of ['specialty', 'cap']) check(at('traitBonus'), key, nonnegative(scorePolicy.traitBonus[key]), 'a non-negative number');
+  check(at('costReference'), 'minPairs', positiveInteger(scorePolicy.costReference.minPairs), 'a positive integer');
+  entries(scorePolicy.costReference.pools, at('costReference.pools'), (id, location, pool) => {
+    if (reference(location, 'catalog model', id, catalogModels)) {
+      const routes = catalogModels[id]?.routes;
+      check(location, 'reference model', object(routes) && Object.keys(routes).some(route => tableModels[route]?.pool === pool),
+        'a model with a route in this pool');
+    }
+  }, true);
+  entries(scorePolicy.planFactor.factors, at('planFactor.factors'), (factor, location, route) => {
+    reference(location, 'table entry', route, tableModels);
+    check(location, 'factor', positive(factor), 'positive');
+  });
 
   entries(config.sources, benchmarksFile + ': sources', (value, at) => {
     const source = record(value, at, ['name', 'url', 'license']);

@@ -139,6 +139,17 @@ One JSON object per line.
 | `replaces` | no | As in evidence. |
 | `note` | no | At most 300 characters. |
 
+## Building scores
+
+`node tools/build-scores.js --today YYYY-MM-DD --report` validates the inputs, writes `data/scores.generated.json`, and compares
+the results with the hand-set routing table. The generated JSON records the input hash, scores, bootstrap uncertainty,
+supporting evidence and traits, and suggested relative costs where comparable prices are available.
+
+Each build policy has a reason. `referenceModels`, `thetaRidge`, and `lambdaK` set the ability scale and shrinkage.
+`oldVersionFactor` and `effortPreference` govern evidence selection and weighting. `bootstrap` and `confidence` govern
+uncertainty, and `traitBonus` limits score adjustments. `costReference` and `planFactor` govern within-pool cost estimates.
+Use `--fit-map` to print a suggested `scoreMap` from the hand scores of reference models with independent evidence.
+
 ## Checks
 
 `node tools/evidence.js` prints every error with its file and line and exits with 1 if there is one. Warnings do not fail:

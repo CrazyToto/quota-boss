@@ -8,7 +8,82 @@
       "community": 0.25
     },
     "halfLifeDays": 182,
-    "staleDays": 60
+    "staleDays": 60,
+    "referenceModels": {
+      "models": [
+        "claude-opus-5-5",
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5",
+        "gpt-6.3-astra",
+        "gpt-6.2-sol",
+        "gpt-6.1-terra",
+        "gpt-6-luna",
+        "gemini-4-neon",
+        "grok-4.7"
+      ],
+      "reason": "Frozen scale: strong to weak, all pools, most boards."
+    },
+    "oldVersionFactor": {
+      "value": 0.5,
+      "reason": "Older boards retain information but count half as much as the current version."
+    },
+    "effortPreference": {
+      "order": [
+        "high",
+        "xhigh",
+        "max",
+        "medium",
+        "low",
+        "minimal"
+      ],
+      "reason": "Effort the router uses for hard work; nearest first."
+    },
+    "thetaRidge": {
+      "value": 0.25,
+      "reason": "Shrinks models with few results toward the reference mean."
+    },
+    "lambdaK": {
+      "value": 3,
+      "reason": "Category deviation counts fully only with several weighted results."
+    },
+    "bootstrap": {
+      "samples": 200,
+      "seed": 1,
+      "reason": "Use 200 family resamples with a fixed seed so uncertainty estimates can be reproduced."
+    },
+    "confidence": {
+      "high": {
+        "maxSd": 0.5,
+        "minIndependent": 2
+      },
+      "medium": {
+        "maxSd": 1
+      },
+      "reason": "High confidence requires multiple independent units and variation within half a score point; medium tolerates one point."
+    },
+    "traitBonus": {
+      "specialty": 0.3,
+      "cap": 0.5,
+      "reason": "Specialties can adjust a category by a few tenths of a point with a half-point cap."
+    },
+    "costReference": {
+      "pools": {
+        "claude": "claude-opus-5-5",
+        "codex": "gpt-6.2-sol",
+        "antigravity": "gemini-4-argon"
+      },
+      "minPairs": 2,
+      "reason": "Ratios only inside one pool; plan quota is not list price."
+    },
+    "planFactor": {
+      "factors": {},
+      "reason": "Route id -> multiplier where a vendor plan weighs a model unlike list price."
+    },
+    "scoreMap": {
+      "center": 7.47,
+      "slope": 1.46,
+      "reason": "Fitted to the hand scores of high-confidence cells on 2026-12-19; replay (phase 5) may refit."
+    }
   },
   "sources": {
     "artificial-analysis": {
