@@ -148,12 +148,21 @@ supporting evidence and traits, and suggested relative costs where comparable pr
 Each build policy has a reason. `referenceModels`, `thetaRidge`, and `lambdaK` set the ability scale and shrinkage.
 `oldVersionFactor` and `effortPreference` govern evidence selection and weighting. `bootstrap` and `confidence` govern
 uncertainty, and `traitBonus` limits score adjustments. `costReference` and `planFactor` govern within-pool cost estimates.
-Use `--fit-map` to fit a `scoreMap` to reference models with independent evidence. Categories with fewer than five eligible
+A cost ratio pairs prices at medium effort when both models have one, else at the effort `effortPreference` ranks first. A
+price at another effort is taken back to medium with each model's effort curve: the curve measured on benchmarks, else the
+router's curve from `config/thresholds.json`. The router applies the curve again for the effort it picks.
+
+`data/hand-scores.json` holds the hand scores, frozen before any score was built from evidence. The build reads hand scores
+only from there, never from `config/models.json`, so a rebuild after `tools/apply-scores.js` does not fit its own output.
+Use `--fit-map` to fit a `scoreMap` to the hand scores of reference models with independent evidence. Categories with fewer than five eligible
 cells use the shared fit. Category diagnostics record the cell count and RMSE, with a null RMSE when no cells qualify.
 Bootstrap draws require at least two reference models with distinct abilities. A model has low confidence when usable
 draws containing it account for fewer than half of all requested draws.
 The output always records the evidence score in `computed`. Low-confidence cells retain available hand scores in `scores`
 and mark their routes `provisional`. The report marks retained scores and lists cost changes of at least 25%.
+
+`node tools/apply-scores.js` lists what adopting the build would change in `config/`; `--write` adopts it. It refuses a build
+made from other inputs, or for a day outside the last 7 days.
 
 ## Checks
 

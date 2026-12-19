@@ -52,7 +52,9 @@ function fixture() {
     evidenceText: jsonl(['one', 'two'].flatMap((benchmark, index) =>
       ids.map((id, model) => row(id, benchmark, [0.85, 0.5, 0.15][model] - index * 0.05)))),
     traitsText: '',
-    table: { categories, models: { ...models, auto: { ...models.gamma } } }
+    table: { categories, models: { ...models, auto: { ...models.gamma } } },
+    handScores: { reason, routes: Object.fromEntries(Object.entries(models).map(([id, model]) => [id, { ...model.scores }])) },
+    thresholds: {}
   };
 }
 

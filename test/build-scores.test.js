@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 const {
-  activeRows, bootstrap, build, categoriesFor, collectUnits, confidenceFor, costFor, effortCostFor, fitFactors,
+  activeRows, bootstrap, build, categoriesFor, collectUnits, confidenceFor, costFor, curveAt, effortCostFor, fitFactors,
   fitScoreMap, main, readInput, report, traitsFor, transform, weight
 } = require('../tools/build-scores');
 const { fixture, jsonl, row, today, website } = require('./fixtures/build-scores/fixture');
@@ -33,7 +33,8 @@ function writeFixture(t, input) {
   for (const dir of ['data', 'config']) fs.mkdirSync(path.join(root, dir));
   for (const [file, value] of Object.entries({
     'data/catalog.json': input.catalog, 'data/benchmarks.json': input.benchmarks,
-    'config/models.json': input.table, 'data/evidence.jsonl': input.evidenceText, 'data/traits.jsonl': input.traitsText
+    'config/models.json': input.table, 'data/evidence.jsonl': input.evidenceText, 'data/traits.jsonl': input.traitsText,
+    'data/hand-scores.json': input.handScores, 'config/thresholds.json': input.thresholds
   })) fs.writeFileSync(path.join(root, file), typeof value === 'string' ? value : JSON.stringify(value));
   return root;
 }
@@ -180,8 +181,11 @@ test('low confidence preserves route-specific hand scores and still outputs comp
   input.evidenceText = input.evidenceText.replaceAll('"runner":"independent"', '"runner":"vendor"');
   input.catalog.models.alpha.routes.second = 'cli';
   input.catalog.models.alpha.routes.third = 'cli';
-  input.table.models.second = { ...input.table.models.alpha, scores: { implementation: 2 } };
-  input.table.models.third = { ...input.table.models.alpha, scores: {} };
+  input.table.models.second = { ...input.table.models.alpha, scores: { implementation: 7 } };
+  input.table.models.third = { ...input.table.models.alpha, scores: { implementation: 7 } };
+  input.handScores.routes.second = { implementation: 2 };
+  // The table may hold adopted built scores; only the frozen hand baseline is kept.
+  input.table.models.alpha.scores.implementation = 3;
   const output = build(input, { today });
   const { alpha, second, third } = output.models;
   assert.equal(alpha.confidence.implementation, 'low');
@@ -194,7 +198,11 @@ test('low confidence preserves route-specific hand scores and still outputs comp
   assert.equal(alpha.provisional, true);
   assert.equal(second.provisional, true);
   assert.equal(Object.hasOwn(third, 'provisional'), false);
-  assert.match(report(output, input.table), /10 -> 10 \(kept\)/);
+  assert.match(report(output, input.table, input.handScores), /3 -> 10 \(kept\)/);
+  input.handScores.routes.ghost = {};
+  assert.throws(() => build(input, { today }), /hand-scores\.json names routes missing from config\/models\.json: ghost/);
+  delete input.handScores.routes;
+  assert.throws(() => build(input, { today }), /hand-scores\.json has no routes/);
 });
 
 test('cost pairs use explicit matching effort, harness-based price selection, median and plan factor', () => {
@@ -210,18 +218,45 @@ test('cost pairs use explicit matching effort, harness-based price selection, me
     price('one', 'alpha', 'high', 300, '-tie'),
     price('one', 'beta', 'low', 1),
     price('two', 'alpha', 'high', 20), price('two', 'beta', 'high', 12),
-    price('two', 'alpha', 'medium', 5), price('two', 'beta', 'medium', 4),
-    price('three', 'alpha', undefined, 1),
-    price('three', 'beta', undefined, 20), row('gamma', 'three', 0.5)
+    price('two', 'beta', 'medium', 4),
+    price('three', 'alpha', undefined, 1), price('three', 'beta', undefined, 20),
+    price('three', 'alpha', 'minimal', 1), price('three', 'beta', 'minimal', 20), row('gamma', 'three', 0.5)
   ]);
   const { units, rank } = collectUnits(input, today);
-  assert.deepEqual(costFor(units, input, 'beta', 'beta', rank), { value: 8, ratio: 0.4, pairs: 2, min: 0.2, max: 0.6 });
-  assert.equal(costFor(units, input, 'alpha', 'alpha', rank), null);
-  assert.equal(costFor(units, input, 'gamma', 'gamma', rank), null);
+  const none = new Map();
+  // Unit one pairs at medium although high ranks first; unit two only shares high, whose curves are equal by default.
+  // Unit three has no effort the router has a curve for.
+  assert.deepEqual(costFor(units, input, 'beta', 'beta', rank, none), { value: 8, ratio: 0.4, pairs: 2, min: 0.2, max: 0.6 });
+  assert.equal(costFor(units, input, 'alpha', 'alpha', rank, none), null);
+  assert.equal(costFor(units, input, 'gamma', 'gamma', rank, none), null);
   assert.deepEqual(effortCostFor(units, 'beta'), { high: 2.5 });
   assert.equal(effortCostFor(units, 'gamma'), null);
+  // A high-effort price ratio goes back to medium: beta's measured high curve 2.5 against alpha's default 1.25.
+  const measured = new Map([['beta', effortCostFor(units, 'beta')]]);
+  assert.deepEqual(costFor(units, input, 'beta', 'beta', rank, measured), { value: 5, ratio: 0.25, pairs: 2, min: 0.2, max: 0.3 });
+  // Without a measured curve the router's own curve converts it.
+  input.thresholds = { effortCostByModel: { alpha: { high: 2.5 } } };
+  assert.equal(costFor(units, input, 'beta', 'beta', rank, none).max, 1.2);
   input.benchmarks.policy.costReference.minPairs = 3;
-  assert.equal(costFor(units, input, 'beta', 'beta', rank), null);
+  assert.equal(costFor(units, input, 'beta', 'beta', rank, none), null);
+});
+
+test('effort curves for cost: medium is one, measured first, router curve with max read as xhigh, none for other levels', () => {
+  const input = fixture();
+  const curves = new Map([['alpha', { max: 9, high: 2 }]]);
+  assert.equal(curveAt(input, curves, 'alpha', 'alpha', 'medium'), 1);
+  assert.equal(curveAt(input, curves, 'alpha', 'alpha', 'max'), 9);
+  assert.equal(curveAt(input, curves, 'alpha', 'alpha', 'high'), 2);
+  assert.equal(curveAt(input, curves, 'alpha', 'alpha', 'low'), 0.85);
+  assert.equal(curveAt(input, curves, 'beta', 'beta', 'max'), 1.6);
+  input.thresholds = { effortCost: { xhigh: 2 }, effortCostByModel: { beta: { low: 0.5 } } };
+  assert.equal(curveAt(input, curves, 'beta', 'beta', 'max'), 2);
+  assert.equal(curveAt(input, curves, 'beta', 'beta', 'low'), 0.5);
+  assert.equal(curveAt(input, curves, 'beta', 'beta', 'minimal'), null);
+  // No measured max: the measured xhigh, which apply-scores adopts, before the router's curve. Unknown levels stay unpaired.
+  curves.set('beta', { xhigh: 4, minimal: 2 });
+  assert.equal(curveAt(input, curves, 'beta', 'beta', 'max'), 4);
+  assert.equal(curveAt(input, curves, 'beta', 'beta', 'minimal'), null);
 });
 
 test('CLI fits without scoreMap and refuses builds with invalid input', t => {
@@ -255,7 +290,9 @@ test('fit independent category lines at five cells and use the shared line below
   const cells = new Map();
   for (const [index, id] of ids.entries()) {
     input.catalog.models[id] = { routes: { [id]: 'cli' } };
-    input.table.models[id] = { scores: { implementation: index + 4, research: 8 - index } };
+    // Only the frozen hand baseline is fitted, never the table.
+    input.table.models[id] = { scores: { implementation: 0, research: 0 } };
+    input.handScores.routes[id] = { implementation: index + 4, research: 8 - index };
     cells.set(id, {
       implementation: { ability: index, independent: 2 },
       research: { ability: index, independent: index < 4 ? 2 : 1 }

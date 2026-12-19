@@ -70,7 +70,7 @@ test('main writes only after a fresh build, to config with --write or to --out',
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   for (const dir of ['data', 'config']) fs.mkdirSync(path.join(root, dir));
   const repo = path.resolve(__dirname, '..');
-  for (const file of ['data/catalog.json', 'data/benchmarks.json', 'data/evidence.jsonl', 'data/traits.jsonl'])
+  for (const file of ['data/catalog.json', 'data/benchmarks.json', 'data/evidence.jsonl', 'data/traits.jsonl', 'data/hand-scores.json'])
     fs.copyFileSync(path.join(repo, file), path.join(root, file));
   const write = (file, value) => fs.writeFileSync(path.join(root, file), JSON.stringify(value, null, 2) + '\n');
   write('config/models.json', table());
@@ -79,18 +79,30 @@ test('main writes only after a fresh build, to config with --write or to --out',
   let result = run(t, ['--root', root]);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /stale/);
-  write('data/scores.generated.json', { ...generated(), inputs: { sha256: readInput(root).sha256 } });
-  result = run(t, ['--root', root]);
+  const fresh = build => write('data/scores.generated.json', { ...generated(), today: build, inputs: { sha256: readInput(root).sha256 } });
+  // The build date counts too: no build for a later day, none older than a week, none without a date.
+  for (const build of ['2026-12-20', '2026-12-11', undefined]) {
+    fresh(build);
+    result = run(t, ['--root', root, '--today', '2026-12-19']);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /was built for .*not within 7 days before 2026-12-19/);
+  }
+  fresh(new Date().toISOString().slice(0, 10));
+  assert.equal(run(t, ['--root', root]).status, 0);
+  fresh('2026-12-12');
+  result = run(t, ['--root', root, '--today', '2026-12-19']);
   assert.equal(result.status, 0);
   assert.match(result.stdout, /Dry run: 10 changes, nothing written/);
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, 'config/models.json'))), table());
   assert.equal(run(t, ['--root', root, '--write', '--out', root]).status, 1);
   assert.equal(run(t, ['--root', root, '--bogus', 'x']).status, 1);
   assert.equal(run(t, ['--root', root, '--out']).status, 1);
-  result = run(t, ['--root', root, '--out', path.join(root, 'candidate')]);
+  result = run(t, ['--root', root, '--today', '2026-12-19', '--out', path.join(root, 'candidate')]);
   assert.equal(result.status, 0);
   assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'candidate/models.json'))).models.alpha.cost, 4.75);
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, 'config/models.json'))), table());
+  assert.match(run(t, ['--root', root, '--today', '2000-01-01', '--write']).stderr, /--today cannot be used with --write/);
+  fresh(new Date().toISOString().slice(0, 10));
   result = run(t, ['--root', root, '--write']);
   assert.equal(result.status, 0);
   assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'config/models.json'))).models.alpha.cost, 4.75);

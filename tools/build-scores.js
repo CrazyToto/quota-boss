@@ -5,10 +5,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { validate } = require('./evidence');
+const { effortCost } = require('../scripts/route');
 
 const files = {
   catalog: 'data/catalog.json', benchmarks: 'data/benchmarks.json', evidenceText: 'data/evidence.jsonl',
-  traitsText: 'data/traits.jsonl', table: 'config/models.json'
+  traitsText: 'data/traits.jsonl', table: 'config/models.json', handScores: 'data/hand-scores.json',
+  thresholds: 'config/thresholds.json'
 };
 const day = 86400000;
 const compare = (a, b) => (a < b ? -1 : Number(a > b));
@@ -216,9 +218,8 @@ function fitScoreMap(cells, input) {
   for (const model of input.benchmarks.policy.referenceModels.models) {
     const route = Object.keys(input.catalog.models[model].routes)[0];
     for (const [category, cell] of Object.entries(cells.get(model) ?? {})) {
-      if (cell.independent >= 2 && Number.isFinite(input.table.models[route]?.scores?.[category])) {
-        byCategory.get(category).push([cell.ability, input.table.models[route].scores[category]]);
-      }
+      const hand = handScore(input, route, category);
+      if (cell.independent >= 2 && hand !== undefined) byCategory.get(category).push([cell.ability, hand]);
     }
   }
   const shared = regress([...byCategory.values()].flat());
@@ -228,6 +229,13 @@ function fitScoreMap(cells, input) {
     return [category, { center, slope, n: pairs.length, rmse }];
   }));
   return { default: shared, categories };
+}
+
+// The frozen hand baseline, never config/models.json: after an apply the table holds built scores, and
+// fitting or keeping those would make every rebuild confirm its own output.
+function handScore(input, route, category) {
+  const score = input.handScores.routes[route]?.[category];
+  return Number.isFinite(score) ? score : undefined;
 }
 
 const mapFor = (scoreMap, category) => scoreMap.categories[category] ?? scoreMap.default;
@@ -285,20 +293,40 @@ function median(values) {
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
-function costFor(units, input, model, route, rank) {
+// What one task at this effort costs against the same task at medium, as the router will see it: the curve
+// measured on benchmarks first (it is what apply-scores adopts), else the curve the router uses today.
+// null for an effort the router has no curve for, so no price at that effort is converted.
+// A measured max curve is used as measured: the goal is the true medium price. That the router prices max as xhigh
+// (and apply-scores adopts no max level) is a router approximation, not a reason to convert prices wrongly.
+function curveAt(input, curves, model, route, effort) {
+  if (effort === 'medium') return 1;
+  const level = effort === 'max' ? 'xhigh' : effort;
+  if (!['low', 'high', 'xhigh'].includes(level)) return null;
+  // Without a measured max, the measured xhigh: apply-scores adopts it, so a rebuild after --write converts alike.
+  const measured = curves.get(model);
+  for (const value of [measured?.[effort], measured?.[level]]) if (value > 0) return value;
+  return effortCost({ id: route, efforts: [] }, level, input.thresholds ?? {});
+}
+
+// The table cost is a medium-effort task. Boards price most runs at high or max, so each price ratio is taken back
+// to medium with both models' effort curves; the router applies the curve again for the effort it picks.
+function costFor(units, input, model, route, rank, curves) {
   const { costReference, planFactor } = input.benchmarks.policy;
   const pool = input.table.models[route].pool;
   const reference = costReference.pools[pool];
   if (!reference || reference === model) return null;
   const refRoute = Object.keys(input.catalog.models[reference].routes).find(id => input.table.models[id].pool === pool);
+  const curve = effort => [curveAt(input, curves, model, route, effort), curveAt(input, curves, reference, refRoute, effort)];
   const ratios = [];
   for (const unit of units) {
     const refPrices = unit.prices.get(reference);
     const prices = unit.prices.get(model);
     if (!refPrices || !prices) continue;
-    const effort = [...prices.keys()].filter(key => refPrices.has(key))
-      .sort((a, b) => rank(a) - rank(b) || compare(a, b))[0];
-    if (effort !== undefined) ratios.push(priceRatio(prices.get(effort), refPrices.get(effort), unit.unit));
+    const effort = [...prices.keys()].filter(key => refPrices.has(key) && curve(key).every(value => value > 0))
+      .sort((a, b) => Number(b === 'medium') - Number(a === 'medium') || rank(a) - rank(b) || compare(a, b))[0];
+    if (effort === undefined) continue;
+    const [own, theirs] = curve(effort);
+    ratios.push(priceRatio(prices.get(effort), refPrices.get(effort), unit.unit) * theirs / own);
   }
   if (ratios.length < costReference.minPairs) return null;
   const ratio = median(ratios);
@@ -346,6 +374,9 @@ function build(input, { today, sha256, fitMap = false }) {
   if (errors.length) throw new Error(errors.join('\n'));
   const { benchmarks, catalog, table, traitsText } = input;
   const { policy } = benchmarks;
+  if (!input.handScores?.routes || typeof input.handScores.routes !== 'object') throw new Error('data/hand-scores.json has no routes');
+  const unknown = Object.keys(input.handScores.routes).filter(route => !table.models[route]);
+  if (unknown.length) throw new Error('data/hand-scores.json names routes missing from config/models.json: ' + unknown.join(', '));
   if (!fitMap && !policy.scoreMap) throw new Error('Missing scoreMap; run --fit-map');
   const { units, dropped, rank } = collectUnits(input, today);
   const factors = fitFactors(units, policy);
@@ -356,6 +387,7 @@ function build(input, { today, sha256, fitMap = false }) {
   const traits = groupBy(activeRows(traitsText).filter(row => row.expires >= today), row => row.model);
   const independent = new Set(units.flatMap(unit => unit.observations.filter(row => row.w > 0 && row.independent)
     .map(row => row.model)));
+  const curves = new Map(Object.keys(catalog.models).map(model => [model, effortCostFor(units, model)]));
   const models = {};
   const routed = new Set();
   for (const [model, { routes }] of Object.entries(catalog.models)) {
@@ -366,7 +398,7 @@ function build(input, { today, sha256, fitMap = false }) {
     const modelTraits = traitsFor(traits.get(model) ?? [], benchmarks);
     const data = {
       catalog: model, theta: factors.theta.get(model), computed: {}, sd: {}, confidence: {}, evidence: {},
-      traits: modelTraits, effortCost: effortCostFor(units, model)
+      traits: modelTraits, effortCost: curves.get(model)
     };
     for (const [category, cell] of Object.entries(modelCells)) {
       const { center, slope } = mapFor(policy.scoreMap, category);
@@ -382,12 +414,12 @@ function build(input, { today, sha256, fitMap = false }) {
       const scores = {};
       let provisional = false;
       for (const [category, computed] of Object.entries(data.computed)) {
-        const hand = table.models[route].scores?.[category];
+        const hand = handScore(input, route, category);
         const kept = keepHand(data.confidence[category], hand);
         scores[category] = kept ? hand : computed;
         provisional ||= kept;
       }
-      models[route] = { ...data, scores, cost: costFor(units, input, model, route, rank) };
+      models[route] = { ...data, scores, cost: costFor(units, input, model, route, rank, curves) };
       if (provisional) models[route].provisional = true;
     }
   }
@@ -397,7 +429,7 @@ function build(input, { today, sha256, fitMap = false }) {
   };
 }
 
-function report(output, table) {
+function report(output, table, handScores) {
   const categories = table.categories;
   const rows = [
     '| Pool | Route | ' + categories.join(' | ') + ' | Cost |',
@@ -414,7 +446,8 @@ function report(output, table) {
       const after = model.scores[category];
       const change = (before ?? 'None') + ' -> ' + after;
       if (Math.abs(round(after - before, 1)) >= 1) changes.push('- ' + id + ' (' + category + '): ' + change);
-      return change + ' (' + (keepHand(model.confidence[category], before) ? 'kept' : model.confidence[category]) + ')';
+      const hand = handScores ? handScores.routes[id]?.[category] : before;
+      return change + ' (' + (keepHand(model.confidence[category], hand) ? 'kept' : model.confidence[category]) + ')';
     });
     const cost = model.cost;
     const costLine = old.cost + ' -> ' + (cost?.value ?? old.cost) +
@@ -472,7 +505,7 @@ function main(argv = process.argv.slice(2)) {
     if (fitMap) console.log(JSON.stringify(result));
     else {
       fs.writeFileSync(out ?? path.join(root, 'data/scores.generated.json'), JSON.stringify(sorted(result), null, 2) + '\n');
-      if (printReport) console.log(report(result, input.table));
+      if (printReport) console.log(report(result, input.table, input.handScores));
     }
     return 0;
   } catch (failure) {
@@ -482,7 +515,7 @@ function main(argv = process.argv.slice(2)) {
 }
 
 module.exports = {
-  activeRows, bootstrap, build, categoriesFor, collectUnits, confidenceFor, costFor, effortCostFor,
+  activeRows, bootstrap, build, categoriesFor, collectUnits, confidenceFor, costFor, curveAt, effortCostFor,
   fitFactors, fitScoreMap, main, readInput, report, traitsFor, transform, weight
 };
 if (require.main === module) process.exitCode = main();

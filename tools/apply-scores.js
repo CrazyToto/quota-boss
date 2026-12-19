@@ -5,7 +5,8 @@
 // config/models.json, measured effort cost levels into config/thresholds.json effortCostByModel.
 // A dry run by default: it prints every change. --write changes config/ in place, only after the owner has
 // reviewed the old-vs-new comparison. --out <dir> writes both files to another folder instead, e.g. for a replay.
-// A rebuild after --write reads the adopted scores as the table; low-confidence cells keep that value, so it is stable.
+// A rebuild after --write is stable: build-scores keeps and fits only the frozen hand scores in data/hand-scores.json,
+// and converts prices with the measured effort curves first, the ones --write adopts.
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -15,6 +16,8 @@ const { readInput } = require('./build-scores');
 const LEVELS = ['high', 'medium', 'low'];
 // effortCost() in scripts/route.js reads max as xhigh and medium is 1 by definition.
 const EFFORTS = ['low', 'high', 'xhigh'];
+// Evidence weights decay with the build date, so a build older than this is rebuilt before it is adopted.
+const MAX_BUILD_AGE_DAYS = 7;
 const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const positive = value => typeof value === 'number' && Number.isFinite(value) && value > 0;
 
@@ -76,6 +79,7 @@ function main(argv = process.argv.slice(2)) {
   let root = path.resolve(__dirname, '..');
   let out;
   let write = false;
+  let today = new Date().toISOString().slice(0, 10);
   try {
     for (let index = 0; index < argv.length; index++) {
       const flag = argv[index];
@@ -85,13 +89,21 @@ function main(argv = process.argv.slice(2)) {
         if (!value || value.startsWith('--')) throw new Error('Expected a value for ' + flag);
         if (flag === '--root') root = path.resolve(value);
         else if (flag === '--out') out = path.resolve(value);
+        else if (flag === '--today') today = value;
         else throw new Error('Unknown option: ' + flag);
       }
     }
     if (write && out) throw new Error('Use --write or --out, not both');
+    // The real date decides what goes into config/; --today is only for dry runs, --out replays and tests.
+    if (write && today !== new Date().toISOString().slice(0, 10)) throw new Error('--today cannot be used with --write');
     const generated = readJson(path.join(root, 'data/scores.generated.json'));
     // Never adopt scores built from other inputs than the ones in the repo now.
     if (generated.inputs?.sha256 !== readInput(root).sha256) throw new Error('data/scores.generated.json is stale: run node tools/build-scores.js first');
+    const age = (Date.parse(today) - Date.parse(generated.today)) / 86400000;
+    if (!(age >= 0 && age <= MAX_BUILD_AGE_DAYS)) {
+      throw new Error('data/scores.generated.json was built for ' + generated.today + ', not within ' + MAX_BUILD_AGE_DAYS +
+        ' days before ' + today + ': run node tools/build-scores.js first');
+    }
     const result = apply(generated, readJson(path.join(root, 'config/models.json')), readJson(path.join(root, 'config/thresholds.json')));
     for (const line of result.changes) console.log(line);
     const target = write ? path.join(root, 'config') : out;
