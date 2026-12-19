@@ -1,12 +1,492 @@
 {
-  "$comment": "Sources, benchmarks, traits and build weights: the only place with judgment. Every weight has a reason. Format: data/README.md.",
+  "$comment": "Sources, benchmarks, traits and build weights: the only place with judgment. Every weight has a reason. Format: data/README.md. Survey behind the choices: 2026-12-19.",
   "policy": {
-    "runnerWeights": { "independent-our-harness": 1, "independent": 0.5, "vendor": 0.25, "community": 0.25 },
+    "runnerWeights": {
+      "independent-our-harness": 1,
+      "independent": 0.5,
+      "vendor": 0.25,
+      "community": 0.25
+    },
     "halfLifeDays": 182,
     "staleDays": 60
   },
-  "sources": {},
-  "groups": {},
-  "benchmarks": {},
-  "traits": {}
+  "sources": {
+    "artificial-analysis": {
+      "name": "Artificial Analysis",
+      "url": "https://artificialanalysis.ai",
+      "license": "Attribution required: credit Artificial Analysis with a visible link."
+    },
+    "epoch": {
+      "name": "Epoch AI",
+      "url": "https://epoch.ai/benchmarks",
+      "license": "CC BY 4.0, credit Epoch AI."
+    },
+    "arena": {
+      "name": "Arena (formerly LMArena)",
+      "url": "https://arena.ai/leaderboard",
+      "license": "Leaderboard dataset CC BY 4.0, credit Arena."
+    },
+    "vals": {
+      "name": "Vals AI",
+      "url": "https://www.vals.ai/benchmarks",
+      "license": "No reuse terms published; cited with attribution and a link."
+    },
+    "swe-rebench": {
+      "name": "SWE-rebench (Nebius)",
+      "url": "https://swe-rebench.com",
+      "license": "No reuse terms published; cited with attribution and a link."
+    },
+    "scale-labs": {
+      "name": "Scale Labs",
+      "url": "https://labs.scale.com/leaderboard",
+      "license": "No reuse terms published; cited with attribution and a link."
+    },
+    "openrouter": {
+      "name": "OpenRouter",
+      "url": "https://openrouter.ai/benchmarks",
+      "license": "No reuse terms published; cited with attribution and a link."
+    },
+    "martian": {
+      "name": "Martian Code Review Bench",
+      "url": "https://codereview.withmartian.com",
+      "license": "Code and data MIT; hosted results cited with attribution and a link."
+    },
+    "models.dev": {
+      "name": "models.dev",
+      "url": "https://models.dev",
+      "license": "Model names and release dates only."
+    },
+    "anthropic": {
+      "name": "Anthropic",
+      "url": "https://www.anthropic.com",
+      "license": "Vendor-reported numbers, cited with a link."
+    },
+    "openai": {
+      "name": "OpenAI",
+      "url": "https://openai.com",
+      "license": "Vendor-reported numbers, cited with a link."
+    },
+    "google": {
+      "name": "Google",
+      "url": "https://deepmind.google",
+      "license": "Vendor-reported numbers, cited with a link."
+    },
+    "xai": {
+      "name": "xAI",
+      "url": "https://x.ai",
+      "license": "Vendor-reported numbers, cited with a link."
+    },
+    "cognition": {
+      "name": "Cognition",
+      "url": "https://cognition.com",
+      "license": "Vendor-reported numbers and FrontierCode results, cited with a link."
+    }
+  },
+  "groups": {
+    "frontier-coding": {
+      "cap": 1,
+      "reason": "The AA Coding Agent Index is built from FrontierCode, Terminal-Bench and SWE-Atlas QnA; the index and its parts count as one family."
+    },
+    "general": {
+      "cap": 1,
+      "reason": "AA Intelligence Index and Epoch ECI both summarise many of the same general benchmarks."
+    },
+    "arena": {
+      "cap": 0.6,
+      "reason": "Arena boards share voters and prompts; votes are weaker than tests for engineering work."
+    }
+  },
+  "benchmarks": {
+    "aa-coding-agent-index": {
+      "name": "Artificial Analysis Coding Agent Index",
+      "measures": "Model plus agent harness (Claude Code, Codex, Grok Build and others) on FrontierCode, Terminal-Bench and SWE-Atlas QnA, three attempts each.",
+      "scale": "score",
+      "range": [
+        0,
+        100
+      ],
+      "versions": [
+        "2.1"
+      ],
+      "trust": "tests",
+      "contamination": "medium",
+      "group": "frontier-coding",
+      "categories": {
+        "implementation": {
+          "weight": 0.9,
+          "reason": "Real repository work through the CLIs we route to."
+        },
+        "debugging": {
+          "weight": 0.7,
+          "reason": "Terminal and repository tasks include finding and fixing faults."
+        },
+        "mechanical": {
+          "weight": 0.5,
+          "reason": "Covers routine shell and edit work, but tasks are harder than chores."
+        },
+        "architecture": {
+          "weight": 0.4,
+          "reason": "Repository questions and long tasks need some design judgment."
+        }
+      }
+    },
+    "frontiercode": {
+      "name": "FrontierCode",
+      "measures": "Maintainer-designed repository tasks scored with a weighted rubric and blocking checks.",
+      "scale": "fraction",
+      "versions": [
+        "2.0"
+      ],
+      "trust": "llm-judge",
+      "contamination": "medium",
+      "group": "frontier-coding",
+      "categories": {
+        "implementation": {
+          "weight": 0.9,
+          "reason": "Rubric scores code quality, not only passing tests."
+        },
+        "architecture": {
+          "weight": 0.5,
+          "reason": "Maintainer criteria reward fitting the existing design."
+        },
+        "debugging": {
+          "weight": 0.4,
+          "reason": "Some tasks are fixes."
+        }
+      }
+    },
+    "swe-atlas-qna": {
+      "name": "SWE-Atlas QnA (Artificial Analysis)",
+      "measures": "Technical questions about real repositories that need reading and tracing code.",
+      "scale": "fraction",
+      "versions": [
+        "aa-1"
+      ],
+      "trust": "llm-judge",
+      "contamination": "medium",
+      "group": "frontier-coding",
+      "categories": {
+        "architecture": {
+          "weight": 0.7,
+          "reason": "Understanding how a codebase fits together is the core of design work."
+        },
+        "research": {
+          "weight": 0.5,
+          "reason": "Finding and explaining facts in code."
+        },
+        "review": {
+          "weight": 0.4,
+          "reason": "Reading code critically without changing it."
+        }
+      }
+    },
+    "terminal-bench": {
+      "name": "Terminal-Bench",
+      "measures": "Agentic tasks in a real terminal, checked by tests.",
+      "scale": "fraction",
+      "versions": [
+        "2.0",
+        "4.1"
+      ],
+      "trust": "tests",
+      "contamination": "medium",
+      "group": "frontier-coding",
+      "categories": {
+        "mechanical": {
+          "weight": 0.8,
+          "reason": "Shell work, setup and scripted chores."
+        },
+        "debugging": {
+          "weight": 0.6,
+          "reason": "Many tasks need diagnosing a broken environment."
+        },
+        "implementation": {
+          "weight": 0.6,
+          "reason": "Builds and changes code end to end in a shell."
+        }
+      }
+    },
+    "swe-rebench": {
+      "name": "SWE-rebench",
+      "measures": "Fresh GitHub issues collected after model release, fixed scaffold, three runs, resolved by hidden tests.",
+      "scale": "fraction",
+      "versions": [
+        "2026-10"
+      ],
+      "trust": "tests",
+      "contamination": "low",
+      "categories": {
+        "debugging": {
+          "weight": 0.9,
+          "reason": "Reproducing and fixing real reported bugs."
+        },
+        "implementation": {
+          "weight": 0.8,
+          "reason": "Patches must pass the project's tests."
+        }
+      }
+    },
+    "swe-bench-pro": {
+      "name": "SWE-bench Pro (public)",
+      "measures": "Long-horizon issues across 11 repositories, resolved by tests; v2 removed invalid tasks. Public v2 is near its ceiling (top 99% on 2026-09-22), so it separates strong models little.",
+      "scale": "fraction",
+      "versions": [
+        "public-v1",
+        "public-v2"
+      ],
+      "trust": "tests",
+      "contamination": "medium",
+      "categories": {
+        "debugging": {
+          "weight": 0.5,
+          "reason": "Issue resolution in large codebases, but saturated at the top."
+        },
+        "implementation": {
+          "weight": 0.5,
+          "reason": "Multi-file changes checked by tests, but saturated at the top."
+        },
+        "architecture": {
+          "weight": 0.2,
+          "reason": "Larger changes need some planning."
+        }
+      }
+    },
+    "vibe-code-bench": {
+      "name": "Vals Vibe Code Bench",
+      "measures": "Building whole web applications from a specification, checked by automated UI tests.",
+      "scale": "fraction",
+      "versions": [
+        "1.1",
+        "1.1.1"
+      ],
+      "trust": "tests",
+      "contamination": "medium",
+      "categories": {
+        "implementation": {
+          "weight": 0.8,
+          "reason": "End-to-end feature delivery checked by tests."
+        },
+        "architecture": {
+          "weight": 0.4,
+          "reason": "Apps are built from scratch, so structure matters."
+        },
+        "debugging": {
+          "weight": 0.3,
+          "reason": "Agents must fix their own failing app."
+        }
+      }
+    },
+    "vals-harness": {
+      "name": "Vals Harness Benchmark",
+      "measures": "The same models in vendor CLIs and in neutral harnesses on five coding suites, matched effort.",
+      "scale": "fraction",
+      "versions": [
+        "2026-12"
+      ],
+      "trust": "tests",
+      "contamination": "medium",
+      "categories": {
+        "implementation": {
+          "weight": 0.5,
+          "reason": "Coding suites; mainly used to measure harness offsets."
+        },
+        "mechanical": {
+          "weight": 0.3,
+          "reason": "Includes routine edit tasks."
+        }
+      }
+    },
+    "aa-intelligence-index": {
+      "name": "Artificial Analysis Intelligence Index",
+      "measures": "General reasoning, knowledge, agentic and coding evaluations combined into one index.",
+      "scale": "score",
+      "range": [
+        0,
+        100
+      ],
+      "versions": [
+        "5.1"
+      ],
+      "trust": "exact",
+      "contamination": "medium",
+      "group": "general",
+      "categories": {
+        "architecture": {
+          "weight": 0.6,
+          "reason": "No direct design benchmark exists; general reasoning is the best proxy."
+        },
+        "research": {
+          "weight": 0.6,
+          "reason": "Knowledge and multi-step reasoning."
+        },
+        "review": {
+          "weight": 0.4,
+          "reason": "No broad review benchmark; reasoning is a proxy."
+        },
+        "debugging": {
+          "weight": 0.3,
+          "reason": "Reasoning helps diagnosis, but coding boards measure it better."
+        }
+      }
+    },
+    "epoch-eci": {
+      "name": "Epoch Capabilities Index",
+      "measures": "One ability scale fitted with item response theory across many benchmarks, with uncertainty.",
+      "scale": "score",
+      "range": [
+        0,
+        300
+      ],
+      "versions": [
+        "1"
+      ],
+      "trust": "exact",
+      "contamination": "medium",
+      "group": "general",
+      "categories": {
+        "architecture": {
+          "weight": 0.6,
+          "reason": "General ability anchors categories without direct benchmarks."
+        },
+        "research": {
+          "weight": 0.5,
+          "reason": "Knowledge and reasoning benchmarks dominate the index."
+        },
+        "review": {
+          "weight": 0.4,
+          "reason": "Proxy, as for architecture."
+        },
+        "implementation": {
+          "weight": 0.3,
+          "reason": "Includes software engineering benchmarks among many others."
+        }
+      }
+    },
+    "arena-agent-code": {
+      "name": "Arena Agent Coding",
+      "measures": "Outcomes and preferences from real agent-mode coding sessions.",
+      "scale": "elo",
+      "versions": [
+        "1"
+      ],
+      "trust": "human-vote",
+      "contamination": "low",
+      "group": "arena",
+      "categories": {
+        "implementation": {
+          "weight": 0.6,
+          "reason": "Real users' agent coding tasks."
+        },
+        "debugging": {
+          "weight": 0.4,
+          "reason": "Sessions include fixing code."
+        },
+        "mechanical": {
+          "weight": 0.4,
+          "reason": "Many sessions are routine edits."
+        }
+      }
+    },
+    "arena-webdev": {
+      "name": "Arena WebDev",
+      "measures": "Paired votes on generated front-end applications.",
+      "scale": "elo",
+      "versions": [
+        "1"
+      ],
+      "trust": "human-vote",
+      "contamination": "medium",
+      "group": "arena",
+      "categories": {
+        "implementation": {
+          "weight": 0.3,
+          "reason": "Only front-end work, and votes reward looks over correctness."
+        }
+      }
+    },
+    "martian-code-review": {
+      "name": "Martian Code Review Bench",
+      "measures": "Review comments on real pull requests matched against known issues: precision and recall as F-beta.",
+      "scale": "fraction",
+      "versions": [
+        "online"
+      ],
+      "trust": "llm-judge",
+      "contamination": "low",
+      "categories": {
+        "review": {
+          "weight": 0.9,
+          "reason": "The only public benchmark of finding real issues in pull requests."
+        }
+      }
+    },
+    "browsecomp": {
+      "name": "BrowseComp",
+      "measures": "Hard multi-step web research questions with short, checkable answers.",
+      "scale": "fraction",
+      "versions": [
+        "1"
+      ],
+      "trust": "exact",
+      "contamination": "high",
+      "categories": {
+        "research": {
+          "weight": 0.7,
+          "reason": "Multi-step search and synthesis; answers may have leaked online."
+        }
+      }
+    }
+  },
+  "traits": {
+    "frontend": {
+      "description": "Builds good-looking, working web UI.",
+      "categories": [
+        "implementation"
+      ]
+    },
+    "long-jobs": {
+      "description": "Stays on track over long autonomous jobs with many steps.",
+      "categories": [
+        "implementation",
+        "debugging"
+      ]
+    },
+    "long-context": {
+      "description": "Uses very long inputs well, not only accepts them.",
+      "categories": [
+        "research",
+        "architecture"
+      ]
+    },
+    "refactoring": {
+      "description": "Large behaviour-preserving changes across many files.",
+      "categories": [
+        "implementation",
+        "mechanical"
+      ]
+    },
+    "structured-output": {
+      "description": "Follows strict output formats such as JSON or diffs reliably.",
+      "categories": [
+        "mechanical"
+      ]
+    },
+    "review-noise": {
+      "description": "Rate of false or trivial findings in code review.",
+      "categories": [
+        "review"
+      ]
+    },
+    "tool-use": {
+      "description": "Calls tools and CLIs correctly with few wasted turns.",
+      "categories": [
+        "mechanical",
+        "implementation"
+      ]
+    },
+    "vision": {
+      "description": "Reads screenshots, diagrams and PDFs.",
+      "categories": []
+    }
+  }
 }
