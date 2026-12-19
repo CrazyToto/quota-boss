@@ -1,0 +1,49 @@
+{
+  "$comment": "The models we rate and how each config/models.json entry runs them. Format: data/README.md.",
+  "harnesses": {
+    "claude-code": "Claude Code CLI",
+    "codex-cli": "OpenAI Codex CLI",
+    "grok-cli": "xAI Grok CLI",
+    "devin-cli": "Devin CLI (Cognition)",
+    "copilot-cli": "GitHub Copilot CLI",
+    "antigravity": "Google Antigravity CLI (agy)",
+    "gemini-api": "Gemini API, one call without an agent loop",
+    "junie": "JetBrains Junie CLI",
+    "own": "The benchmark's own scaffold",
+    "api": "Plain API calls without an agent loop",
+    "other-agent": "Another agent scaffold, named in the note"
+  },
+  "models": {
+    "claude-fable-5-2": { "vendor": "anthropic", "routes": { "claude-fable-5-2": "claude-code" } },
+    "claude-opus-5-5": { "vendor": "anthropic", "routes": { "claude-opus-5-5": "claude-code", "devin-claude-opus-5-5": "devin-cli", "jetbrains-claude-opus-5-5": "junie" } },
+    "claude-sonnet-5-5": { "vendor": "anthropic", "routes": { "claude-sonnet-5-5": "claude-code", "devin-claude-sonnet-5-5": "devin-cli", "jetbrains-claude-sonnet-5-5": "junie" } },
+    "claude-haiku-5-5": { "vendor": "anthropic", "routes": { "claude-haiku-5-5": "claude-code" } },
+    "claude-sonnet-4-6": { "vendor": "anthropic", "routes": { "antigravity-claude-sonnet-4-6": "antigravity" } },
+    "gpt-6.3-astra": { "vendor": "openai", "routes": { "gpt-6.3-astra": "codex-cli" } },
+    "gpt-6.2-astra": { "vendor": "openai", "routes": { "gpt-6.2-astra": "codex-cli" } },
+    "gpt-6-astra": { "vendor": "openai", "routes": { "gpt-6-astra": "codex-cli" } },
+    "gpt-6.2-sol": { "vendor": "openai", "routes": { "gpt-6.2-sol": "codex-cli", "devin-gpt-6.2-sol": "devin-cli", "jetbrains-gpt-6.2-sol": "junie" } },
+    "gpt-6.1-sol": { "vendor": "openai", "routes": { "gpt-6.1-sol": "codex-cli", "copilot-gpt-6.1-sol": "copilot-cli" } },
+    "gpt-6-sol": { "vendor": "openai", "routes": { "gpt-6-sol": "codex-cli" } },
+    "gpt-6.1-terra": { "vendor": "openai", "routes": { "gpt-6.1-terra": "codex-cli" } },
+    "gpt-6-luna": { "vendor": "openai", "routes": { "gpt-6-luna": "codex-cli", "copilot-gpt-6-luna": "copilot-cli", "jetbrains-gpt-6-luna": "junie" } },
+    "gpt-5.6-luna": { "vendor": "openai", "routes": { "gpt-5.6-luna": "codex-cli" } },
+    "grok-4.7": { "vendor": "xai", "routes": { "grok-4.7": "grok-cli" } },
+    "grok-build-0.1": { "vendor": "xai", "routes": { "grok-build": "grok-cli" } },
+    "swe-2-flash": { "vendor": "cognition", "routes": { "devin-swe-2-flash": "devin-cli" } },
+    "swe-2-1": { "vendor": "cognition", "routes": { "devin-swe-2-1": "devin-cli" } },
+    "swe-2": { "vendor": "cognition", "routes": { "devin-swe-2": "devin-cli" } },
+    "gemini-4-argon": { "vendor": "google", "routes": { "gemini-4-argon": "antigravity" } },
+    "gemini-4-hydrogen": { "vendor": "google", "routes": { "gemini-4-hydrogen": "antigravity" } },
+    "gemini-4-neon": { "vendor": "google", "routes": { "gemini-4-neon": "antigravity" } },
+    "gemini-4-carbon": { "vendor": "google", "routes": { "gemini-4-carbon": "antigravity" } },
+    "gemini-3.8-flash": { "vendor": "google", "routes": { "gemini-3.8-flash": "antigravity", "gemini-media-3.8-flash": "gemini-api" } }
+  },
+  "unrated": {
+    "perplexity-manual": "Manual bridge through the Perplexity web app; no agent benchmark applies.",
+    "copilot-default": "Copilot picks the model itself, so it changes without notice.",
+    "junie-lite": "JetBrains names GPT-6 Luna, but runs on 2026-11-19 used Qwen 3.6 27B; the model behind it is not fixed.",
+    "kilo-free": "Auto pick: the free model behind it changes.",
+    "ollama-example": "An example for the user's own local model."
+  }
+}

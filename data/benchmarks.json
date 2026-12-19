@@ -1,0 +1,12 @@
+{
+  "$comment": "Sources, benchmarks, traits and build weights: the only place with judgment. Every weight has a reason. Format: data/README.md.",
+  "policy": {
+    "runnerWeights": { "independent-our-harness": 1, "independent": 0.5, "vendor": 0.25, "community": 0.25 },
+    "halfLifeDays": 182,
+    "staleDays": 60
+  },
+  "sources": {},
+  "groups": {},
+  "benchmarks": {},
+  "traits": {}
+}
