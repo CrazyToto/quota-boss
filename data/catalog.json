@@ -14,30 +14,126 @@
     "other-agent": "Another agent scaffold, named in the note"
   },
   "models": {
-    "claude-fable-5-2": { "vendor": "anthropic", "routes": { "claude-fable-5-2": "claude-code" } },
-    "claude-opus-5-5": { "vendor": "anthropic", "routes": { "claude-opus-5-5": "claude-code", "devin-claude-opus-5-5": "devin-cli", "jetbrains-claude-opus-5-5": "junie" } },
-    "claude-sonnet-5-5": { "vendor": "anthropic", "routes": { "claude-sonnet-5-5": "claude-code", "devin-claude-sonnet-5-5": "devin-cli", "jetbrains-claude-sonnet-5-5": "junie" } },
-    "claude-haiku-5-5": { "vendor": "anthropic", "routes": { "claude-haiku-5-5": "claude-code" } },
-    "claude-sonnet-4-6": { "vendor": "anthropic", "routes": { "antigravity-claude-sonnet-4-6": "antigravity" } },
-    "gpt-6.3-astra": { "vendor": "openai", "routes": { "gpt-6.3-astra": "codex-cli" } },
-    "gpt-6.2-astra": { "vendor": "openai", "routes": { "gpt-6.2-astra": "codex-cli" } },
-    "gpt-6-astra": { "vendor": "openai", "routes": { "gpt-6-astra": "codex-cli" } },
-    "gpt-6.2-sol": { "vendor": "openai", "routes": { "gpt-6.2-sol": "codex-cli", "devin-gpt-6.2-sol": "devin-cli", "jetbrains-gpt-6.2-sol": "junie" } },
-    "gpt-6.1-sol": { "vendor": "openai", "routes": { "gpt-6.1-sol": "codex-cli", "copilot-gpt-6.1-sol": "copilot-cli" } },
-    "gpt-6-sol": { "vendor": "openai", "routes": { "gpt-6-sol": "codex-cli" } },
-    "gpt-6.1-terra": { "vendor": "openai", "routes": { "gpt-6.1-terra": "codex-cli" } },
-    "gpt-6-luna": { "vendor": "openai", "routes": { "gpt-6-luna": "codex-cli", "copilot-gpt-6-luna": "copilot-cli", "jetbrains-gpt-6-luna": "junie" } },
-    "gpt-5.6-luna": { "vendor": "openai", "routes": { "gpt-5.6-luna": "codex-cli" } },
-    "grok-4.7": { "vendor": "xai", "routes": { "grok-4.7": "grok-cli" } },
-    "grok-build-0.1": { "vendor": "xai", "routes": { "grok-build": "grok-cli" } },
-    "swe-2-flash": { "vendor": "cognition", "routes": { "devin-swe-2-flash": "devin-cli" } },
-    "swe-2-1": { "vendor": "cognition", "routes": { "devin-swe-2-1": "devin-cli" } },
-    "swe-2": { "vendor": "cognition", "routes": { "devin-swe-2": "devin-cli" } },
-    "gemini-4-argon": { "vendor": "google", "routes": { "gemini-4-argon": "antigravity" } },
-    "gemini-4-hydrogen": { "vendor": "google", "routes": { "gemini-4-hydrogen": "antigravity" } },
-    "gemini-4-neon": { "vendor": "google", "routes": { "gemini-4-neon": "antigravity" } },
-    "gemini-4-carbon": { "vendor": "google", "routes": { "gemini-4-carbon": "antigravity" } },
-    "gemini-3.8-flash": { "vendor": "google", "routes": { "gemini-3.8-flash": "antigravity", "gemini-media-3.8-flash": "gemini-api" } }
+    "claude-fable-5-2": {
+      "vendor": "anthropic",
+      "routes": { "claude-fable-5-2": "claude-code" },
+      "aliases": { "vals": ["Claude Fable 5.2"], "swe-rebench": ["Fable 5.2"], "artificial-analysis": ["Claude Fable 5.2"], "epoch": ["Claude Fable 5.2"], "arena": ["Claude Fable 5.2"], "cognition": ["Claude Fable 5.2", "Fable 5.2"] }
+    },
+    "claude-opus-5-5": {
+      "vendor": "anthropic",
+      "routes": { "claude-opus-5-5": "claude-code", "devin-claude-opus-5-5": "devin-cli", "jetbrains-claude-opus-5-5": "junie" },
+      "aliases": { "vals": ["Claude Opus 5.5"], "swe-rebench": ["Opus 5.5"], "artificial-analysis": ["Claude Opus 5.5"], "epoch": ["Claude Opus 5.5"], "arena": ["Claude Opus 5.5"], "cognition": ["Claude Opus 5.5", "Opus 5.5"] }
+    },
+    "claude-sonnet-5-5": {
+      "vendor": "anthropic",
+      "routes": { "claude-sonnet-5-5": "claude-code", "devin-claude-sonnet-5-5": "devin-cli", "jetbrains-claude-sonnet-5-5": "junie" },
+      "aliases": { "vals": ["Claude Sonnet 5.5"], "scale-labs": ["Claude Sonnet 5.5"], "artificial-analysis": ["Claude Sonnet 5.5"], "epoch": ["Claude Sonnet 5.5"], "arena": ["Claude Sonnet 5.5"], "cognition": ["Claude Sonnet 5.5", "Sonnet 5.5"] }
+    },
+    "claude-haiku-5-5": {
+      "vendor": "anthropic",
+      "routes": { "claude-haiku-5-5": "claude-code" },
+      "aliases": { "vals": ["Claude Haiku 5.5"], "scale-labs": ["Claude Haiku 5.5"], "artificial-analysis": ["Claude Haiku 5.5"], "epoch": ["Claude Haiku 5.5"], "arena": ["Claude Haiku 5.5"], "cognition": ["Claude Haiku 5.5", "Haiku 5.5"] }
+    },
+    "claude-sonnet-4-6": {
+      "vendor": "anthropic",
+      "routes": { "antigravity-claude-sonnet-4-6": "antigravity" },
+      "aliases": { "vals": ["Claude Sonnet 4.6"], "epoch": ["Claude Sonnet 4.6"], "arena": ["Claude Sonnet 4.6"] }
+    },
+    "gpt-6.3-astra": {
+      "vendor": "openai",
+      "routes": { "gpt-6.3-astra": "codex-cli" },
+      "aliases": { "vals": ["GPT-6.3 Astra"], "swe-rebench": ["GPT-6.3 Astra"], "artificial-analysis": ["GPT-6.3 Astra"], "epoch": ["GPT-6.3 Astra"], "arena": ["GPT-6.3 Astra"], "cognition": ["GPT-6.3 Astra"] }
+    },
+    "gpt-6.2-astra": {
+      "vendor": "openai",
+      "routes": { "gpt-6.2-astra": "codex-cli" },
+      "aliases": { "vals": ["GPT-6.2 Astra"], "swe-rebench": ["GPT-6.2 Astra"], "artificial-analysis": ["GPT-6.2 Astra"], "epoch": ["GPT-6.2 Astra"], "arena": ["GPT-6.2 Astra"], "cognition": ["GPT-6.2 Astra"] }
+    },
+    "gpt-6-astra": {
+      "vendor": "openai",
+      "routes": { "gpt-6-astra": "codex-cli" },
+      "aliases": { "vals": ["GPT-6 Astra"], "scale-labs": ["GPT 6 Astra"], "artificial-analysis": ["GPT-6 Astra"], "epoch": ["GPT-6 Astra"], "arena": ["GPT-6 Astra"], "cognition": ["GPT-6 Astra"] }
+    },
+    "gpt-6.2-sol": {
+      "vendor": "openai",
+      "routes": { "gpt-6.2-sol": "codex-cli", "devin-gpt-6.2-sol": "devin-cli", "jetbrains-gpt-6.2-sol": "junie" },
+      "aliases": { "vals": ["GPT-6.2 Sol"], "swe-rebench": ["GPT-6.2 Sol"], "artificial-analysis": ["GPT-6.2 Sol"], "epoch": ["GPT-6.2 Sol"], "arena": ["GPT-6.2 Sol"], "cognition": ["GPT-6.2 Sol"] }
+    },
+    "gpt-6.1-sol": {
+      "vendor": "openai",
+      "routes": { "gpt-6.1-sol": "codex-cli", "copilot-gpt-6.1-sol": "copilot-cli" },
+      "aliases": { "vals": ["GPT-6.1 Sol"], "scale-labs": ["GPT 6.1 Sol"], "artificial-analysis": ["GPT-6.1 Sol"], "epoch": ["GPT-6.1 Sol"], "arena": ["GPT-6.1 Sol"], "cognition": ["GPT-6.1 Sol"] }
+    },
+    "gpt-6-sol": {
+      "vendor": "openai",
+      "routes": { "gpt-6-sol": "codex-cli" },
+      "aliases": { "vals": ["GPT-6 Sol"], "epoch": ["GPT-6 Sol"], "arena": ["GPT-6 Sol"], "cognition": ["GPT-6 Sol"] }
+    },
+    "gpt-6.1-terra": {
+      "vendor": "openai",
+      "routes": { "gpt-6.1-terra": "codex-cli" },
+      "aliases": { "vals": ["GPT-6.1 Terra"], "artificial-analysis": ["GPT-6.1 Terra"], "epoch": ["GPT-6.1 Terra"], "arena": ["GPT-6.1 Terra"] }
+    },
+    "gpt-6-luna": {
+      "vendor": "openai",
+      "routes": { "gpt-6-luna": "codex-cli", "copilot-gpt-6-luna": "copilot-cli", "jetbrains-gpt-6-luna": "junie" },
+      "aliases": { "vals": ["GPT-6 Luna"], "artificial-analysis": ["GPT-6 Luna"], "epoch": ["GPT-6 Luna"], "arena": ["GPT-6 Luna"], "cognition": ["GPT-6 Luna"] }
+    },
+    "gpt-5.6-luna": {
+      "vendor": "openai",
+      "routes": { "gpt-5.6-luna": "codex-cli" },
+      "aliases": { "vals": ["GPT-5.6 Luna"], "epoch": ["GPT-5.6 Luna"], "arena": ["GPT-5.6 Luna"] }
+    },
+    "grok-4.7": {
+      "vendor": "xai",
+      "routes": { "grok-4.7": "grok-cli" },
+      "aliases": { "vals": ["Grok 4.7"], "artificial-analysis": ["Grok 4.7"], "epoch": ["Grok 4.7"], "arena": ["Grok 4.7"], "cognition": ["Grok 4.7"] }
+    },
+    "grok-build-0.1": {
+      "vendor": "xai",
+      "routes": { "grok-build": "grok-cli" },
+      "aliases": { "vals": ["Grok Build 0.1"] }
+    },
+    "swe-2-flash": {
+      "vendor": "cognition",
+      "routes": { "devin-swe-2-flash": "devin-cli" },
+      "aliases": { "cognition": ["SWE-2 Flash"] }
+    },
+    "swe-2-1": {
+      "vendor": "cognition",
+      "routes": { "devin-swe-2-1": "devin-cli" },
+      "aliases": { "cognition": ["SWE-2.1"] }
+    },
+    "swe-2": {
+      "vendor": "cognition",
+      "routes": { "devin-swe-2": "devin-cli" },
+      "aliases": { "cognition": ["SWE-2"] }
+    },
+    "gemini-4-argon": {
+      "vendor": "google",
+      "routes": { "gemini-4-argon": "antigravity" },
+      "aliases": { "vals": ["Gemini 4 Argon"], "scale-labs": ["Gemini 4 Argon"], "artificial-analysis": ["Gemini 4 Argon"], "epoch": ["Gemini 4 Argon"], "arena": ["Gemini 4 Argon"], "cognition": ["Gemini 4 Argon"] }
+    },
+    "gemini-4-hydrogen": {
+      "vendor": "google",
+      "routes": { "gemini-4-hydrogen": "antigravity" },
+      "aliases": { "vals": ["Gemini 4 Hydrogen"], "artificial-analysis": ["Gemini 4 Hydrogen"], "epoch": ["Gemini 4 Hydrogen"], "arena": ["Gemini 4 Hydrogen"], "cognition": ["Gemini 4 Hydrogen"] }
+    },
+    "gemini-4-neon": {
+      "vendor": "google",
+      "routes": { "gemini-4-neon": "antigravity" },
+      "aliases": { "vals": ["Gemini 4 Neon"], "swe-rebench": ["Gemini 4 Neon"], "artificial-analysis": ["Gemini 4 Neon"], "epoch": ["Gemini 4 Neon"], "arena": ["Gemini 4 Neon"], "cognition": ["Gemini 4 Neon"] }
+    },
+    "gemini-4-carbon": {
+      "vendor": "google",
+      "routes": { "gemini-4-carbon": "antigravity" },
+      "aliases": { "vals": ["Gemini 4 Carbon"], "artificial-analysis": ["Gemini 4 Carbon"], "epoch": ["Gemini 4 Carbon"], "arena": ["Gemini 4 Carbon"], "cognition": ["Gemini 4 Carbon"] }
+    },
+    "gemini-3.8-flash": {
+      "vendor": "google",
+      "routes": { "gemini-3.8-flash": "antigravity", "gemini-media-3.8-flash": "gemini-api" },
+      "aliases": { "vals": ["Gemini 3.8 Flash"], "scale-labs": ["Gemini 3.8 Flash"], "epoch": ["Gemini 3.8 Flash"], "arena": ["Gemini 3.8 Flash"] }
+    }
   },
   "unrated": {
     "perplexity-manual": "Manual bridge through the Perplexity web app; no agent benchmark applies.",
