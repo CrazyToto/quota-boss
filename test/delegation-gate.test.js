@@ -55,19 +55,19 @@ test('idle Codex quota near its weekly reset wins medium normal implementation, 
   const pick = (days, extra = {}) => {
     const result = route({ ...savingParams, limits: { claude, codex: codex(days) }, ...extra });
     return { winner: result.rows.find(c => c.tier === 'normal' && c.category === 'implementation'),
-      sol: normal(result).find(c => c.model === 'gpt-6.2-sol') };
+      sol: normal(result).find(c => c.model === 'gpt-6.3-astra') };
   };
   const soon = pick(1);
-  assert.equal(soon.winner.model, 'gpt-6.2-sol');
+  assert.equal(soon.winner.model, 'gpt-6.3-astra');
   assert.ok(soon.sol.gate.idle > 0.5);
   const late = pick(6.9);
   assert.equal(late.winner.via, 'self');
   // A worker clearly less likely to pass gets no relief.
-  const fail = { t: now - 1000, model: 'gpt-6.2-sol', category: 'implementation', tier: 'normal', result: 'fail', kind: 'check-fail' };
+  const fail = { t: now - 1000, model: 'gpt-6.3-astra', category: 'implementation', tier: 'normal', result: 'fail', kind: 'check-fail' };
   const weaker = pick(1, { outcomes: [fail, fail, fail] });
   assert.ok(weaker.sol.P < 0.9);
   assert.equal(weaker.sol.gate.idle, undefined);
-  assert.notEqual(weaker.winner.model, 'gpt-6.2-sol');
+  assert.notEqual(weaker.winner.model, 'gpt-6.3-astra');
   // Turned off, the old gate holds even right before the reset.
   assert.equal(pick(1, { thresholds: { ...thresholds, idleDiscount: 0 } }).winner.via, 'self');
   // A Claude week just as idle and as close to its reset removes the relief: both pools are free.
@@ -137,8 +137,11 @@ test('routeTable attaches the matching large choice only when a medium self row 
   const result = routeTable(savingParams);
   const medium = route(savingParams), large = route({ ...savingParams, size: 'large' });
   assert.ok(result.rows.some(row => row.large));
-  assert.ok(result.rows.some(row => row.via === 'self' && !row.large));
   assert.ok(result.rows.some(row => row.via !== 'self'));
+  // With Claude quota to spare a large critical job stays with the boss, so that row gets no hint.
+  const spare = routeTable({ ...savingParams, limits: {} });
+  assert.ok(spare.rows.some(row => row.via === 'self' && !row.large));
+  assert.ok(spare.rows.some(row => row.via === 'self' && row.large));
   for (const row of result.rows) {
     const alternative = large.rows.find(item => item.tier === row.tier && item.category === row.category);
     const { large: hint, ...primary } = row;
@@ -174,6 +177,11 @@ test('formatTable renders a sanitized large hint without its ladder or nested hi
     { ...large, effort: 'ultra' }, { ...large, model: 'bad\nmodel' }]) {
     assert.equal(formatTable({ rows: [{ ...row, large: invalid }] }), 'normal: implementation=Opus 5.5(self)');
   }
+  // A critical architecture row and its large hint both carry the second opinion; the table names it once.
+  const consensus = { model: 'gpt-6.3-astra', label: 'GPT-6.3-Astra', effort: 'high' };
+  const critical = { ...row, tier: 'critical', category: 'architecture', options: ['consensus'], consensus,
+    large: { ...large, tier: 'critical', category: 'architecture', via: 'gpt-advisor', effort: 'high', options: ['consensus'], consensus } };
+  for (const ladder of [true, false]) assert.equal(formatTable({ rows: [critical] }, { ladder }).match(/option:consensus/g).length, 1);
 });
 
 test('Codex boss keeps medium implementation', () => {

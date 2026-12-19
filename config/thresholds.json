@@ -87,24 +87,24 @@
   },
   "effortCostByModel": {
     "claude-fable-5-2": {
-      "low": 0.8,
-      "high": 1.7,
-      "xhigh": 3.6
+      "low": 0.85,
+      "high": 2.6,
+      "xhigh": 5.35
     },
     "claude-opus-5-5": {
-      "low": 0.85,
-      "high": 1.35,
-      "xhigh": 3.5
+      "low": 0.42,
+      "high": 1.43,
+      "xhigh": 2.8
     },
     "claude-sonnet-5-5": {
-      "low": 1,
-      "high": 1.1,
-      "xhigh": 1.75
+      "low": 0.72,
+      "high": 2.16,
+      "xhigh": 6.08
     },
     "claude-haiku-5-5": {
-      "low": 0.9,
-      "high": 1.4,
-      "xhigh": 2.65
+      "low": 0.53,
+      "high": 1.62,
+      "xhigh": 2.6
     },
     "gpt-6.1-sol": {
       "high": 1.65,
@@ -116,9 +116,78 @@
       "xhigh": 1.45
     },
     "gpt-6-luna": {
-      "low": 0.9,
-      "high": 1.4,
-      "xhigh": 1.6
+      "low": 0.17,
+      "high": 1.64,
+      "xhigh": 2.25
+    },
+    "copilot-gpt-6-luna": {
+      "low": 0.17,
+      "high": 1.64,
+      "xhigh": 2.25
+    },
+    "devin-claude-opus-5-5": {
+      "low": 0.42,
+      "high": 1.43,
+      "xhigh": 2.8
+    },
+    "devin-claude-sonnet-5-5": {
+      "low": 0.72,
+      "high": 2.16,
+      "xhigh": 6.08
+    },
+    "devin-gpt-6.2-sol": {
+      "low": 0.57,
+      "high": 1.34,
+      "xhigh": 1.55
+    },
+    "gemini-4-carbon": {
+      "low": 1.39,
+      "high": 1.15
+    },
+    "gemini-4-hydrogen": {
+      "low": 0.42,
+      "high": 2.53,
+      "xhigh": 4.75
+    },
+    "gemini-4-neon": {
+      "low": 0.45,
+      "high": 2.01,
+      "xhigh": 3.49
+    },
+    "gpt-6.2-astra": {
+      "low": 0.58,
+      "high": 1.79,
+      "xhigh": 2.2
+    },
+    "gpt-6.2-sol": {
+      "low": 0.57,
+      "high": 1.34,
+      "xhigh": 1.55
+    },
+    "gpt-6.3-astra": {
+      "low": 0.49,
+      "high": 1.99,
+      "xhigh": 2.79
+    },
+    "jetbrains-claude-opus-5-5": {
+      "low": 0.42,
+      "high": 1.43,
+      "xhigh": 2.8
+    },
+    "jetbrains-claude-sonnet-5-5": {
+      "low": 0.72,
+      "high": 2.16,
+      "xhigh": 6.08
+    },
+    "jetbrains-gpt-6-luna": {
+      "low": 0.17,
+      "high": 1.64,
+      "xhigh": 2.25
+    },
+    "jetbrains-gpt-6.2-sol": {
+      "low": 0.57,
+      "high": 1.34,
+      "xhigh": 1.55
     }
   },
   "history": {

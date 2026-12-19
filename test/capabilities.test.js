@@ -79,7 +79,7 @@ test('text is always supported; unknown inputs are never supported', () => {
 test('self and Claude workers pass images and PDFs, Codex workers pass images', () => {
   const models = { models: structuredClone(shipped.models) };
   for (const host of ['claude-code', 'codex']) {
-    const params = { models, host, needs: ['image'], bossModel: host === 'codex' ? 'gpt-6.1-sol' : 'claude-opus-5-5' };
+    const params = { models, host, needs: ['image'], bossModel: host === 'codex' ? 'gpt-6.1-sol' : 'claude-opus-5-5', findExecutable: () => process.execPath };
     const result = route(params);
     const core = result.candidates.filter(c => ['claude', 'codex'].includes(c.pool) && c.via);
     assert.ok(core.length);

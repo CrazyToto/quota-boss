@@ -356,6 +356,8 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
         else if (provider.evidence === 'docs' && !isFree && !validSelfTest(selfTests?.[model.id], fingerprint(model.pool)))
           reason = 'self-test needed (CLI changed): quota-boss providers test ' + model.pool;
         else if (provider.trainsOnData === true && !settings.allowTrainingProviders) reason = 'training provider blocked (allowTrainingProviders is off)';
+        // A Codex boss reaches Claude only through the Claude CLI; `quota-boss on` checks it once, this catches a later uninstall.
+        else if (method === 'claude-worker' && !lib.cliFingerprint(providers.providers.claude?.cli?.command || 'claude', findExecutable)) reason = 'CLI not installed';
         else if (unavailable.has(model.id)) reason = 'unavailable (24h exclusion)';
         else if (breakers.pools.has(model.pool) && !self)
           reason = 'cooling down: ' + model.pool + ' quota until ' + pausedUntil(breakers.pools.get(model.pool).until);
@@ -659,18 +661,19 @@ function formatTable(result, { ladder: withLadder = true } = {}) {
       || typeof item.via === 'string' && item.via.startsWith('cli-worker:') && validProviderId(item.via.slice(11)))
     && (item.effort === null || EFFORTS.includes(item.effort))
     && typeof item.model === 'string' && /^[A-Za-z0-9._-]{1,64}$/.test(item.model);
-  const format = (item, showLadder = withLadder) => {
+  // A large hint is a nested format: it keeps the row's consensus option on the row only.
+  const format = (item, showLadder = withLadder, nested = false) => {
     const ladder = showLadder && Array.isArray(item.ladder) ? item.ladder.slice(0, 3) : [];
     const chain = ladder.map((s, i) => sanitizeLabel(s.label) + (i && s.model === ladder[i - 1].model ? '+' : '')).join('>');
     return sanitizeLabel(item.label) + '(' + item.via + (item.effort ? ',' + item.effort : '')
       + (item.cliModel && item.via.startsWith('cli-worker:') || ['codex-subagent', 'codex-worker', 'gpt-advisor', 'claude-worker'].includes(item.via) ? ',model=' + item.model : '') + ')'
       + (chain ? '[' + chain + ']' : '')
-      + (item.tier === 'critical' && item.category === 'architecture' && item.options?.includes('consensus') && item.consensus
+      + (!nested && item.tier === 'critical' && item.category === 'architecture' && item.options?.includes('consensus') && item.consensus
         ? '[option:consensus=' + sanitizeLabel(item.consensus.label) + ',high]' : '') + (item.belowThreshold ? '[below threshold]' : '') + (item.trial === true ? '[trial: run route first]' : '');
   };
   const empty = item => item && item.model === null && TIERS.includes(item.tier) && CATEGORIES.includes(item.category) && typeof item.reason === 'string';
   const row = item => item.category + '=' + (empty(item) ? 'none (' + sanitizeLabel(item.reason) + ')'
-    : format(item) + (valid(item.large) ? '[large:' + format(item.large, false) + ']' : ''));
+    : format(item) + (valid(item.large) ? '[large:' + format(item.large, false, true) + ']' : ''));
   for (const tier of TIERS) {
     const primary = (result.rows || []).filter(item => item.tier === tier && (valid(item) || empty(item)));
     if (primary.length) lines.push(tier + ': ' + primary.map(row).join(' '));

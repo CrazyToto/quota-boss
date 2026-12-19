@@ -159,7 +159,7 @@ test('on a full tie the newer model of the same family wins, other ties stay alp
   assert.equal(pick(['gpt-6-sol', 'gpt-6.2-sol']), 'gpt-6.2-sol');
   assert.equal(pick(['gpt-6.1-astra', 'gpt-6.2-sol']), 'gpt-6.1-astra', 'different families keep the name order');
   const shipped = route({ ...lib.loadConfig(), limits: limits(0, 0, 0, 0) });
-  assert.ok(shipped.rows.every(row => row.model !== 'gpt-6.1-sol'), 'the shipped GPT-6.2-Sol replaces its equally rated predecessor');
+  assert.ok(shipped.rows.every(row => row.model !== 'gpt-6.2-astra'), 'the shipped GPT-6.3-Astra replaces its predecessor');
 });
 
 test('logged passes do not keep a predecessor, but the boss model and a stronger predecessor stay', () => {
@@ -238,7 +238,8 @@ test('a Codex model missing from the Codex model cache while its family is liste
   assert.ok(used([]).some(model => model.startsWith('gpt-6.2')));
   assert.ok(used(['gpt-6-luna']).some(model => model.startsWith('gpt-6.2')), 'only a family the cache knows is gated');
   const boss = route({ ...config, host: 'codex', bossModel: 'gpt-6.2-sol', limits: limits(10, 10, 0, 0), codexModels: older });
-  assert.ok(boss.rows.some(row => row.model === 'gpt-6.2-sol' && row.via === 'self'), 'the running boss model is never gated');
+  // The gate drops a model from the candidates; the boss model may still lose on utility.
+  assert.ok(boss.candidates.some(row => row.model === 'gpt-6.2-sol' && row.via === 'self'), 'the running boss model is never gated');
   const claudeBoss = route({ ...config, host: 'claude-code', bossModel: 'gpt-6.2-sol', limits: limits(10, 10, 0, 0), codexModels: older });
   assert.ok(claudeBoss.rows.every(row => !row.model.startsWith('gpt-6.2')), 'on another host the gate still applies');
 });
@@ -248,10 +249,11 @@ test('critical uses probability floors and utility; manual research stays option
   const result = route({ ...config, limits: limits(10, 10, 0, 0) });
   assert.equal(result.rows.length, 18);
   assert.equal(select(result, 'critical', 'architecture').model, 'claude-opus-5-5');
-  const implementation = select(result, 'critical', 'implementation');
-  assert.equal(implementation.model, 'gpt-6.3-astra');
-  assert.equal(implementation.via, 'codex-worker');
-  assert.equal(implementation.effort, 'high');
+  assert.equal(select(result, 'critical', 'implementation').model, 'claude-opus-5-5');
+  const review = select(result, 'critical', 'review');
+  assert.equal(review.model, 'gpt-6.3-astra');
+  assert.equal(review.via, 'gpt-advisor');
+  assert.equal(review.effort, 'high');
   assert.equal(result.rows.some(row => row.pool === 'perplexity'), false);
   assert.equal(result.options.length, 3);
   assert.ok(result.options.every(row => row.category === 'research' && row.via === 'researcher (manual)'));
@@ -629,9 +631,10 @@ test('effort scales the cost of a route and stays inside the levels a model decl
 test('the shipped registry keeps real prices and sends ordinary work to a capable model', () => {
   const registry = require('../config/models.json');
   const shipped = registry.models;
-  assert.ok(shipped['gpt-6.1-sol'].cost / shipped['gpt-6-luna'].cost >= 15, 'Luna costs about a twentieth of Sol');
-  assert.ok(shipped['gpt-6.1-sol'].cost < shipped['gpt-6-sol'].cost, 'the newer Sol is cheaper on cached input');
-  assert.ok(Math.abs(shipped['gpt-6.3-astra'].cost * 2.3 - shipped['gpt-6.2-astra'].cost) < 0.2, 'plans include about 2.3 times the GPT-6.2 Astra usage (measured)');
+  assert.ok(shipped['gpt-6.1-sol'].cost / shipped['gpt-6-luna'].cost >= 5, 'Luna costs a fraction of Sol per task');
+  assert.ok(shipped['gpt-6.1-sol'].cost < shipped['gpt-6-sol'].cost, 'the newer Sol is cheaper per task');
+  assert.ok(require('../data/benchmarks.json').policy.planFactor.factors['gpt-6.3-astra'] < 1, 'ChatGPT plans weigh GPT-6.3 Astra below list price');
+  assert.ok(shipped['gpt-6.3-astra'].cost < shipped['gpt-6.2-astra'].cost, 'so it costs less than GPT-6.2 Astra');
   for (const id of ['gpt-5.6-sol', 'gpt-5.6-terra']) assert.equal(shipped[id], undefined, 'Codex retired ' + id);
   for (const [id, model] of Object.entries(shipped)) {
     if (model.pool !== 'claude' && model.pool !== 'codex') continue;
@@ -640,7 +643,17 @@ test('the shipped registry keeps real prices and sends ordinary work to a capabl
   const boss = route({ models: registry, host: 'codex', bossModel: 'gpt-6-astra', limits: limits(0, 0, 0, 0) });
   assert.notEqual(select(boss, 'normal', 'implementation').model, 'gpt-6-astra');
   assert.notEqual(select(route({ models: registry, limits: limits(0, 0, 0, 0) }), 'normal', 'implementation').model, 'gpt-6-luna');
-  assert.equal(select(boss, 'normal', 'implementation').via, 'codex-subagent', 'a Codex boss stays on its own plan');
+  // Sonnet 5.5 is cheaper per task than GPT-6.2 Sol at about its scores, so a Codex boss with the Claude CLI hands it ordinary work.
+  const ordinary = select(boss, 'normal', 'implementation');
+  assert.deepEqual([ordinary.model, ordinary.via], ['claude-sonnet-5-5', 'claude-worker']);
+  // Without the Claude CLI or with Claude turned off, the same work stays on the Codex plan as a subagent.
+  const { BUILTIN_PROVIDERS } = require('../scripts/lib');
+  const noClaude = { ...BUILTIN_PROVIDERS, providers: { ...BUILTIN_PROVIDERS.providers, claude: { ...BUILTIN_PROVIDERS.providers.claude, enabled: false } } };
+  const findCodexOnly = command => /claude/i.test(command) ? null : process.execPath;
+  for (const [name, params] of [['Claude CLI missing', { findExecutable: findCodexOnly }], ['Claude turned off', { providers: noClaude }]]) {
+    const own = select(route({ models: registry, host: 'codex', bossModel: 'gpt-6-astra', limits: limits(0, 0, 0, 0), ...params }), 'normal', 'implementation');
+    assert.deepEqual([own.pool, own.via], ['codex', 'codex-subagent'], name);
+  }
   assert.equal(select(boss, 'trivial', 'mechanical').via, 'codex-subagent');
 });
 

@@ -255,7 +255,7 @@ test.describe('hosts and diagnostics', () => {
   });
   test('Codex host delegates Claude through claude-worker, generic uses cli-worker only', () => {
     const config = lib.loadConfig();
-    const result = route({ ...config, host: 'codex', limits: { codex: { primary: { used_percent: 85 } } } });
+    const result = route({ ...config, host: 'codex', limits: { codex: { primary: { used_percent: 85 } } }, findExecutable: () => process.execPath });
     assert.ok(result.candidates.filter(c => c.pool === 'claude' && c.model !== 'claude-fable-5-2').every(c => c.via === 'claude-worker'));
     const codex = result.candidates.filter(c => c.pool === 'codex');
     assert.ok(codex.filter(c => c.model === 'gpt-6.3-astra').every(c => c.via === 'self'), 'an unknown boss is assumed to run the cheap near-best model');

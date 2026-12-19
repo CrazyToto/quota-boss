@@ -1,46 +1,50 @@
 # Model data
 
-Last checked: 2026-11-09. Everything here goes stale quickly, so check the sources before you rely on a number.
+Last checked: 2026-12-19. Everything here goes stale quickly, so check the sources before you rely on a number.
 
 `config/models.json` holds three things per model. This file says where they come from.
 
 | Field | Meaning |
 |---|---|
-| `cost` | List price of one agent turn, with Opus 5.5 as 10. |
-| `scores` | Quality from 1 to 10 per task category, at the effort the router picks. |
+| `cost` | Plan usage of one typical job, with Opus 5.5 as 10. Built from benchmark cost per task (see below). |
+| `scores` | Quality from 0 to 10 per task category, built from public benchmarks (see below). `confidence` says how firm each is. |
 | `efforts` | The reasoning levels the router may pick. `minEffort` sets a floor. |
 | `plans` | Optional. `["paid"]` keeps a model off on a free or unknown plan, even when the provider lists it without a price. |
 
 ## Cost
 
-Agent work is mostly cached input, so a price per million tokens says little by itself. The cost column uses the token mix
-from 39 real Codex sessions: about 93% cached input, 6% fresh input and 1% output.
+A price per million tokens says little by itself: models differ in how many tokens a job takes. Since 2026-12-19, `cost` comes
+from what benchmark runs cost per task. Within each plan (Claude, Codex, Antigravity) the build pairs every model with a
+reference model (Opus 5.5, GPT-6.2 Sol, Gemini 4 Argon) on the same benchmarks, takes the ratio at medium effort, and
+multiplies by a plan factor where a plan weighs a model unlike its list price. `tools/build-scores.js` does this; see
+[data/README.md](../data/README.md).
 
-Prices are USD per million tokens at the standard rate.
+List prices, USD per million tokens at the standard rate, and the resulting `cost`:
 
 | Model | Input | Cached | Output | `cost` |
 |---|---|---|---|---|
-| GPT-6 Astra | 10.00 | 1.00 | 50.00 | 32 |
-| GPT-6.2 Astra | 8.00 | 0.40 | 40.00 | 20 |
-| GPT-6.3 Astra | 8.00 | 0.40 | 40.00 | 8.7 (list price 20, see below) |
-| Claude Fable 5.2 | 8.00 | 0.20 | 40.00 | 17 |
+| GPT-6 Astra | 10.00 | 1.00 | 50.00 | 33.6 |
+| GPT-6.2 Astra | 8.00 | 0.40 | 40.00 | 16.9 |
+| GPT-6.3 Astra | 8.00 | 0.40 | 40.00 | 8.1 (list price as GPT-6.2 Astra, see below) |
+| Claude Fable 5.2 | 8.00 | 0.20 | 40.00 | 17.1 |
 | Claude Opus 5.5 | 4.00 | 0.20 | 20.00 | 10 |
 | GPT-6 Sol | 2.00 | 0.20 | 10.00 | 6.5 |
 | GPT-6.2 Sol | 2.00 | 0.10 | 10.00 | 5 |
-| GPT-6.1 Sol | 2.00 | 0.10 | 10.00 | 5 |
-| Claude Sonnet 5.5 | 2.00 | 0.10 | 10.00 | 5 |
-| GPT-6.1 Terra | 1.00 | 0.05 | 5.00 | 2.5 |
+| GPT-6.1 Sol | 2.00 | 0.10 | 10.00 | 3.7 |
+| Claude Sonnet 5.5 | 2.00 | 0.10 | 10.00 | 3.2 |
+| GPT-6.1 Terra | 1.00 | 0.05 | 5.00 | 5.7 |
 | GPT-5.6 Luna | 0.20 | 0.02 | 1.20 | 0.68 |
-| GPT-6 Luna | 0.10 | 0.01 | 0.50 | 0.32 |
-| Claude Haiku 5.5 (from) | 0.10 | 0.01 | 0.50 | 0.32 |
+| GPT-6 Luna | 0.10 | 0.01 | 0.50 | 0.55 |
+| Claude Haiku 5.5 (from) | 0.10 | 0.01 | 0.50 | 1.6 |
 
 Subscriptions do not publish their weights, but Codex's stated limits follow the same ratios. Local messages per five hours on
 Plus: Astra 5-45, GPT-6.1 Sol 15-160, GPT-6.1 Terra 35-285, GPT-6 Luna 350-3,000.
 
 GPT-6.3 Astra is the exception (checked 2026-12-16): it has the list price of GPT-6.2 Astra, but ChatGPT Plus, Pro and Business
 include three times the usage. OpenAI lists 18-150 messages for it, 6-50 for GPT-6.2 Astra and 17-180 for GPT-6.2 Sol, but we
-measured about 2.3 times, so its `cost` is 20 / 2.3 = 8.7. With an API key or credits it still costs the full 20;
-raise `cost` in your own `models.json` then.
+measured about 2.3 times. Its plan factor is 0.73, not 1 / 2.3: on our effort task a run used about 1.6 times the quota of
+GPT-6.2 Sol, against 2.2 times at list price per benchmark task. With an API key or credits it costs list price; raise `cost`
+in your own `models.json` then.
 
 Measured on one Plus account on 2026-12-16 (Codex CLI 0.178.0, Standard speed), as points of the five-hour window per credit of
 list price: GPT-6.3 Astra 22 points for 90.9 credits, GPT-6.2 Sol 40 points for 72.1 credits, with input-heavy and output-heavy
@@ -56,9 +60,14 @@ threads to GPT-6.2 Sol and GPT-6.1 Terra from 2026-12-23.
 
 ## Scores
 
-Scores are judgment informed by the numbers below. They are starting points, and logged outcomes move them per user.
+`tools/build-scores.js` builds the scores from public benchmark results in `data/evidence.jsonl` (about 480 lines, each with its
+source). It fits one ability per model and benchmark family, maps abilities to the 0-10 scale with the frozen hand scores in
+`data/hand-scores.json`, and marks every score `high`, `medium` or `low` confidence. A low-confidence score keeps the hand score,
+and the router trusts it less. Before the table changes, `tools/validate-scores.js` predicts each benchmark from the others and
+replays logged outcomes with the old and the new table; the 2026-12-19 build ranks models better than the hand scores did. The
+logged outcomes put one global shift of +0.5 on the built scores. Logged outcomes then move the scores per user.
 
-Public evidence per task type, collected on 2026-11-10 by web search and spot-checked at the source. Vendor numbers are
+The table below is the older hand-collected view, kept because it shows the evidence per task type in one place. Public evidence per task type, collected on 2026-11-10 by web search and spot-checked at the source. Vendor numbers are
 the vendor's own runs; harness, effort and metric differ between rows, so compare within one benchmark only.
 
 | Task type | Best public signal | What it shows |
@@ -81,28 +90,17 @@ Specialist task types, checked on 2026-11-17 (no own routing row, because the le
 No public data: Fable 5.2 for debugging and mechanical work, GPT-6.1 Terra for architecture, Grok Build apart from Grok 4.7,
 and most models for mechanical work.
 
-Where the evidence and the scores differ, the scores stay for now and logged outcomes decide:
+What follows from the 2026-12-19 table:
 
-- **GPT-6.1 Terra** is rated 6 for debugging and review, but it matches GPT-6 Sol (rated 7) on Terminal-Bench at max effort
-  and leads MacroscopeBench. Both are single vendor numbers at high effort.
-- **Claude Haiku 5.5** is rated 5 for debugging, level with GPT-5.6 Sol (rated 6) on Terminal-Bench 4.0, but that number
-  is the vendor's own and is not on the board.
-- **Grok 4.7** and **Gemini 3.8 Flash** score high on DeepSWE (vendor) but low on the independent Terminal-Bench board, so
-  their implementation scores stay at 6.
-- **GPT-6 Luna** stays low for implementation despite 66.6% on DeepSWE at max effort: 15.2% on Terminal-Bench, and see below.
-
-Earlier single table, kept for comparison: Artificial Analysis Coding Agent Index v1.5 (reported 2026-10-05): Sonnet 5.5
-first, Opus 5.5 second, Gemini 4 Argon 64, GPT-6.1 Sol at xhigh 63, GPT-6 Astra at max 62, Fable 5.1 62.
-
-What follows from that:
-
-- **Sonnet 5.5** is rated level with Opus for implementation and one point below it for debugging, at half the price.
-- **GPT-6.1 Sol** matches Astra on these benchmarks at about a sixth of the cost, so Astra rarely wins a route.
-- **GPT-6 Luna** is rated low for implementation. It is the cheapest option, and with a high score it would win every normal
-  job and then fail most of them. OpenAI positions it for focused, high-volume work, which is where it stays.
-- **GPT-6.3 Astra** sits half a point above GPT-6.2 Astra for architecture, debugging, implementation and research, on OpenAI's own
-  numbers (FrontierCode-AA 2.0: 48.4%, Opus 5.5 46.9%). It takes the hard Codex jobs and is the suggested Codex boss; GPT-6.2 Sol
-  keeps ordinary implementation. Logged outcomes decide from there.
+- **Opus 5.5** as a Claude boss at its default effort keeps critical architecture, debugging and implementation, at any job
+  size while Claude has quota to spare, and normal implementation of a medium job. **GPT-6.3 Astra** scores at or above it
+  and, with the plan discount, costs less, so it takes critical review, research and mechanical work, the second opinion,
+  and the large critical jobs once Claude is saving. It is the suggested Codex boss.
+- **GPT-6.2 Sol** takes normal debugging and the other normal implementation. **GPT-6.1 Sol** scores the same or higher on
+  most benchmarks and costs less per task, so it takes normal architecture and, with Sonnet 5.5, normal review.
+- **Sonnet 5.5** costs about a third of Opus per task at nearly its scores; a Codex boss sends normal work to it.
+- **GPT-5.6 Luna** takes trivial work: it scores about 6 at about a seventh of the cost of GPT-6.2 Sol. **GPT-6 Luna** and **Haiku 5.5** fall behind it.
+- **GPT-6.1 Terra** costs more per task than GPT-6.1 Sol on the benchmarks and scores lower, so it rarely wins.
 - **Fable 5.2** has no worker, because its usage may bill to credits instead of plan limits. It only applies when you pick it as the boss.
 
 ## Effort
@@ -140,10 +138,9 @@ All Claude runs passed the hidden check. Four of 16 Codex runs did not: GPT-6 Lu
 and three runs failed while writing the file on Windows (a refused write, and twice a leftover patch marker in GPT-6.1 Terra's
 file at `low` and `medium`). Their token counts are still in the averages.
 
-The boss's own work is charged at its session level with the same values. In the table this has two effects: a Fable 5.2 or
-Opus 5.5 boss at `high` hands a little more trivial work down, and normal mechanical work goes to Haiku 5.5 at `medium`
-instead of GPT-6 Luna, whose minimum level `high` now costs 1.4. With no usage at all, Sonnet 5.5 and GPT-6.1 Sol tie for critical
-implementation under an Opus 5.5 boss; from about 5% Claude use the job goes to GPT-6.1 Sol as before.
+The boss's own work is charged at its session level with the same values. An Opus 5.5 boss at `high` pays 1.35 times for its
+own work, so GPT-6.3 Astra then takes all six critical categories; at the default effort Opus keeps critical architecture,
+debugging and implementation.
 
 ## Other providers
 
@@ -152,14 +149,14 @@ Each gets several models and, where its CLI allows it, a reasoning level. A CLI 
 | Provider | Models | Effort | Run on this project's machine? |
 |---|---|---|---|
 | Grok | `grok-4.7` (cost 10, 37.6% on Terminal-Bench 4.0 at xhigh with Grok Build) and `grok-build-0.1` (cost 4.2, no benchmark found) | `--effort` | No, the CLI is not installed. Flags are from xAI's reference. |
-| Google Antigravity | Gemini 4 Argon (cost 10, 64 on the Coding Agent Index), Gemini 4 Hydrogen (on once `agy models` lists it for your account; Google reports 57% on Terminal-Bench 4.1), Gemini 4 Neon (paid Pro and Ultra, the same way; Google reports 65.2% on Terminal-Bench 4.1), Gemini 4 Carbon (Ultra only, the same way; 65.2% on Terminal-Bench 4.0 in Google's table, 63.1% on Vals) Gemini 3.8 Flash (cost 4.9, 19.1% on Terminal-Bench 4.0 from one site) and Claude Sonnet 4.6 (cost 8, own bench: every hidden check until the quota ran out; Claude and GPT-OSS share a third-party quota apart from Gemini) | part of the slug, for example `gemini-4-argon-high`: only `medium` and `high`; Claude Sonnet 4.6 takes no level | No, the CLI is not installed. Slugs are from Google's headless docs. |
+| Google Antigravity | Gemini 4 Argon (cost 10, 64 on the Coding Agent Index), Gemini 4 Hydrogen (cost 1.4, on once `agy models` lists it for your account; Google reports 57% on Terminal-Bench 4.1), Gemini 4 Neon (cost 3.3, paid Pro and Ultra, the same way; Google reports 65.2% on Terminal-Bench 4.1), Gemini 4 Carbon (cost 9.6, Ultra only, the same way; 65.2% on Terminal-Bench 4.0 in Google's table, 63.1% on Vals) Gemini 3.8 Flash (cost 4.9, 19.1% on Terminal-Bench 4.0 from one site) and Claude Sonnet 4.6 (cost 8, own bench: every hidden check until the quota ran out; Claude and GPT-OSS share a third-party quota apart from Gemini) | part of the slug, for example `gemini-4-argon-high`: Argon takes `medium` and `high`, Hydrogen `low` to `xhigh`, Neon and Carbon `low` to `high`; Claude Sonnet 4.6 takes no level | No, the CLI is not installed. Slugs are from Google's headless docs. |
 | Devin | SWE-2 Flash (free), plus SWE-2.1, SWE-2 and Claude Opus 5.5, Claude Sonnet 5.5 and GPT-6.2-Sol through Devin, off by default because only paid plans include them. SWE-2.1 and SWE-2 use Cognition's own numbers (Terminal-Bench 4.1 50.0% and 24.2%); the others reuse the scores of the same model | part of the slug, fixed at `medium` | Yes, the free plan |
 | GitHub Copilot | `auto`, plus `gpt-6.1-sol` and `gpt-6-luna`, which are off by default because they depend on the plan | `--reasoning-effort` on pinned models; `auto` refuses it | Yes, `auto` only |
 
 Costs for Gemini use the prices that apply from 2026-12-01 (Argon) and 2027-01-01 (Flash), when both double.
 
 A test account on a limited Copilot plan rejected every pinned model tried. With `auto`, `--auto-tier intelligence` selected GPT-5.6 Luna,
-and the `efficiency` tier no longer exists. So `copilot-default` is rated and priced like GPT-5.6 Luna, and logged outcomes raise it on better plans.
+and the `efficiency` tier no longer exists. So `copilot-default` is priced like GPT-5.6 Luna but rated lower, because `auto` may pick another model; logged outcomes raise it on better plans.
 Models that only some plans include ship off. For Devin and Antigravity, Quota Boss asks the CLI what your account offers, at setup, once
 a day and after an update. Models your account lists without a price then go on and the ones it lacks go off, with no switch
 needed. A Devin model shown with a price stays off until you turn it on, because Devin reports no usage that could stop it

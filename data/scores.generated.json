@@ -11,7 +11,7 @@
   ],
   "inputs": {
     "evidence": 208,
-    "sha256": "3164393fe903a04248b70b0d4a55a70d1c3cca26e5a87b9ab3b3489ab1b968ae",
+    "sha256": "d63b1c2e5233759fc1a39195cd17ad667e5ba232d0900318af262361d6e9a059",
     "units": 14
   },
   "models": {
@@ -2214,7 +2214,7 @@
         "min": 1.8439201230575222,
         "pairs": 4,
         "ratio": 2.2126080524275884,
-        "value": 11.06
+        "value": 8.08
       },
       "effortCost": {
         "high": 1.99,

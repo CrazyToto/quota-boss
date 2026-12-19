@@ -177,7 +177,7 @@ test.describe('free/local providers, code intelligence, consensus and settings',
     // A stored consensus or workers field from before 0.2.0 changes nothing.
     for (const old of [{ consensus: false }, { workers: { codex: false, gpt: false } }]) assert.match(formatTable(route({ ...config, ...old })), /option:consensus=GPT-6\.3-Astra,high/);
     // Logged passes of the predecessor do not keep it as the second opinion.
-    const passes = Array.from({ length: 8 }, (_, t) => ({ t, model: 'gpt-6.1-sol', category: 'architecture', tier: 'critical', result: 'pass' }));
+    const passes = Array.from({ length: 8 }, (_, t) => ({ t, model: 'gpt-6.2-astra', category: 'architecture', tier: 'critical', result: 'pass' }));
     assert.match(formatTable(route({ ...config, outcomes: passes, now: 9 })), /option:consensus=GPT-6\.3-Astra,high/);
     for (const extra of [{ providers: lib.mergeProviders(config.providers, { providers: { codex: { enabled: false } } }) },
       { limits: { codex: { primary: { used_percent: 100 } } } },
