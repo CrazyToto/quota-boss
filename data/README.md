@@ -156,6 +156,12 @@ router's curve from `config/thresholds.json`. The router applies the curve again
 only from there, never from `config/models.json`, so a rebuild after `tools/apply-scores.js` does not fit its own output.
 Use `--fit-map` to fit a `scoreMap` to the hand scores of reference models with independent evidence. Categories with fewer than five eligible
 cells use the shared fit. Category diagnostics record the cell count and RMSE, with a null RMSE when no cells qualify.
+An optional `replayIntercept` adds one global level shift to every built score (never to a kept hand score). It comes from
+the outcome replay of `tools/validate-scores.js`, and `--fit-map` leaves it alone.
+
+`node tools/validate-scores.js [--grid] [--outcomes <log>] [--out <file.md>]` checks a build before it is adopted: it predicts each
+benchmark from the others against the hand scores (with `--grid`, over a small grid of runner weights and `lambdaK`), replays a
+logged outcome file in time order with the old and new table, and lists every score, cost and route change. It writes nothing else.
 Bootstrap draws require at least two reference models with distinct abilities. A model has low confidence when usable
 draws containing it account for fewer than half of all requested draws.
 The output always records the evidence score in `computed`. Low-confidence cells retain available hand scores in `scores`
