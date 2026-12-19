@@ -121,6 +121,7 @@ function fitFactors(units, policy) {
   const byModel = groupBy(units.flatMap((unit, index) => unit.observations.filter(row => row.w > 0)
     .map(row => ({ ...row, index }))), row => row.model);
   const refs = policy.referenceModels.models.filter(id => byModel.has(id));
+  if (refs.length < 2) return null;
   const stats = units.map(({ observations }) => {
     const total = sum(observations.map(row => row.w));
     if (!total) return { center: 0, spread: 0 };
@@ -154,7 +155,7 @@ function fitFactors(units, policy) {
     const anchors = refs.map(id => next.get(id));
     const center = mean(anchors);
     const spread = sd(anchors, center);
-    if (!(spread > 0)) throw new Error('Cannot rescale the factor model: reference ability has no spread');
+    if (!(spread > 0) || !Number.isFinite(spread)) return null;
     let delta = 0;
     for (const [model, value] of next) {
       const scaled = (value - center) / spread;
@@ -201,25 +202,35 @@ function categoriesFor(units, factors, benchmarks, categories) {
   return result;
 }
 
-function fitScoreMap(cells, input) {
-  const pairs = [];
-  for (const model of input.benchmarks.policy.referenceModels.models) {
-    const route = Object.keys(input.catalog.models[model].routes)[0];
-    for (const [category, cell] of Object.entries(cells.get(model) ?? {})) {
-      if (cell.independent >= 2 && Number.isFinite(input.table.models[route]?.scores?.[category])) {
-        pairs.push([cell.ability, input.table.models[route].scores[category]]);
-      }
-    }
-  }
+function regress(pairs) {
   const x = mean(pairs.map(([ability]) => ability));
   const y = mean(pairs.map(([, score]) => score));
   const variance = sum(pairs.map(([ability]) => (ability - x) ** 2));
   if (!variance) throw new Error('Cannot fit scoreMap: eligible cells have no ability spread');
   const slope = sum(pairs.map(([ability, score]) => (ability - x) * (score - y))) / variance;
-  const center = y - slope * x;
-  const rmse = Math.sqrt(mean(pairs.map(([ability, score]) => (score - center - slope * ability) ** 2)));
-  return { center, slope, n: pairs.length, rmse };
+  return { center: y - slope * x, slope };
 }
+
+function fitScoreMap(cells, input) {
+  const byCategory = new Map(input.table.categories.map(category => [category, []]));
+  for (const model of input.benchmarks.policy.referenceModels.models) {
+    const route = Object.keys(input.catalog.models[model].routes)[0];
+    for (const [category, cell] of Object.entries(cells.get(model) ?? {})) {
+      if (cell.independent >= 2 && Number.isFinite(input.table.models[route]?.scores?.[category])) {
+        byCategory.get(category).push([cell.ability, input.table.models[route].scores[category]]);
+      }
+    }
+  }
+  const shared = regress([...byCategory.values()].flat());
+  const categories = Object.fromEntries([...byCategory].map(([category, pairs]) => {
+    const { center, slope } = pairs.length < 5 ? shared : regress(pairs);
+    const rmse = pairs.length ? Math.sqrt(mean(pairs.map(([ability, score]) => (score - center - slope * ability) ** 2))) : null;
+    return [category, { center, slope, n: pairs.length, rmse }];
+  }));
+  return { default: shared, categories };
+}
+
+const mapFor = (scoreMap, category) => scoreMap.categories[category] ?? scoreMap.default;
 
 function mulberry32(seed) {
   return () => {
@@ -238,10 +249,14 @@ function bootstrap(units, benchmarks, categories) {
   const sampled = new Map();
   for (let index = 0; index < samples; index++) {
     const selection = families.flatMap(() => families[Math.floor(random() * families.length)]);
-    const cells = categoriesFor(selection, fitFactors(selection, policy), benchmarks, categories);
+    const factors = fitFactors(selection, policy);
+    if (!factors) continue;
+    const cells = categoriesFor(selection, factors, benchmarks, categories);
     for (const [model, values] of cells) {
       if (!sampled.has(model)) sampled.set(model, Object.fromEntries(categories.map(category => [category, []])));
-      for (const category of categories) sampled.get(model)[category].push(values[category].ability * policy.scoreMap.slope);
+      for (const category of categories) {
+        sampled.get(model)[category].push(values[category].ability * mapFor(policy.scoreMap, category).slope);
+      }
     }
   }
   return sampled;
@@ -314,15 +329,17 @@ function effortCostFor(units, model) {
   return results.length ? Object.fromEntries(results) : null;
 }
 
-function confidenceFor(samples, independent, hasIndependent, policy) {
+function confidenceFor(samples, independent, hasIndependent, policy, requested) {
   const spread = samples.length ? sd(samples) : 0;
   let level = 'low';
-  if (samples.length && hasIndependent) {
+  if (samples.length && samples.length * 2 >= requested && hasIndependent) {
     if (spread <= policy.high.maxSd && independent >= policy.high.minIndependent) level = 'high';
     else if (spread <= policy.medium.maxSd) level = 'medium';
   }
   return { spread, level };
 }
+
+const keepHand = (confidence, score) => confidence === 'low' && Number.isFinite(score);
 
 function build(input, { today, sha256, fitMap = false }) {
   const { errors } = validate(input, { today });
@@ -332,6 +349,7 @@ function build(input, { today, sha256, fitMap = false }) {
   if (!fitMap && !policy.scoreMap) throw new Error('Missing scoreMap; run --fit-map');
   const { units, dropped, rank } = collectUnits(input, today);
   const factors = fitFactors(units, policy);
+  if (!factors) throw new Error('Cannot rescale the factor model: reference ability has no spread');
   const cells = categoriesFor(units, factors, benchmarks, table.categories);
   if (fitMap) return fitScoreMap(cells, input);
   const sampled = bootstrap(units, benchmarks, table.categories);
@@ -347,20 +365,31 @@ function build(input, { today, sha256, fitMap = false }) {
     if (!modelCells) continue;
     const modelTraits = traitsFor(traits.get(model) ?? [], benchmarks);
     const data = {
-      catalog: model, theta: factors.theta.get(model), scores: {}, sd: {}, confidence: {}, evidence: {},
+      catalog: model, theta: factors.theta.get(model), computed: {}, sd: {}, confidence: {}, evidence: {},
       traits: modelTraits, effortCost: effortCostFor(units, model)
     };
     for (const [category, cell] of Object.entries(modelCells)) {
-      const { center, slope } = policy.scoreMap;
+      const { center, slope } = mapFor(policy.scoreMap, category);
       const bonus = modelTraits.applied[category] ?? 0;
-      data.scores[category] = round(clamp(center + slope * cell.ability + bonus, 0, 10), 1);
+      data.computed[category] = round(clamp(center + slope * cell.ability + bonus, 0, 10), 1);
       const { spread, level } = confidenceFor(sampled.get(model)?.[category] ?? [],
-        cell.independent, independent.has(model), policy.confidence);
+        cell.independent, independent.has(model), policy.confidence, policy.bootstrap.samples);
       data.sd[category] = spread;
       data.confidence[category] = level;
       data.evidence[category] = cell.evidence;
     }
-    for (const route of Object.keys(routes)) models[route] = { ...data, cost: costFor(units, input, model, route, rank) };
+    for (const route of Object.keys(routes)) {
+      const scores = {};
+      let provisional = false;
+      for (const [category, computed] of Object.entries(data.computed)) {
+        const hand = table.models[route].scores?.[category];
+        const kept = keepHand(data.confidence[category], hand);
+        scores[category] = kept ? hand : computed;
+        provisional ||= kept;
+      }
+      models[route] = { ...data, scores, cost: costFor(units, input, model, route, rank) };
+      if (provisional) models[route].provisional = true;
+    }
   }
   return {
     today, inputs: { evidence: sum(units.map(unit => unit.observations.length)), units: units.length, sha256 },
@@ -375,23 +404,35 @@ function report(output, table) {
     '|' + ' --- |'.repeat(categories.length + 3)
   ];
   const changes = [];
+  const costChanges = [];
   const entries = Object.entries(output.models).sort(([a], [b]) =>
     compare(table.models[a].pool, table.models[b].pool) || compare(a, b));
   for (const [id, model] of entries) {
     const old = table.models[id];
     const scores = categories.map(category => {
-      const before = old.scores[category];
+      const before = old.scores?.[category];
       const after = model.scores[category];
-      const change = before + ' -> ' + after;
+      const change = (before ?? 'None') + ' -> ' + after;
       if (Math.abs(round(after - before, 1)) >= 1) changes.push('- ' + id + ' (' + category + '): ' + change);
-      return change + ' (' + model.confidence[category] + ')';
+      return change + ' (' + (keepHand(model.confidence[category], before) ? 'kept' : model.confidence[category]) + ')';
     });
-    rows.push('| ' + [old.pool, id, ...scores, old.cost + ' -> ' + (model.cost?.value ?? old.cost)].join(' | ') + ' |');
+    const cost = model.cost;
+    const costLine = old.cost + ' -> ' + (cost?.value ?? old.cost) +
+      (cost ? ' (' + round(cost.ratio, 2) + 'x, ' + cost.pairs + ' pairs)' : '');
+    if (cost && old.cost > 0) {
+      const percent = 100 * (cost.value - old.cost) / old.cost;
+      if (Math.abs(percent) >= 25) costChanges.push('- ' + id + ': ' + costLine + ' (' + round(percent, 1) + '%)');
+    }
+    rows.push('| ' + [old.pool, id, ...scores, costLine].join(' | ') + ' |');
   }
   return [
     ...rows, '', '## Changes of 1 point or more', '', ...(changes.length ? changes : ['None.']),
+    '', '## Cost changes of 25% or more', '', ...(costChanges.length ? costChanges : ['None.']),
     '', '## Dropped units', '', ...(output.dropped.length ? output.dropped.map(({ unit, reason }) => '- ' + unit + ': ' + reason) : ['None.']),
-    '', '## Score map', '', '- Center: ' + output.scoreMap.center, '- Slope: ' + output.scoreMap.slope,
+    '', '## Score map', '', ...['default', ...categories].map(category => {
+      const { center, slope } = mapFor(output.scoreMap, category);
+      return '- ' + category + ': center ' + center + ', slope ' + slope;
+    }),
     '- ' + output.scoreMap.reason
   ].join('\n');
 }

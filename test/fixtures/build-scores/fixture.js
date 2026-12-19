@@ -14,7 +14,7 @@ function policy() {
     oldVersionFactor: setting(0.5), effortPreference: { order: ['high', 'medium', 'low'], reason },
     thetaRidge: setting(0.25), lambdaK: setting(3), bootstrap: { samples: 30, seed: 1, reason },
     confidence: { high: { maxSd: 0.5, minIndependent: 2 }, medium: { maxSd: 1 }, reason },
-    scoreMap: { center: 5, slope: 2, reason }, traitBonus: { specialty: 0.3, cap: 0.5, reason },
+    scoreMap: { default: { center: 5, slope: 2 }, categories: {}, reason }, traitBonus: { specialty: 0.3, cap: 0.5, reason },
     costReference: { pools: { primary: 'alpha' }, minPairs: 2, reason },
     planFactor: { factors: { beta: 2 }, reason }
   };

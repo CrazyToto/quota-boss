@@ -148,7 +148,12 @@ supporting evidence and traits, and suggested relative costs where comparable pr
 Each build policy has a reason. `referenceModels`, `thetaRidge`, and `lambdaK` set the ability scale and shrinkage.
 `oldVersionFactor` and `effortPreference` govern evidence selection and weighting. `bootstrap` and `confidence` govern
 uncertainty, and `traitBonus` limits score adjustments. `costReference` and `planFactor` govern within-pool cost estimates.
-Use `--fit-map` to print a suggested `scoreMap` from the hand scores of reference models with independent evidence.
+Use `--fit-map` to fit a `scoreMap` to reference models with independent evidence. Categories with fewer than five eligible
+cells use the shared fit. Category diagnostics record the cell count and RMSE, with a null RMSE when no cells qualify.
+Bootstrap draws require at least two reference models with distinct abilities. A model has low confidence when usable
+draws containing it account for fewer than half of all requested draws.
+The output always records the evidence score in `computed`. Low-confidence cells retain available hand scores in `scores`
+and mark their routes `provisional`. The report marks retained scores and lists cost changes of at least 25%.
 
 ## Checks
 

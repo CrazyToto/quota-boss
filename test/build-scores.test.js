@@ -7,7 +7,7 @@ const path = require('node:path');
 const test = require('node:test');
 const {
   activeRows, bootstrap, build, categoriesFor, collectUnits, confidenceFor, costFor, effortCostFor, fitFactors,
-  main, readInput, traitsFor, transform, weight
+  fitScoreMap, main, readInput, report, traitsFor, transform, weight
 } = require('../tools/build-scores');
 const { fixture, jsonl, row, today, website } = require('./fixtures/build-scores/fixture');
 
@@ -117,7 +117,7 @@ test('traits apply bounded specialty points, ignore expired or replaced rows, an
     { ...trait, id: 'second' }, { ...trait, id: 'expired', expires: '2026-02-28', direction: '-' },
     { ...trait, id: 'anecdote', level: 'anecdote', direction: '-' }, { ...trait, id: 'verified', level: 'verified' }
   ];
-  input.benchmarks.policy.scoreMap.slope = 0;
+  input.benchmarks.policy.scoreMap.default.slope = 0;
   input.traitsText = jsonl(rows);
   const result = build(input, { today });
   assert.deepEqual(result.models.alpha.traits, {
@@ -126,7 +126,7 @@ test('traits apply bounded specialty points, ignore expired or replaced rows, an
   assert.equal(result.models.alpha.scores.implementation, 5.5);
   assert.equal(result.models.beta.scores.implementation, 5);
   assert.deepEqual(traitsFor([{ ...trait, direction: '-' }], input.benchmarks).applied, { implementation: -0.3 });
-  input.benchmarks.policy.scoreMap.slope = 20;
+  input.benchmarks.policy.scoreMap.default.slope = 20;
   const clamped = build(input, { today });
   assert.equal(clamped.models.alpha.scores.implementation, 10);
   assert.equal(clamped.models.gamma.scores.implementation, 0);
@@ -150,9 +150,51 @@ test('bootstrap is seeded, checks independence, and handles a model absent from 
   const { models } = build(input, { today });
   assert.equal(models.delta.confidence.implementation, 'low');
   assert.equal(models.epsilon.confidence.implementation, 'low');
-  assert.deepEqual(confidenceFor([0, 0], 2, true, policy.confidence), { spread: 0, level: 'high' });
-  assert.deepEqual(confidenceFor([0, 0], 1, true, policy.confidence), { spread: 0, level: 'medium' });
-  assert.deepEqual(confidenceFor([0, 3], 3, true, policy.confidence), { spread: 1.5, level: 'low' });
+  assert.deepEqual(confidenceFor([0, 0], 2, true, policy.confidence, 4), { spread: 0, level: 'high' });
+  assert.deepEqual(confidenceFor([0, 0], 2, true, policy.confidence, 5), { spread: 0, level: 'low' });
+  assert.deepEqual(confidenceFor([0, 0], 1, true, policy.confidence, 2), { spread: 0, level: 'medium' });
+  assert.deepEqual(confidenceFor([0, 3], 3, true, policy.confidence, 2), { spread: 1.5, level: 'low' });
+});
+
+test('bootstrap skips degenerate draws and uses the category slope for usable draws', () => {
+  const input = fixture();
+  const { policy } = input.benchmarks;
+  const { units } = collectUnits(input, today);
+  for (const entry of units[1].observations) entry.y = 0;
+  policy.bootstrap.seed = 5;
+  policy.bootstrap.samples = 1;
+  const draw = () => bootstrap(units, input.benchmarks, input.table.categories);
+  assert.equal(draw().size, 0);
+  policy.bootstrap.samples = 10;
+  const baseline = draw();
+  const scores = baseline.get('alpha').implementation;
+  assert.ok(scores.length > 0 && scores.length < policy.bootstrap.samples);
+  policy.scoreMap.categories.implementation = { center: 5, slope: 4, n: 5, rmse: 0 };
+  assert.deepEqual(draw().get('alpha').implementation, scores.map(score => score * 2));
+  policy.referenceModels.models = ['alpha'];
+  assert.equal(draw().size, 0);
+});
+
+test('low confidence preserves route-specific hand scores and still outputs computed scores', () => {
+  const input = fixture();
+  input.evidenceText = input.evidenceText.replaceAll('"runner":"independent"', '"runner":"vendor"');
+  input.catalog.models.alpha.routes.second = 'cli';
+  input.catalog.models.alpha.routes.third = 'cli';
+  input.table.models.second = { ...input.table.models.alpha, scores: { implementation: 2 } };
+  input.table.models.third = { ...input.table.models.alpha, scores: {} };
+  const output = build(input, { today });
+  const { alpha, second, third } = output.models;
+  assert.equal(alpha.confidence.implementation, 'low');
+  assert.equal(alpha.scores.implementation, 10);
+  assert.equal(second.scores.implementation, 2);
+  assert.equal(second.scores.research, second.computed.research);
+  assert.equal(third.scores.implementation, third.computed.implementation);
+  assert.deepEqual(second.computed, alpha.computed);
+  assert.notEqual(alpha.computed.implementation, alpha.scores.implementation);
+  assert.equal(alpha.provisional, true);
+  assert.equal(second.provisional, true);
+  assert.equal(Object.hasOwn(third, 'provisional'), false);
+  assert.match(report(output, input.table), /10 -> 10 \(kept\)/);
 });
 
 test('cost pairs use explicit matching effort, harness-based price selection, median and plan factor', () => {
@@ -188,9 +230,12 @@ test('CLI fits without scoreMap and refuses builds with invalid input', t => {
   const root = writeFixture(t, input);
   const fit = run(t, root, today, '--fit-map');
   assert.equal(fit.status, 0, fit.stderr);
-  const { center, slope, n, rmse } = JSON.parse(fit.stdout);
+  const map = JSON.parse(fit.stdout);
+  const { center, slope, n, rmse } = map.categories.implementation;
   assert.equal(n, 3);
   assert.ok(Number.isFinite(center) && slope > 0 && rmse < 0.1);
+  assert.deepEqual({ center, slope }, map.default);
+  assert.deepEqual(map.categories.mechanical, { ...map.default, n: 0, rmse: null });
   const missing = run(t, root, today);
   assert.equal(missing.status, 1);
   assert.match(missing.stderr, /run --fit-map/);
@@ -201,6 +246,41 @@ test('CLI fits without scoreMap and refuses builds with invalid input', t => {
   assert.match(invalid.stderr, /data\/evidence.jsonl:8: expected an object/);
   assert.equal(fs.existsSync(path.join(root, 'data/scores.generated.json')), false);
   assert.equal(run(t, root, '2026-02-29').status, 1);
+});
+
+test('fit independent category lines at five cells and use the shared line below five', () => {
+  const input = fixture();
+  const ids = ['a', 'b', 'c', 'd', 'e'];
+  input.benchmarks.policy.referenceModels.models = ids;
+  const cells = new Map();
+  for (const [index, id] of ids.entries()) {
+    input.catalog.models[id] = { routes: { [id]: 'cli' } };
+    input.table.models[id] = { scores: { implementation: index + 4, research: 8 - index } };
+    cells.set(id, {
+      implementation: { ability: index, independent: 2 },
+      research: { ability: index, independent: index < 4 ? 2 : 1 }
+    });
+  }
+  const fit = fitScoreMap(cells, input);
+  assert.deepEqual(fit.categories.implementation, { center: 4, slope: 1, n: 5, rmse: 0 });
+  const { center, slope, n, rmse } = fit.categories.research;
+  assert.deepEqual({ center, slope }, fit.default);
+  assert.equal(n, 4);
+  assert.ok(rmse > 0);
+});
+
+test('report shows cost ratios and pair counts and lists changes at the 25 percent threshold', () => {
+  const input = fixture();
+  const output = build(input, { today });
+  output.models.alpha.cost = { value: 7.5, ratio: 0.75, pairs: 2 };
+  output.models.beta.cost = { value: 11.24, ratio: 1.124, pairs: 3 };
+  const markdown = report(output, input.table);
+  assert.match(markdown, /\| Cost \|/);
+  assert.match(markdown, /\| 10 -> 7\.5 \(0\.75x, 2 pairs\) \|/);
+  assert.match(markdown, /\| 9 -> 11\.24 \(1\.12x, 3 pairs\) \|/);
+  const section = markdown.split('## Cost changes of 25% or more\n')[1].split('## Dropped units')[0];
+  assert.match(section, /- alpha: 10 -> 7\.5 \(0\.75x, 2 pairs\) \(-25%\)/);
+  assert.doesNotMatch(section, /beta/);
 });
 
 test('fixed inputs produce identical bytes and a report sorted by pool and route', t => {

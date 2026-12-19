@@ -147,13 +147,26 @@ test('score policies require reasons and validate their values', () => {
     referenceModels: { models: ['absent'] }, oldVersionFactor: { value: '0.5' }, effortPreference: { order: ['high', 'high'] },
     thetaRidge: { value: -1 }, lambdaK: { value: 0 }, bootstrap: { samples: 1.5, seed: -1 },
     confidence: { high: { maxSd: -1, minIndependent: 0 }, medium: { maxSd: '1' } },
-    scoreMap: { center: Infinity, slope: '2', reason: 'Fit' }, traitBonus: { cap: null },
+    scoreMap: { default: { center: Infinity, slope: '2' }, categories: {}, reason: 'Fit' }, traitBonus: { cap: null },
     costReference: { pools: { pool: 'model' }, minPairs: 0 }, planFactor: { factors: { route: -1 } }
   };
   for (const [field, fields] of Object.entries(bad)) {
     policy[field] = { ...policy[field], ...fields };
     invalid(input, new RegExp('policy\\.' + field));
   }
+});
+
+test('category score maps validate coefficients, category names and fit diagnostics', () => {
+  const input = fixture();
+  const map = input.benchmarks.policy.scoreMap;
+  map.categories.code = { center: 7, slope: 1, n: 5, rmse: 0.4 };
+  assert.deepEqual(check(input), clean);
+  map.categories.code = { center: 7, slope: 1, n: 0, rmse: null };
+  assert.deepEqual(check(input), clean);
+  map.categories.code.n = -1;
+  map.categories.bad = { center: '7', slope: Infinity, n: 5, rmse: null };
+  for (const pattern of [/scoreMap\.categories\.code: n must/, /unknown category "bad"/, /bad: center must/,
+    /bad: slope must/, /bad: rmse must/]) invalid(input, pattern);
 });
 
 test('benchmark metadata and trait category constraints', () => {

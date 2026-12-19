@@ -110,7 +110,7 @@ function validate(input, options) {
   const uniqueStrings = value => Array.isArray(value) && value.length > 0 && value.every(nonempty) &&
     new Set(value).size === value.length;
   const scorePolicy = {};
-  if (own(policy, 'scoreMap')) scoreFields.scoreMap = ['center', 'slope'];
+  if (own(policy, 'scoreMap')) scoreFields.scoreMap = ['default', 'categories'];
   for (const [field, keys] of Object.entries(scoreFields)) {
     const at = policyAt + '.' + field;
     scorePolicy[field] = record(policy[field], at, [...keys, 'reason']);
@@ -134,8 +134,20 @@ function validate(input, options) {
     if (level === 'high') check(location, 'minIndependent', positiveInteger(limit.minIndependent), 'a positive integer');
   }
   if (scorePolicy.scoreMap) {
-    check(at('scoreMap'), 'center', Number.isFinite(scorePolicy.scoreMap.center), 'a finite number');
-    check(at('scoreMap'), 'slope', Number.isFinite(scorePolicy.scoreMap.slope), 'a finite number');
+    const checkLine = (line, location) => {
+      check(location, 'center', Number.isFinite(line.center), 'a finite number');
+      check(location, 'slope', Number.isFinite(line.slope), 'a finite number');
+    };
+    const location = at('scoreMap.default');
+    checkLine(record(scorePolicy.scoreMap.default, location, ['center', 'slope']), location);
+    entries(scorePolicy.scoreMap.categories, at('scoreMap.categories'), (value, location, category) => {
+      if (!categories.has(category)) error(location, 'unknown category ' + JSON.stringify(category));
+      const line = record(value, location, ['center', 'slope', 'n', 'rmse']);
+      checkLine(line, location);
+      check(location, 'n', Number.isSafeInteger(line.n) && line.n >= 0, 'a non-negative integer');
+      check(location, 'rmse', line.n === 0 ? line.rmse === null : nonnegative(line.rmse),
+        line.n === 0 ? 'null when n is zero' : 'a non-negative number');
+    });
   }
   for (const key of ['specialty', 'cap']) check(at('traitBonus'), key, nonnegative(scorePolicy.traitBonus[key]), 'a non-negative number');
   check(at('costReference'), 'minPairs', positiveInteger(scorePolicy.costReference.minPairs), 'a positive integer');

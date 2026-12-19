@@ -80,8 +80,48 @@
       "reason": "Route id -> multiplier where a vendor plan weighs a model unlike list price."
     },
     "scoreMap": {
-      "center": 7.47,
-      "slope": 1.46,
+      "default": {
+        "center": 7.47,
+        "slope": 1.46
+      },
+      "categories": {
+        "architecture": {
+          "center": 7.35,
+          "slope": 2.04,
+          "n": 9,
+          "rmse": 0.7270606868790462
+        },
+        "debugging": {
+          "center": 7.48,
+          "slope": 2,
+          "n": 9,
+          "rmse": 0.7498240705978968
+        },
+        "implementation": {
+          "center": 7.64,
+          "slope": 1.65,
+          "n": 9,
+          "rmse": 0.4432257539174113
+        },
+        "review": {
+          "center": 7.23,
+          "slope": 1.89,
+          "n": 9,
+          "rmse": 0.6147124342771204
+        },
+        "research": {
+          "center": 6.95,
+          "slope": 1.06,
+          "n": 9,
+          "rmse": 0.5521116871557412
+        },
+        "mechanical": {
+          "center": 8.11,
+          "slope": 0.24,
+          "n": 9,
+          "rmse": 0.5146477037461413
+        }
+      },
       "reason": "Fitted to the hand scores of high-confidence cells on 2026-12-19; replay (phase 5) may refit."
     }
   },
