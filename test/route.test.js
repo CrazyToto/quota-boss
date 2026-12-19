@@ -192,8 +192,13 @@ test('an unrated successor inherits its predecessor scores until logged results 
   const strict = route({ ...base, models, outcomes: failures, thresholds: { ...base.thresholds, minP: { critical: 0.7 } } });
   assert.notEqual(select(strict, 'critical', 'implementation').model, 'gpt-6.2-sol', 'repeated failures bring the predecessor back');
   const passes = failures.map(o => ({ ...o, model: 'gpt-6.1-sol', result: 'pass' }));
-  const both = route({ ...base, models, outcomes: passes, thresholds: { ...base.thresholds, minP: { critical: 0.99 } } });
-  assert.equal(select(both, 'critical', 'implementation').model, 'gpt-6.2-sol', 'below minP, predecessor passes alone do not keep it');
+  const both = route({ ...base, models, outcomes: passes, thresholds: { ...base.thresholds, minP: { normal: 0.99, critical: 0.99 } } });
+  assert.equal(select(both, 'normal', 'implementation').model, 'gpt-6.2-sol', 'below minP, predecessor passes alone do not keep it');
+  // An inherited score is a guess: critical work waits for the successor's own verified normal passes.
+  assert.equal(select(both, 'critical', 'implementation').model, 'gpt-6.1-sol');
+  assert.match(formatExplain(both, 'implementation', 'critical'), /New .*low confidence: 3 more verified normal passes in implementation needed for critical/);
+  const proven = [...passes, ...[1, 2, 3].map(t => ({ t, model: 'gpt-6.2-sol', category: 'implementation', tier: 'normal', result: 'pass' }))];
+  assert.equal(select(route({ ...base, models, outcomes: proven, thresholds: { ...base.thresholds, minP: { critical: 0.99 } } }), 'critical', 'implementation').model, 'gpt-6.2-sol');
   // Above minP, the successor's own failure still brings the likelier predecessor back.
   const one = [{ t: 1, model: 'gpt-6.2-sol', category: 'implementation', tier: 'normal', result: 'fail' }];
   const loose = route({ ...base, models, outcomes: one, thresholds: { ...base.thresholds, minP: { normal: 0.55 } } });
@@ -209,6 +214,13 @@ test('an unrated successor inherits its predecessor scores until logged results 
   const archFails = failures.map(o => ({ ...o, category: 'architecture' }));
   const arch = select(route({ ...base, models: archModels, outcomes: archFails }), 'critical', 'architecture');
   assert.equal(arch.consensus?.model, 'gpt-6.1-sol');
+  // A guessed score gives no critical second opinion either.
+  const guessModels = { categories: ['architecture'], models: { 'gpt-6.1-sol': { ...old, scores: { architecture: 9 }, confidence: { architecture: 'low' } },
+    'claude-opus-5-5': { pool: 'claude', label: 'Opus', cost: 1, scores: { architecture: 10 } } } };
+  const advice = models => select(route({ ...base, models, findExecutable: () => process.execPath }), 'critical', 'architecture').consensus?.model;
+  assert.equal(advice(guessModels), undefined);
+  guessModels.models['gpt-6.1-sol'].confidence.architecture = 'medium';
+  assert.equal(advice(guessModels), 'gpt-6.1-sol');
   // A Codex set up as a CLI worker whose binary is missing gives no second opinion.
   const codex = { ...lib.BUILTIN_PROVIDERS.providers.codex, worker: 'cli-worker', cli: { command: 'codex', args: ['exec', '{prompt}'] } };
   const noBinary = route({ ...base, models: archModels, outcomes: archFails, findExecutable: () => null,

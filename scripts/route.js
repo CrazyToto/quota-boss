@@ -38,6 +38,8 @@ const EFFORT_COST_BY_MODEL = {
   'gpt-6.1-terra': { low: 0.95, high: 1, xhigh: 1.45 },
   'gpt-6-luna': { low: 0.9, high: 1.4, xhigh: 1.6 },
 };
+// Prior strength in outcomes per score confidence (data/scores.generated.json, applied by tools/apply-scores.js).
+const N0_BY_CONFIDENCE = { high: 6, medium: 3, low: 1 };
 const finite = (value, fallback) => typeof value === 'number' && Number.isFinite(value) ? value : fallback;
 const positive = (value, fallback) => Math.max(0.000001, finite(value, fallback));
 const micro = value => Math.round(value * 1e6) / 1e6;
@@ -115,7 +117,10 @@ function successProbability(model, category, tier, outcomes = [], thresholds = {
   const score = clamp(finite(model.scores?.[category], 0), 0, 10);
   const difficulty = finite(thresholds.difficulty?.[tier], DIFFICULTY[tier]);
   const prior = 1 / (1 + Math.exp(-1.1 * (score - difficulty)));
-  const n0 = positive(thresholds.n0, 6);
+  // A well-measured score weighs like six outcomes, a guess like one, so logged results correct guesses fast.
+  const level = model.confidence?.[category];
+  const n0 = typeof level === 'string' && Object.hasOwn(N0_BY_CONFIDENCE, level)
+    ? positive(thresholds.n0ByConfidence?.[level], N0_BY_CONFIDENCE[level]) : positive(thresholds.n0, 6);
   let wins = 0;
   let fails = 0;
   for (const outcome of recentOutcomes(outcomes, now, thresholds)) {
@@ -256,6 +261,18 @@ function inheritScores(id, model, all = {}) {
   return scores;
 }
 
+// Confidence of each score from the evidence build. An inherited score is a guess, so it counts as low.
+// No entry (a hand-scored model) keeps the old behaviour: prior strength n0 and no confidence gate.
+function confidenceOf(model, scores) {
+  const own = model.confidence && typeof model.confidence === 'object' ? model.confidence : {};
+  const levels = {};
+  for (const category of CATEGORIES) {
+    if (!Number.isFinite(model.scores?.[category])) { if (Number.isFinite(scores[category])) levels[category] = 'low'; }
+    else if (Object.hasOwn(N0_BY_CONFIDENCE, own[category])) levels[category] = own[category];
+  }
+  return levels;
+}
+
 /** Pure, deterministic v2 routing. Callers supply the observation clock and session's previous pool. */
 function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {},
   host = 'claude-code', allowTrainingProviders = false, history = {}, selfTests = {}, trials = {}, probes = {}, outcomes = [], runs = [], now = 0, previousPool = null, providers = BUILTIN_PROVIDERS, caps, bossModel = null, size = null, bossEffort = null, needs = [], context: contextTokens = null, findExecutable = lib.findExecutable, codexModels = null } = {}) {
@@ -290,8 +307,11 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
     && (m.cliModel === undefined || validCliModel(m.cliModel))
     // An older Codex CLI does not offer a newer release: a model missing from its cache while the cache lists others of its family is skipped.
     && (m.pool !== 'codex' || (host === 'codex' && id === bossModel) || !codexMissing(m.cliModel || id)))
-    .map(([id, model]) => ({ ...model, id, scores: inheritScores(id, model, models.models), passes: learned.filter(e => e.model === id && e.result === 'pass').length,
+    .map(([id, model]) => [id, model, inheritScores(id, model, models.models)])
+    .map(([id, model, scores]) => ({ ...model, id, scores, confidence: confidenceOf(model, scores), passes: learned.filter(e => e.model === id && e.result === 'pass').length,
       normalPasses: learned.filter(e => e.model === id && e.result === 'pass' && ['normal', 'critical'].includes(e.tier)).length }));
+  const categoryPasses = (id, category) => learned.filter(e => e.model === id && e.category === category && e.result === 'pass'
+    && ['normal', 'critical'].includes(e.tier)).length;
   const boss = bossModelId(bossModel, registry, bossPool);
   const rows = [];
   const options = [];
@@ -357,6 +377,10 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
             reason = 'probation: unrated, no public evidence for critical';
           else if (tier === 'critical' && (provider.evidence === 'docs' || !['claude', 'codex'].includes(model.pool)) && model.normalPasses < probation)
             reason = 'probation: ' + (probation - model.normalPasses) + ' more verified normal passes needed for critical';
+          // No critical job on a guessed score: low confidence needs verified normal passes in this category first,
+          // since passes elsewhere say nothing about the guess. The boss's own work stays.
+          else if (tier === 'critical' && !self && model.confidence[category] === 'low' && categoryPasses(model.id, category) < probation)
+            reason = 'low confidence: ' + (probation - categoryPasses(model.id, category)) + ' more verified normal passes in ' + category + ' needed for critical';
           // Docs-only providers and free or local routes earn normal work with verified passes, never on registry scores alone.
           else if ((provider.evidence === 'docs' || model.cost === 0 && ['free', 'local'].includes(provider.kind) && model.pool !== bossPool)
             && tier === 'normal' && model.passes < normalProbation)
@@ -369,7 +393,7 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
         const seconds = medianSeconds(runs, model.id, category, tier, sizeUnits);
         const jobCost = Math.max(model.cost, 0.2) * effortCost(model, self ? bossEffort : effort, thresholds) * (method === 'claude-worker' ? freshCli : 1);
         return { tier, category, model: model.id, cliModel: model.cliModel || null, label: sanitizeLabel(model.label), pool: model.pool, via: method,
-          inputs, capabilityReason, effort, ...(self ? { chargedEffort: bossEffort } : {}), P, prior: successProbability(model, category, tier, [], thresholds, now, effort), price, thinEvidence, jobCost,
+          inputs, capabilityReason, effort, confidence: model.confidence[category] || null, ...(self ? { chargedEffort: bossEffort } : {}), P, prior: successProbability(model, category, tier, [], thresholds, now, effort), price, thinEvidence, jobCost,
           tried: learned.filter(e => e.model === model.id && e.category === category && (e.result === 'pass' || lib.failedHere(e))),
           ledger: (v => v && typeof v === 'object' && !Array.isArray(v) ? v : {})(trials && typeof trials === 'object' && Object.hasOwn(trials, model.id + '|' + category) ? trials[model.id + '|' + category] : null),
           free: model.cost === 0 && ['free', 'local'].includes(provider.kind) && !manual && model.pool !== bossPool,
@@ -583,7 +607,7 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
         const advisors = tier === 'critical' && category === 'architecture' && lib.cliFingerprint(providers.providers.codex.cli?.command || 'codex', findExecutable)
           ? evaluated.filter(c => c.pool === 'codex'
             && !c.capabilityReason && !['CLI not installed', 'no CLI configured'].includes(c.reason)
-            && !context.usage.codex?.capped && modes.codexMode !== 'exhausted'
+            && !context.usage.codex?.capped && modes.codexMode !== 'exhausted' && !String(c.reason).startsWith('low confidence')
             && providers.providers.codex.tos !== 'avoid' && !unavailable.has(c.model) && !String(c.reason).startsWith('cooling down')
             && (providers.providers.codex.trainsOnData !== true || settings.allowTrainingProviders)
             && settings.host !== 'generic') : [];
@@ -659,7 +683,7 @@ function formatTable(result, { ladder: withLadder = true } = {}) {
 function formatExplain(result) {
   const metric = value => Number.isFinite(value) ? value.toFixed(6) : 'Infinity';
   return (result.note ? result.note + '\n' : '') + result.candidates.map(c => c.tier + ' ' + c.category + ' ' + sanitizeLabel(c.label)
-    + ' P=' + metric(c.P) + ' price=' + metric(c.price) + ' utility=' + metric(c.utility) + ' | latency=' + (c.seconds === null ? '?' : Math.round(c.seconds) + 's') + ' | ' + c.reason + (c.thinEvidence ? ' | thin evidence' : '')
+    + ' P=' + metric(c.P) + ' price=' + metric(c.price) + ' utility=' + metric(c.utility) + ' | latency=' + (c.seconds === null ? '?' : Math.round(c.seconds) + 's') + ' | ' + c.reason + (c.thinEvidence ? ' | thin evidence' : '') + (c.confidence ? ' | confidence ' + c.confidence : '')
     + ' | inputs=' + c.inputs.join(',')
     + (c.chargedEffort ? ' | boss effort ' + c.chargedEffort : '')
     + (c.gate ? ' | gate ' + c.gate.size + ': ' + (c.via === 'self' ? 'self=' + c.gate.selfCost.toFixed(3)

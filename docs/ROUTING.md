@@ -1,6 +1,6 @@
 # Routing algorithm (v2)
 
-Paid providers with `evidence: "docs"` receive no work until that model has passed `quota-boss providers test <pool>`; free and local ones need no self-test and prove themselves with real trivial jobs. Normal work requires three verified `pass` outcomes for that model in retained history (`probationPasses` overrides the count), one for a free or local route (`freeProbationPasses`). Critical work needs three passes that are normal or critical tier. Log every verified result with `feedback`, including jobs performed outside the routing table; a file-write self-test does not end probation.
+Paid providers with `evidence: "docs"` receive no work until that model has passed `quota-boss providers test <pool>`; free and local ones need no self-test and prove themselves with real trivial jobs. Normal work requires three verified `pass` outcomes for that model in retained history (`probationPasses` overrides the count), one for a free or local route (`freeProbationPasses`). Critical work needs three passes that are normal or critical tier. A worker whose score for a category has low confidence needs three such passes in that category before critical work or a critical second opinion there, so no critical job goes out on a guess; the boss's own work is never held back. Log every verified result with `feedback`, including jobs performed outside the routing table; a file-write self-test does not end probation.
 
 
 Goal: for every sub-task pick the model that gives the **best chance of a correct result per unit of
@@ -31,6 +31,9 @@ and escalate through a ladder instead of always starting with the most expensive
    with weights `w = 1` for tier match and `0.5` otherwise, and failures weighted extra while evidence is thin:
    `P = (prior * n0 + wins) / (n0 + wins + fw*fails)`, `n0 = 6`,
    `fw = 1 + (failWeight - 1) * n0 / (n0 + wins + fails)` with `failWeight = 2`.
+   A score with a `confidence` from the evidence build weighs like 6, 3 or 1 outcomes for high, medium or low
+   (`n0ByConfidence`), so logged results correct a guess fast and leave a well-measured score alone. A score
+   inherited from a predecessor counts as low. A model without `confidence` keeps `n0`.
    A new model's first failure counts nearly twice; with many outcomes `fw` nears 1, so a proven model's P
    nears its real pass rate. A fixed `2x` (`failWeightDecay: false`) would hold a 90% model at 82% for good and
    rank it below untried models that keep their prior. An offline backtest on 113 real outcomes

@@ -251,3 +251,60 @@ test('only check failures lower quality, including legacy outcomes', () => {
     assert.equal(probability([outcome('fail', { kind })]), kind === 'check-fail' ? legacy : prior, kind);
   }
 });
+
+test('score confidence sets the prior strength: a guess weighs like one outcome, a measured score like six', () => {
+  const base = { ...models.models.cheap, id: 'cheap' };
+  const at = level => ({ ...base, confidence: { implementation: level } });
+  const prior = successProbability(base, 'implementation', 'normal', [], thresholds, now);
+  const fail = [outcome('fail')];
+  // One fail with failWeightDecay: P = prior * n0 / (n0 + fw), fw = 1 + n0 / (n0 + 1).
+  const expected = n0 => prior * n0 / (n0 + 1 + n0 / (n0 + 1));
+  for (const [level, n0] of [['high', 6], ['medium', 3], ['low', 1]]) {
+    assert.equal(successProbability(at(level), 'implementation', 'normal', [], thresholds, now), prior);
+    assert.ok(Math.abs(successProbability(at(level), 'implementation', 'normal', fail, thresholds, now) - expected(n0)) < 1e-12, level);
+  }
+  // No or unknown confidence keeps n0; the levels can be tuned leaf by leaf.
+  for (const odd of [undefined, 'certain', 'toString', 3]) {
+    assert.ok(Math.abs(successProbability(at(odd), 'implementation', 'normal', fail, thresholds, now) - expected(thresholds.n0)) < 1e-12, String(odd));
+  }
+  assert.ok(Math.abs(successProbability(at('low'), 'implementation', 'normal', fail, { ...thresholds, n0ByConfidence: { low: 2 } }, now) - expected(2)) < 1e-12);
+  assert.ok(Math.abs(successProbability(at('medium'), 'implementation', 'normal', fail, { failWeightDecay: true, failWeight: 2 }, now) - expected(3)) < 1e-12);
+});
+
+test('critical work needs at least medium confidence or verified normal passes; the boss itself is never gated', () => {
+  const guessed = { categories: ['implementation'], models: {
+    cheap: model('codex', 1, 9.8, { confidence: { implementation: 'low' } }), strong: model('claude', 3, 9, { confidence: { implementation: 'low' } })
+  } };
+  const candidates = input => route({ models: guessed, thresholds, now, ...input }).candidates.filter(c => c.tier === 'critical');
+  const cheap = input => candidates(input).find(c => c.model === 'cheap');
+  assert.equal(cheap().reason, 'low confidence: 3 more verified normal passes in implementation needed for critical');
+  assert.equal(cheap().confidence, 'low');
+  assert.doesNotMatch(candidates().find(c => c.model === 'strong').reason, /low confidence/);
+  assert.equal(cheap({ outcomes: [outcome('pass'), outcome('pass', { tier: 'critical' })] }).reason, 'low confidence: 1 more verified normal passes in implementation needed for critical');
+  assert.doesNotMatch(cheap({ outcomes: [outcome('pass'), outcome('pass'), outcome('pass')] }).reason, /low confidence/);
+  // Passes in another category say nothing about this guess.
+  assert.match(cheap({ outcomes: [1, 2, 3].map(() => outcome('pass', { category: 'mechanical' })) }).reason, /^low confidence: 3 more/);
+  assert.doesNotMatch(cheap({ thresholds: { ...thresholds, probationPasses: 1 }, outcomes: [outcome('pass')] }).reason, /low confidence/);
+  guessed.models.cheap.confidence.implementation = 'medium';
+  assert.doesNotMatch(cheap().reason, /low confidence/);
+  assert.equal(cheap().confidence, 'medium');
+  // Normal and trivial work are not gated by confidence.
+  guessed.models.cheap.confidence.implementation = 'low';
+  assert.doesNotMatch(route({ models: guessed, thresholds, now }).candidates.find(c => c.model === 'cheap' && c.tier === 'normal').reason, /low confidence/);
+});
+
+test('an inherited score is a guess: low confidence, even when the predecessor is well measured', () => {
+  const family = { categories: ['implementation'], models: {
+    'gpt-6.3-astra': model('codex', 8, 9.8, { confidence: { implementation: 'high' } }),
+    'gpt-6.4-astra': { pool: 'codex', cost: 8, label: 'new', scores: {} },
+    strong: model('claude', 3, 9)
+  } };
+  const result = route({ models: family, thresholds, now, codexModels: ['gpt-6.3-astra', 'gpt-6.4-astra'] });
+  const pick = (id, tier) => result.candidates.find(c => c.model === id && c.tier === tier);
+  assert.equal(pick('gpt-6.4-astra', 'normal').confidence, 'low');
+  assert.equal(pick('gpt-6.4-astra', 'critical').reason, 'low confidence: 3 more verified normal passes in implementation needed for critical');
+  assert.equal(pick('gpt-6.3-astra', 'critical').confidence, 'high');
+  assert.doesNotMatch(pick('gpt-6.3-astra', 'critical').reason, /low confidence/);
+  // A hand-scored model without any confidence keeps the old behaviour.
+  assert.equal(pick('strong', 'critical').confidence, null);
+});

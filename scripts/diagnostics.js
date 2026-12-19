@@ -201,7 +201,9 @@ function doctor(probe = false, options = {}) {
         || typeof model.label !== 'string' || !lib.sanitizeLabel(model.label)
         || !Number.isFinite(model.cost) || model.cost < 0
         || !model.scores || Array.isArray(model.scores) || typeof model.scores !== 'object'
-        || Object.entries(model.scores).some(([category, score]) => !lib.CATEGORIES.includes(category) || !Number.isFinite(score) || score < 0 || score > 10)) throw new Error('Invalid model config');
+        || Object.entries(model.scores).some(([category, score]) => !lib.CATEGORIES.includes(category) || !Number.isFinite(score) || score < 0 || score > 10)
+        || model.confidence !== undefined && (!model.confidence || Array.isArray(model.confidence) || typeof model.confidence !== 'object'
+          || Object.entries(model.confidence).some(([category, level]) => !lib.CATEGORIES.includes(category) || !['high', 'medium', 'low'].includes(level)))) throw new Error('Invalid model config');
     }
     if (config.models.categories !== undefined && (!Array.isArray(config.models.categories)
       || config.models.categories.some(c => !lib.CATEGORIES.includes(c)))) throw new Error('Invalid categories');

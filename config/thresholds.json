@@ -60,6 +60,11 @@
     "trivial": 0.4
   },
   "n0": 6,
+  "n0ByConfidence": {
+    "high": 6,
+    "medium": 3,
+    "low": 1
+  },
   "failWeight": 2,
   "failWeightDecay": true,
   "bossFactor": 1.5,
