@@ -259,17 +259,36 @@ function pendingHandoffText(project, cwd, room = HOOK_BUDGET, now = Date.now()) 
   return head ? head + tail : tail.trim();
 }
 
+const CONTINUE_IN = { codex: ['Codex', 'codex'], claude: ['Claude Code', 'claude'] };
+
+/** Prompt-hook note for a Claude boss once Claude runs short while Codex still has room. */
+function continueHint() {
+  return '[quota-boss] Claude is nearly out of quota and Codex still has room. At the next stopping point, invoke /handoff and tell the user'
+    + ' they can continue in Codex (node "' + lib.trustedHomeText() + '/scripts/quota-boss.js" handoff continue codex prints how) or wait for the reset.';
+}
+
 function handoffCommand(args, project, readInput = lib.readStdin) {
   const id = projectId(project);
   if (args[0] === 'save' && args.length === 1) return 'Handoff saved: ' + save(readInput(), project);
   if (args[0] === 'list' && args.length === 1) return [...names(id)].reverse().map(name => name + '  ' + path.join(folder(id), name)).join('\n') || 'No handoffs for this project.';
-  if (args[0] === 'show' && args.length <= 2) {
-    const name = args[1] ?? names(id).at(-1);
-    if (!name) return 'No handoffs for this project.';
+  const pick = name => {
+    if (!name) return null;
     if (!NAME.test(name) || !names(id).includes(name)) throw new Error('Unknown handoff. See: quota-boss handoff list');
-    return read(id, name).trim();
+    return name;
+  };
+  if (args[0] === 'show' && args.length <= 2) {
+    const name = pick(args[1] ?? names(id).at(-1));
+    return name ? read(id, name).trim() : 'No handoffs for this project.';
   }
-  throw new Error('Usage: quota-boss handoff save | list | show [<name>]');
+  if (args[0] === 'continue' && (args.length === 2 || args.length === 3) && Object.hasOwn(CONTINUE_IN, args[1])) {
+    const name = pick(args[2] ?? names(id).at(-1));
+    if (!name) return 'No handoffs for this project. Save one first: /handoff in Claude Code, or quota-boss handoff save.';
+    const [label, command] = CONTINUE_IN[args[1]];
+    // A first message to paste works in every shell; a quoted command line would not.
+    return 'To continue in ' + label + ', open a terminal in the project folder, start `' + command + '` and send this as the first message:\n\n'
+      + 'Read the handoff notes in ' + path.join(folder(id), name).split(path.sep).join('/') + ' and continue the task they describe.';
+  }
+  throw new Error('Usage: quota-boss handoff save | list | show [<name>] | continue codex|claude [<name>]');
 }
 
-module.exports = { coldStart, automatedPrompt, recordColdWarning, validSession, sessionStarts, COLD_AFTER_MS, parseSetting, projectId, recordContext, statusInfo, statusSegment, suggestion, scrub, save, sessionStartText, pendingHandoffText, deferTable, handoffCommand, HOOK_BUDGET };
+module.exports = { coldStart, automatedPrompt, recordColdWarning, validSession, sessionStarts, COLD_AFTER_MS, parseSetting, projectId, recordContext, statusInfo, statusSegment, suggestion, scrub, save, sessionStartText, pendingHandoffText, deferTable, handoffCommand, continueHint, HOOK_BUDGET };

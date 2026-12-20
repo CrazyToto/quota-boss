@@ -141,6 +141,11 @@ Handoffs are stored per project in the Quota Boss folder, not in your project, a
 full history of that session. `quota-boss handoff list` and `quota-boss handoff show` find them again. A brand new
 session only gets a pointer, so unrelated work starts clean.
 
+When Claude is nearly out of quota (mode `claude-emergency`) while Codex still has room, Quota Boss tells Claude once
+to save a handoff at the next stopping point and offer you the switch. `quota-boss handoff continue codex` then prints
+the first message to send in Codex, which reads the notes and goes on with the task, so you do not wait for the reset.
+`quota-boss handoff continue claude` works the other way round.
+
 ## Advanced: local models
 
 Only worth it if you already run local models. You need a capable computer and pick and download the model yourself.

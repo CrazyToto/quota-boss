@@ -105,6 +105,7 @@ In your terminal:
 |---|---|
 | `quota-boss doctor` | Check the installation and list each problem with its fix |
 | `quota-boss savings` | Show how your work was spread across models and what that saved |
+| `quota-boss handoff continue codex` | Carry the task over to Codex when Claude runs out (prints the first message to send) |
 | `quota-boss route --explain` | Show every candidate model with its numbers and why it won or lost |
 | `quota-boss use <provider\|model> on\|off` | Choose which subscriptions and models may get work |
 | `quota-boss settings` | Show all settings, what each does and the command that changes it |

@@ -24,7 +24,7 @@ const USAGES = {
   'update': 'update [--dry-run]',
   'uninstall': 'uninstall [--dry-run] [--force]',
   'config': 'config',
-  'handoff': 'handoff save|list|show [<name>]',
+  'handoff': 'handoff save|list|show [<name>]|continue codex|claude [<name>]',
   'on': 'on [--host claude-code|codex|generic] [quality|balanced|frugal] [--project]',
   'off': 'off [--project]',
   'status': 'status',

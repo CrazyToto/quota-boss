@@ -477,6 +477,29 @@ test('prompt prints one line initially and routing only on a subsequent mode cha
   assert.equal(stable.stdout.trim().split('\n').length, 1);
 });
 
+test('the prompt offers to continue in Codex once, when Claude turns scarce while Codex has room', () => {
+  enable();
+  codexLog();
+  lib.writeState({ claude: limits().claude });
+  invoke(prompt.main, input());
+  const set = percent => { const state = lib.readState(); state.claude.five_hour.used_percentage = percent; lib.writeState(state); };
+  set(60);
+  assert.doesNotMatch(invoke(prompt.main, input()).stdout, /continue in Codex/);
+  set(90);
+  const scarce = invoke(prompt.main, input()).stdout;
+  assert.match(scarce, /Claude is nearly out of quota and Codex still has room\. At the next stopping point, invoke \/handoff/);
+  assert.match(scarce, /quota-boss\.js" handoff continue codex prints how/);
+  assert.doesNotMatch(invoke(prompt.main, input()).stdout, /continue in Codex/);
+  // Codex out of quota: no offer.
+  set(30);
+  invoke(prompt.main, input());
+  codexLog(97);
+  set(90);
+  const both = invoke(prompt.main, input()).stdout;
+  assert.match(both, /mode changed/);
+  assert.doesNotMatch(both, /continue in Codex/);
+});
+
 test('saving session and changed-mode prompt show large hints and retain the previous pool', t => {
   const now = 1800000000000;
   t.mock.method(Date, 'now', () => now);

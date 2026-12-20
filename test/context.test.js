@@ -109,6 +109,15 @@ test('full flow: measure, suggest once, save, load after /clear, once', t => {
   assert.match(listed, /^\d{8}-\d{6}-[0-9a-f]{6}\.md/);
   assert.match(box.cli('handoff', 'show').stdout, /Goal: ship it/);
   assert.notEqual(box.cli('handoff', 'show', '../../secret.md').status, 0);
+
+  const latest = listed.split('  ')[0];
+  const onward = box.cli('handoff', 'continue', 'codex').stdout;
+  assert.match(onward, /continue in Codex, open a terminal in the project folder, start `codex`/);
+  assert.match(onward, new RegExp('Read the handoff notes in \\S+/' + latest.replace('.', '\\.') + ' and continue the task they describe\\.'));
+  assert.doesNotMatch(onward, /\\/);
+  assert.match(box.cli('handoff', 'continue', 'claude', latest).stdout, /start `claude`/);
+  assert.notEqual(box.cli('handoff', 'continue', 'gemini').status, 0);
+  assert.notEqual(box.cli('handoff', 'continue', 'codex', '../../secret.md').status, 0);
 });
 
 test('the threshold can be changed or switched off, and projects without boss mode stay untouched', t => {

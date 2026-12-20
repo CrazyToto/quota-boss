@@ -29,7 +29,8 @@ function main() {
     const codex = config.providers.providers.codex?.enabled === false ? null : lib.readCodexLimits(now, config.thresholds);
     const state = lib.readState();
     const limits = lib.readProviderLimits(config.providers, { claude: state.claude, codex }, now);
-    const mode = lib.computeModes(limits, config.thresholds, now, config.providers).mode;
+    const modes = lib.computeModes(limits, config.thresholds, now, config.providers);
+    const mode = modes.mode;
     const lines = [...(config.warning ? [config.warning] : []), lib.formatLimits(limits, project.profile, config.thresholds, now, config.providers)];
     const table = previousPool => { const bossModel = lib.currentBossModel(project, state); return formatTable(routeTable({ ...config, ...project, bossModel, bossEffort: lib.currentBossEffort(project, state, bossModel), size: config.thresholds.gate?.defaultSize ?? 'medium', limits, history: state.history, selfTests: state.selfTests, trials: state.trials, probes: state.probes, outcomes: lib.readOutcomes(now, config.thresholds), runs: latency.readRuns(now), now, previousPool }), { ladder: false }); };
     let tableShown = false;
@@ -41,6 +42,9 @@ function main() {
           lines.push('[quota-boss] mode changed -> ' + lib.formatMode(mode) + '. New routing:');
           lines.push(table(previous.pool));
           tableShown = true;
+          // Once, when Claude turns scarce while Codex still has room: offer to carry the task over.
+          if (modes.claudeMode === 'emergency' && !String(previous.mode).split('+').includes('emergency')
+            && modes.codexMode !== 'exhausted' && !modes.codexUnknown) lines.push(context.continueHint());
         }
         const sessions = Object.entries(entries).filter(([id, entry]) => id !== input.session_id && entry && typeof entry.updated_at === 'number');
         sessions.push([input.session_id, { mode, updated_at: now }]);
