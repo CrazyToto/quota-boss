@@ -178,3 +178,5 @@ have expired.
 
 `node tools/evidence.js --base <git revision>` also fails when a line of `evidence.jsonl` or `traits.jsonl` that exists at
 that revision was changed or removed.
+
+The weekly Models watch workflow reports recent releases missing from the catalog, newer models in known families, and retired models. It opens or updates an issue labeled `models-watch` when it finds changes. Set the repository secret `AA_API_KEY` to include candidate evidence from the [Artificial Analysis free API](https://artificialanalysis.ai/data-api/docs/reference).

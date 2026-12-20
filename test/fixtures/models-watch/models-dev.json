@@ -1,0 +1,11 @@
+{"openai":{"models":{
+  "gpt-6.4-sol":{"release_date":"2026-12-19"},
+  "gpt-6.2-sol":{"release_date":"2026-12-19"},
+  "covered-slug":{"release_date":"2026-12-19","name":"Covered Display"},
+  "existing-slug":{"release_date":"2026-12-19"},
+  "fresh-model":{"release_date":"2026-08-22"},
+  "old":{"release_date":"2026-08-21"},
+  "future":{"release_date":"2026-12-21"},
+  "bad-date":{"release_date":"2026-11-31"},
+  "bad`\u001b\n\u2603$(whoami)":{"release_date":"2026-12-19"}
+}},"unrated":{"models":{"ignored":{"release_date":"2026-12-19"}}}}

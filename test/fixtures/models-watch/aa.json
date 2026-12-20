@@ -1,0 +1,6 @@
+{"tier":"free","intelligence_index_version":5.1,"pagination":{"page":1,"page_size":200,"total_pages":1,"has_more":false},"data":[
+  {"name":"GPT-6.2 Sol","slug":"gpt-6-2-sol","evaluations":{"artificial_analysis_intelligence_index":42,"artificial_analysis_coding_index":null}},
+  {"name":"Claude Sonnet 5.5","slug":"claude-sonnet-5-5","evaluations":{"artificial_analysis_intelligence_index":23}},
+  {"name":"Gemini 4 Neon","slug":"gemini-4-neon","evaluations":{"artificial_analysis_intelligence_index":null}},
+  {"name":"Claude Fable 5.2","slug":"claude-fable-5-2","evaluations":{"artificial_analysis_intelligence_index":101}}
+]}
