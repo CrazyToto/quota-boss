@@ -53,6 +53,8 @@ test('failure and review instructions preserve one family-aware counter-review',
   assert.match(rules, /never send the same job to the same model after a structural error/);
   assert.match(rules, /Codex built it -> Claude reviews/);
   assert.match(rules, /Claude built it -> `gpt-advisor` reviews/);
+  assert.match(rules, /that family unavailable: tell the user its review is open\)/);
+  for (const host of lib.HOSTS) assert.match(hosts.rules(host, { rules: 'full' }), /tell the user its review is open/, host);
   assert.match(cli, /scripts\/cli-run\.js/);
   assert.match(cli, /Never retry after a `FAILED` line/);
   assert.match(cli, /Do not record feedback, timing or usage again/);
