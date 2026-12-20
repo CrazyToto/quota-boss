@@ -1,0 +1,71 @@
+name: Publish catalog
+
+# Signs data/provisional.json and publishes it to the `catalog` branch, which clients download once a week. The signing
+# key is a secret of the "catalog" environment, which only main may use. Each publication expires after 35 days, so a
+# weekly run keeps it fresh with no manual step.
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [data/provisional.json]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalog
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'CrazyToto/quota-boss' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: catalog
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Sign catalog
+        env:
+          CATALOG_SIGNING_KEY: ${{ secrets.CATALOG_SIGNING_KEY }}
+        shell: bash
+        run: |
+          if [[ -z "$CATALOG_SIGNING_KEY" ]]; then
+            echo '::error::The catalog environment has no CATALOG_SIGNING_KEY secret; nothing was published.'
+            exit 1
+          fi
+          node tools/catalog.js publish "$RUNNER_TEMP/catalog.json"
+      - name: Publish catalog branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          directory="$(mktemp -d "$RUNNER_TEMP/catalog-branch.XXXXXX")"
+          cd "$directory"
+          git init --quiet
+          git checkout --quiet --orphan catalog
+          cp "$RUNNER_TEMP/catalog.json" catalog.json
+          git add -- catalog.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit --quiet -m 'Publish signed catalog'
+          # The token goes in through the environment, never on a command line or into a git config file.
+          auth="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
+            git push --quiet --force "https://github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/catalog
+      - name: Keep the schedule alive
+        # GitHub turns off scheduled workflows after 60 days without repository activity; enabling it again resets that.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/catalog.yml/enable" || echo '::warning::Could not re-enable the schedule.'

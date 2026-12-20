@@ -173,7 +173,10 @@ lists it as included (checked within the last 8 days), its provider is on and Qu
 that provider by itself (Codex, and free Kilo models). It gets trial work on small and normal jobs, never critical work, and never becomes the
 boss. `quota-boss use <id> off` turns it off; `on` cannot force one that is not eligible.
 
-Entries ship in `data/provisional.json`. Once a week Quota Boss also downloads `catalog.json` from the `catalog` branch
+Entries ship in `data/provisional.json`. The weekly `.github/workflows/catalog.yml` workflow signs them with the
+`CATALOG_SIGNING_KEY` secret of the `catalog` environment, which only main may use, and publishes `catalog.json`
+to the `catalog` branch. It also runs when the entries change on main or is started manually; nobody signs by hand.
+Each publication expires 35 days after its UTC issue date. Once a week Quota Boss also downloads `catalog.json` from the `catalog` branch
 on GitHub, in the background, and uses it only when its Ed25519 signature, dates and sequence check out. The download
 shows your IP address to GitHub; nothing else is sent. Opt out with `quota-boss catalog off` or the environment
 variable `QUOTA_BOSS_NO_CATALOG=1`; then only the shipped entries count. `quota-boss catalog` shows the set in use and

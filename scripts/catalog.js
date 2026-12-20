@@ -16,7 +16,7 @@ const lib = require('./lib');
 // Key rotation is a client release with EPOCH + 1 and a new key. The private key stays offline (tools/catalog.js keygen).
 const EPOCH = 1;
 // Ed25519 public key, SPKI DER in base64. While it is null the download is off and only the shipped file counts.
-const PUBLIC_KEY = null;
+const PUBLIC_KEY = 'MCowBQYDK2VwAyEAcFlqMxGL6+dEM0XmVHP7AsWCP8s0GkZN/YTUF3/txc0=';
 const CATALOG_URL = 'https://raw.githubusercontent.com/CrazyToto/quota-boss/catalog/catalog.json';
 // Providers whose provisional entries may go on without a release: usage is visible and the router stops at an
 // exhausted pool, the same guard every table model of the pool has. `free`: only ids the lister marks free.
@@ -500,7 +500,8 @@ async function refresh({ fetch = globalThis.fetch, now = Date.now(), publicKey =
 /** Session start: at most one detached check a week (plus jitter), six hours after a failure, never two at once. */
 function refreshIfDue({ now = Date.now(), spawn = child.spawn, publicKey = PUBLIC_KEY, env = process.env } = {}) {
   try {
-    if (offReason(publicKey, env)) return false;
+    // Never from inside the test runner: a test that runs the session hook must not reach the network.
+    if (offReason(publicKey, env) || env.NODE_TEST_CONTEXT) return false;
     const due = state => (now >= state.nextAt || state.nextAt > now + WEEK_MS + DAY_MS) && !(now - state.claimedAt < CLAIM_MS && state.claimedAt <= now);
     if (!due(readState())) return false;
     const claimed = updateState((state, verify) => {

@@ -64,19 +64,20 @@ test.afterEach(() => {
 });
 const codexCache = slugs => lib.writeJson(path.join(process.env.CODEX_HOME, 'models_cache.json'), { models: slugs.map(slug => ({ slug, visibility: 'list' })) });
 
-test('a valid envelope is accepted, and the release ships an empty plain payload with no key', () => {
+test('a valid envelope is accepted, and the release ships an empty plain payload with a pinned key', () => {
   const accepted = catalog.accept(seal(payload()), options());
   assert.equal(accepted.sequence, 2);
   assert.deepEqual(accepted.provisional['gpt-6.4-sol'], ENTRY);
   assert.equal(catalog.EPOCH, 1);
-  assert.equal(catalog.PUBLIC_KEY, null, 'the download stays off until the owner key is pinned');
+  assert.equal(crypto.createPublicKey({ key: Buffer.from(catalog.PUBLIC_KEY, 'base64'), format: 'der', type: 'spki' }).asymmetricKeyType, 'ed25519');
   assert.equal(catalog.CATALOG_URL, 'https://raw.githubusercontent.com/CrazyToto/quota-boss/catalog/catalog.json');
   assert.deepEqual(catalog.SAFE_AUTO_ACTIVATE, { codex: 'included', 'kilo-free': 'free' }, 'Claude has no model lister, so it is not safe');
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'provisional.json'), 'utf8')), { format: 1, sequence: 0, provisional: {} });
   const shipped = catalog.readShipped(lib.shippedModels);
   assert.deepEqual(shipped, { payload: { format: 1, sequence: 0, provisional: {} } });
-  assert.equal(catalog.offReason(), 'no public key in this release');
-  assert.equal(catalog.refreshIfDue({ spawn: () => assert.fail('no key, no download') }), false);
+  assert.equal(catalog.offReason(), null);
+  assert.equal(catalog.offReason(null), 'no public key in this release');
+  assert.equal(catalog.refreshIfDue({ publicKey: null, spawn: () => assert.fail('no key, no download') }), false);
 });
 
 test('signature, epoch and envelope faults are rejected with a reason', () => {
@@ -254,6 +255,7 @@ test('the opt-out environment variable and the catalog off setting stop the down
   const offEnv = await catalog.refresh({ fetch, publicKey: PUB, now: NOW, env: { QUOTA_BOSS_NO_CATALOG: '1' } });
   assert.match(offEnv.reason, /QUOTA_BOSS_NO_CATALOG/);
   assert.equal(catalog.refreshIfDue({ publicKey: PUB, now: NOW, spawn, env: { QUOTA_BOSS_NO_CATALOG: '1' } }), false);
+  assert.equal(catalog.refreshIfDue({ publicKey: PUB, now: NOW, spawn, env: { NODE_TEST_CONTEXT: 'child-v8' } }), false, 'never from the test runner');
   assert.match(String(cli.run(['catalog', 'off'])), /Catalog off/);
   const offSetting = await catalog.refresh({ fetch, publicKey: PUB, now: NOW, env: {} });
   assert.match(offSetting.reason, /catalog off/);
@@ -432,6 +434,107 @@ test('doctor names new models: active provisional, provisional but not safe, and
   assert.deepEqual(newModelLines(config, { providers: {} }, [{ slug: 'gpt-6.4-sol' }],
     { 'gpt-6.4-sol': { pool: 'codex', cliModel: 'gpt-6.4-sol', active: false, switchedOff: true } }),
   ['Info: ChatGPT/Codex offers gpt-6.4-sol, rated provisionally but switched off. Turn it on with: quota-boss use gpt-6.4-sol on.'], 'no trial work after use off');
+});
+
+test('publish refreshes metadata, signs and verifies before writing, without exposing its key', t => {
+  const root = path.join(temporary, 'root');
+  const source = payload({ sequence: 0, minClient: '0.5.0', issued: '2020-01-01', expires: '2020-02-01' });
+  lib.writeJson(path.join(root, 'data', 'provisional.json'), source);
+  const out = path.join(temporary, 'nested', 'output', 'catalog.json');
+  const pem = KEYS.privateKey.export({ type: 'pkcs8', format: 'pem' });
+  const logs = [];
+  t.mock.method(console, 'error', line => logs.push(line));
+  const now = Date.parse('2026-12-31T23:59:59.999Z');
+  assert.equal(tool.main(['publish', out], { root, now, publicKey: PUB, env: { CATALOG_SIGNING_KEY: pem }, log: line => logs.push(line) }), 0);
+  const text = fs.readFileSync(out, 'utf8');
+  const result = catalog.accept(text, options({ now }));
+  assert.equal(result.sequence, Math.floor(now / 60000));
+  assert.equal(result.issued, '2026-12-31');
+  assert.equal(result.expires, '2027-02-04');
+  assert.equal(Date.parse(result.expires) - Date.parse(result.issued), 35 * DAY);
+  assert.equal(result.format, source.format);
+  assert.equal(result.minClient, source.minClient);
+  assert.deepEqual(result.provisional, source.provisional);
+  assert.deepEqual(Object.keys(result), ['format', 'sequence', 'issued', 'expires', 'minClient', 'provisional']);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, 'data', 'provisional.json'), 'utf8')), source, 'the source stays unchanged');
+  assert.match(logs.join('\n'), new RegExp('sequence ' + result.sequence + ', 1 entries, expires 2027-02-04'));
+  for (const line of pem.trim().split('\n')) assert.ok(!(text + logs.join('\n')).includes(line), 'no part of the PEM in output');
+
+  // With no optional minClient or entries, publication still works across a UTC day boundary.
+  lib.writeJson(path.join(root, 'data', 'provisional.json'), { format: 1, sequence: 0, provisional: {} });
+  assert.equal(tool.main(['publish', out], { root, now: now + 1, publicKey: PUB, env: { CATALOG_SIGNING_KEY: pem }, log: () => {} }), 0);
+  const next = catalog.accept(fs.readFileSync(out, 'utf8'), options({ now: now + 1 }));
+  assert.equal(next.issued, '2027-01-01');
+  assert.equal(next.expires, '2027-02-05');
+  assert.equal(next.sequence, result.sequence + 1);
+  assert.equal(Object.hasOwn(next, 'minClient'), false);
+});
+
+test('publish refuses missing, malformed, non-Ed25519 and mismatched keys without writing or leaking them', t => {
+  const root = path.join(temporary, 'root');
+  lib.writeJson(path.join(root, 'data', 'provisional.json'), payload({ sequence: 0 }));
+  const out = path.join(temporary, 'output', 'catalog.json');
+  const logs = [];
+  t.mock.method(console, 'error', line => logs.push(line));
+  const pem = KEYS.privateKey.export({ type: 'pkcs8', format: 'pem' });
+  const wrong = OTHER.privateKey.export({ type: 'pkcs8', format: 'pem' });
+  const ec = crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' }).privateKey.export({ type: 'pkcs8', format: 'pem' });
+  const cases = [
+    [{}, PUB, /CATALOG_SIGNING_KEY is required/],
+    [{ CATALOG_SIGNING_KEY: '' }, PUB, /CATALOG_SIGNING_KEY is required/],
+    [{ CATALOG_SIGNING_KEY: 'malformed-secret-material' }, PUB, /Ed25519 PEM private key/],
+    [{ CATALOG_SIGNING_KEY: ec }, PUB, /Ed25519 PEM private key/],
+    [{ CATALOG_SIGNING_KEY: wrong }, PUB, /the signing key does not match PUBLIC_KEY/],
+    [{ CATALOG_SIGNING_KEY: pem }, null, /the signing key does not match PUBLIC_KEY/],
+    [{ CATALOG_SIGNING_KEY: pem }, undefined, /the signing key does not match PUBLIC_KEY/],
+  ];
+  for (const [env, publicKey, expected] of cases) {
+    assert.equal(tool.main(['publish', out], { root, now: NOW, publicKey, env, log: line => logs.push(line) }), 1);
+    assert.match(logs.at(-1), expected);
+    assert.equal(fs.existsSync(path.dirname(out)), false, 'no output directory before verification');
+  }
+  const output = logs.join('\n');
+  for (const secret of [pem, wrong, ec, 'malformed-secret-material']) {
+    for (const line of secret.trim().split('\n')) assert.ok(!output.includes(line), 'no secret in diagnostics');
+  }
+  fs.mkdirSync(path.dirname(out));
+  fs.writeFileSync(out, 'existing output');
+  assert.equal(tool.main(['publish', out], { root, now: NOW, publicKey: PUB, env: { CATALOG_SIGNING_KEY: wrong } }), 1);
+  assert.equal(fs.readFileSync(out, 'utf8'), 'existing output', 'a mismatch never overwrites a file');
+});
+
+test('publish rejects a file sequence at or above the computed minute and invalid payloads', t => {
+  const root = path.join(temporary, 'root');
+  const source = path.join(root, 'data', 'provisional.json');
+  const out = path.join(temporary, 'catalog.json');
+  const logs = [];
+  t.mock.method(console, 'error', line => logs.push(line));
+  const settings = { root, now: NOW, publicKey: PUB, env: { CATALOG_SIGNING_KEY: KEYS.privateKey.export({ type: 'pkcs8', format: 'pem' }) } };
+  for (const sequence of [Math.floor(NOW / 60000), Math.floor(NOW / 60000) + 1]) {
+    lib.writeJson(source, payload({ sequence }));
+    assert.equal(tool.main(['publish', out], settings), 1);
+    assert.match(logs.at(-1), /greater than the file sequence/);
+  }
+  for (const invalid of [payload({ format: 2 }), payload({ sequence: -1 }), payload({ provisional: { bad: { ...ENTRY, scores: { ...SCORES, review: 10 } } } })]) {
+    lib.writeJson(source, invalid);
+    assert.equal(tool.main(['publish', out], settings), 1);
+  }
+  fs.writeFileSync(source, '{"format":1,"format":1}');
+  assert.equal(tool.main(['publish', out], settings), 1);
+  assert.match(logs.at(-1), /duplicate key/);
+  assert.equal(fs.existsSync(out), false);
+  assert.equal(tool.main(['publish'], settings), 2);
+  assert.match(logs.at(-1), /publish <out file>/);
+  assert.equal(tool.main(['publish', out, 'extra'], settings), 2);
+  fs.unlinkSync(source);
+  assert.equal(tool.main(['publish', out], settings), 1);
+  assert.match(logs.at(-1), /ENOENT/);
+  lib.writeJson(source, payload({ sequence: 0 }));
+  const blocker = path.join(temporary, 'not-a-folder');
+  fs.writeFileSync(blocker, 'keep');
+  assert.equal(tool.main(['publish', path.join(blocker, 'catalog.json')], settings), 1);
+  assert.match(logs.at(-1), /EEXIST|ENOTDIR/);
+  assert.equal(fs.readFileSync(blocker, 'utf8'), 'keep');
 });
 
 test('owner tool: keygen refuses the repo, build, sign and verify round-trip', () => {

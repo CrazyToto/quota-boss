@@ -4,8 +4,10 @@
 //   keygen <path>  new Ed25519 key pair: the private key goes to <path> outside the repo, the PUBLIC_KEY line is printed
 //   build          checks data/provisional.json as a download and copies its bytes to dist/payload.json
 //   sign <key>     signs dist/payload.json into the envelope dist/catalog.json
+//   publish <out>  refreshes sequence and dates, signs with CATALOG_SIGNING_KEY, verifies the pinned key and writes <out>
 //   verify [file]  checks an envelope (default dist/catalog.json) with the PUBLIC_KEY of this release
-// The sequence lives in data/provisional.json: raise it there for every catalog, nothing here bumps it.
+// publish (the catalog workflow) uses UTC minutes since the Unix epoch as the sequence. Clients refuse a lower sequence
+// than one they accepted, so after the first publish a manual build/sign with the file's small sequence is never taken.
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -14,7 +16,7 @@ const catalog = require('../scripts/catalog');
 const lib = require('../scripts/lib');
 
 const repo = path.resolve(__dirname, '..');
-const USAGE = 'Usage: node tools/catalog.js keygen <path outside the repo> | build | sign <private key file> | verify [<envelope file>]';
+const USAGE = 'Usage: node tools/catalog.js keygen <path outside the repo> | build | sign <private key file> | publish <out file> | verify [<envelope file>]';
 
 /** True when file lies in folder, also through links of an existing parent. */
 function inside(file, folder) {
@@ -40,10 +42,33 @@ function checkPayload(text, now) {
   return payload;
 }
 
-function main(args = process.argv.slice(2), { root = repo, publicKey = catalog.PUBLIC_KEY, now = Date.now(), log = console.log } = {}) {
+function main(args = process.argv.slice(2), { root = repo, publicKey = catalog.PUBLIC_KEY, now = Date.now(), log = console.log, env = process.env } = {}) {
   const [command, ...rest] = args;
   const dist = path.join(root, 'dist');
   try {
+    if (command === 'publish' && rest.length === 1) {
+      const source = catalog.validatePayload(catalog.strictJson(fs.readFileSync(path.join(root, 'data', 'provisional.json'), 'utf8')), { table: lib.shippedModels });
+      const sequence = Math.floor(now / 60000);
+      if (sequence <= source.sequence) throw new Error('the publish sequence must be greater than the file sequence');
+      const issued = new Date(now).toISOString().slice(0, 10);
+      const expires = new Date(Date.parse(issued + 'T00:00:00Z') + 35 * 86400000).toISOString().slice(0, 10);
+      const bytes = JSON.stringify({ format: source.format, sequence, issued, expires, minClient: source.minClient, provisional: source.provisional });
+      const payload = checkPayload(bytes, now);
+      if (!env.CATALOG_SIGNING_KEY) throw new Error('CATALOG_SIGNING_KEY is required');
+      let key;
+      // Never forward parser errors: the environment's private key must not reach output.
+      try { key = crypto.createPrivateKey({ key: env.CATALOG_SIGNING_KEY, format: 'pem' }); }
+      catch { throw new Error('CATALOG_SIGNING_KEY must be an Ed25519 PEM private key'); }
+      if (key.asymmetricKeyType !== 'ed25519') throw new Error('CATALOG_SIGNING_KEY must be an Ed25519 PEM private key');
+      const text = envelope(bytes, key);
+      try { catalog.accept(text, { publicKey, now, table: lib.shippedModels }); }
+      catch { throw new Error('the signing key does not match PUBLIC_KEY'); }
+      const target = path.resolve(rest[0]);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, text);
+      log('Published sequence ' + payload.sequence + ', ' + Object.keys(payload.provisional).length + ' entries, expires ' + payload.expires + '.');
+      return 0;
+    }
     if (command === 'keygen' && rest.length === 1) {
       const target = path.resolve(rest[0]);
       if (inside(target, root)) throw new Error('the private key must not be inside the repo: ' + target);
