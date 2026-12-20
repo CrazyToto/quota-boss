@@ -4,6 +4,8 @@ This format follows Keep a Changelog, and the project uses Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-21
+
 ### Changed
 
 - The catalog of provisional entries is now signed and published weekly by a workflow, and the download is on.
