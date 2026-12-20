@@ -34,7 +34,7 @@ its own results decide after that.
 - **It orchestrates, not just routes.** The boss splits the task, hands out the parts as subagents, runs independent
   parts in parallel, checks every result and keeps the hard decisions for itself.
 - **It saves Claude where it counts.** On a large benchmark task with the Claude 5-hour limit 75% used, the boss used
-  about a third less Claude for the same hidden test results ([numbers](#does-it-pay-off)).
+  29% less Claude and cost 13% less in total, with the same hidden test results ([numbers](#does-it-pay-off)).
 - **It picks the model for each job.** Every pick weighs how important the task is, how good each model is at that
   kind of work, and how much quota you have left.
 - **It knows your limits live.** On Claude Code the 5-hour and weekly limits are on screen with every prompt; Codex
@@ -163,9 +163,10 @@ would cost more than it saves. The numbers so far:
 
 | Measurement | Result |
 |---|---|
-| Benchmark, large task with the Claude 5-hour limit 75% used (Opus boss) | **About a third less Claude usage** than without boss mode, with the same hidden test results. Codex did the build; the run took about twice as long. |
+| Benchmark, large task with the Claude 5-hour limit 75% used (Opus boss) | **29% less Claude usage** than without boss mode and 13% less in total at list prices, with the same hidden test results. Codex did the build; the run took about twice as long. |
 | Benchmark, medium task with the Claude 5-hour limit 75% used | Handing it to Codex saved no Claude, so the boss now keeps jobs of this size. |
-| Benchmark, small to large tasks and a read-heavy change with quota to spare (Opus boss) | The boss keeps the work: about the same cost as without boss mode (-2% to +3%), same results. |
+| Benchmark, large task with quota to spare (Opus boss, routing table built from public benchmarks) | **17% less Claude usage** than without boss mode, with the same hidden test results and about the same total cost. A GPT-6.2 Sol worker did the build; the run took about twice as long. |
+| Benchmark, small and medium tasks and a read-heavy change with quota to spare (Opus boss) | The boss keeps the work: about the same cost as without boss mode (-2% to +3%), same results. |
 | Benchmark, nine questions over an 80 KB manual with quota to spare | **10% less Claude usage** with the same answers, about 20 s slower: the boss reads the sections it needs instead of the whole saved output. |
 | Benchmark, Codex as the boss, small to large tasks | No extra cost at any size, same results. |
 | Real work in this repository over 9 days (`quota-boss savings`) | Workers did 14% of the work. Estimate: **29% less Claude usage** than Opus doing everything, about 1.4 times the work per Claude limit. |
