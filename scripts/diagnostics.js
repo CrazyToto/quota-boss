@@ -108,6 +108,7 @@ function startupLines(project, paths, settings, listed) {
   }
   parts.push('CLAUDE.md files about ' + (bytes / 4000).toFixed(1) + 'k tokens');
   lines.push('Loaded at start: ' + parts.join(', ') + '. Quota Boss itself adds about 3k to 4k.');
+  if (plugins?.['codex@openai-codex'] === true) lines.push('OpenAI Codex plugin: works next to Quota Boss and uses the same Codex quota shown in status. Its review gate, when turned on, runs Codex after every reply and can use that quota up fast.');
   if (median >= 30000) lines.push('Tip: type /context in Claude Code to see what fills the start, and turn off what you do not use with /mcp and /plugin.');
   return lines;
 }

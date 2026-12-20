@@ -122,7 +122,7 @@ test('Claude doctor reports measured startup inventory without extra calls or wr
   fs.writeFileSync(path.join(paths.claudeDir, 'CLAUDE.md'), 'x'.repeat(800));
   fs.writeFileSync(path.join(f.root, 'CLAUDE.md'), 'x'.repeat(400));
   fs.writeFileSync(path.join(f.root, '.claude', 'CLAUDE.md'), 'x'.repeat(400));
-  lib.writeJson(path.join(paths.claudeDir, 'settings.json'), { enabledPlugins: { one: true, two: true, disabled: false, invalid: 'true' } });
+  lib.writeJson(path.join(paths.claudeDir, 'settings.json'), { enabledPlugins: { one: true, 'codex@openai-codex': true, disabled: false, invalid: 'true' } });
   let lists = 0;
   const before = snapshot(f.root);
   const output = doctor(false, { platform: 'linux', findExecutable: name => '/trusted/' + name,
@@ -133,6 +133,7 @@ test('Claude doctor reports measured startup inventory without extra calls or wr
   assert.equal(lists, 1);
   assert.match(output, /Session start: about 45k tokens \(median of 18 sessions in this project\). Every message reads them again\./);
   assert.match(output, /Loaded at start: 2 MCP servers, 2 skills, 2 plugins, CLAUDE.md files about 0.4k tokens. Quota Boss itself adds about 3k to 4k\./);
+  assert.match(output, /OpenAI Codex plugin: works next to Quota Boss/);
   assert.match(output, /Tip: type \/context/);
   assert.deepEqual(snapshot(f.root), before);
   checkCount(output);
@@ -143,6 +144,7 @@ test('startup measurements handle missing data, failed MCP lists, and the tip bo
   assert.match(f.run(true), /Session start: not measured yet \(open a boss-mode session in Claude Code first\)./);
   assert.match(f.run(true), /Loaded at start: 0 skills, 0 plugins/);
   assert.doesNotMatch(f.run(true), /Tip: type \/context/);
+  assert.doesNotMatch(f.run(true), /OpenAI Codex plugin/);
   for (const start of [29999, 30000]) {
     lib.writeJson(paths.stateFile, { contexts: { one: { project: lib.projectHash(f.root), start } } });
     const output = f.run(true);
