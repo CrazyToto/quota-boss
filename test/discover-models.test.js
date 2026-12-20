@@ -192,11 +192,14 @@ test('refresh stores each provider, reports what changed and keeps the old state
   assert.deepEqual(changeLines(first.changes), ['devin (paid plan): on flash; off gone, goneOff, swe21; new in your plan, not routed yet: kimi-k3-1-pro', 'antigravity: on hydrogen; off argon']);
   const saved = lib.readPlanModels(file);
   assert.equal(saved.checkedAt, 1000);
-  assert.deepEqual(saved.providers.devin, { plan: 'paid', on: ['flash'], off: ['gone', 'goneOff', 'swe21'], new: ['kimi-k3-1-pro'] });
+  assert.deepEqual(saved.providers.devin, { plan: 'paid', on: ['flash'], off: ['gone', 'goneOff', 'swe21'], listedAt: 1000, new: ['kimi-k3-1-pro'], newIds: ['kimi-k3-1-pro-high'] });
   const failing = refresh({ config: config(), run: (exe, args) => exe === 'agy' ? { status: 1, stdout: '' } : devinRun('Pro')(exe, args), find: c => c, file, use, now: 2000 });
   assert.deepEqual(failing.changes, []);
   assert.match(failing.errors.antigravity, /agy models failed/);
-  assert.deepEqual(lib.readPlanModels(file).providers.antigravity, { on: ['hydrogen'], off: ['argon'], new: [] });
+  assert.deepEqual(lib.readPlanModels(file).providers.antigravity, { on: ['hydrogen'], off: ['argon'], listedAt: 1000, new: [], newIds: [] },
+    'a failed listing keeps the old lists and their age, while the whole check moves on');
+  assert.equal(lib.readPlanModels(file).checkedAt, 2000);
+  assert.equal(lib.readPlanModels(file).providers.devin.listedAt, 2000);
   const off = config(); off.providers.providers.devin.enabled = false;
   const downgraded = refresh({ config: off, run: devinRun('Free'), find: c => c, file, use, now: 3000 });
   assert.deepEqual(downgraded.changes, []);
@@ -208,16 +211,16 @@ test('refresh stores each provider, reports what changed and keeps the old state
 test('Codex refresh stores new families and reports only additions without model switches', () => {
   const file = tempFile(), use = lib.normalizeUse({});
   const find = cmd => cmd === 'codex' ? cmd : null;
-  const refreshCodex = (slugs, prefs = use) => refresh({ config: config(), find, file, use: prefs,
+  const refreshCodex = (slugs, prefs = use) => refresh({ config: config(), find, file, use: prefs, now: 7000,
     run: run(JSON.stringify({ models: ['gpt-6.2-sol', ...slugs].map(slug => ({ slug, visibility: 'list' })) })) });
   assert.deepEqual(refreshCodex(['new-a'], lib.normalizeUse({ providersOff: ['codex'] })).listings, {});
   const first = refreshCodex(['new-b-high', 'new-a', 'new-b-low']);
   assert.deepEqual(first.changes, [{ provider: 'codex', plan: null, on: [], off: [], new: ['new-a', 'new-b'] }]);
   assert.deepEqual(changeLines(first.changes), ['codex: new in your plan, not routed yet: new-a, new-b']);
-  assert.deepEqual(lib.readPlanModels(file).providers.codex, { on: [], off: [], new: ['new-a', 'new-b'] });
+  assert.deepEqual(lib.readPlanModels(file).providers.codex, { on: [], off: [], listedAt: 7000, new: ['new-a', 'new-b'], newIds: ['new-a', 'new-b-high', 'new-b-low'] });
   assert.deepEqual(refreshCodex(['new-a', 'new-b']).changes, []);
   assert.deepEqual(refreshCodex(['new-b', 'new-c']).changes, [{ provider: 'codex', plan: null, on: [], off: [], new: ['new-c'] }]);
-  assert.deepEqual(lib.readPlanModels(file).providers.codex, { on: [], off: [], new: ['new-b', 'new-c'] });
+  assert.deepEqual(lib.readPlanModels(file).providers.codex, { on: [], off: [], listedAt: 7000, new: ['new-b', 'new-c'], newIds: ['new-b', 'new-c'] });
   const many = Array.from({ length: 51 }, (_, i) => 'extra-' + (100 + i));
   assert.deepEqual(refreshCodex([...many].reverse()).changes[0].new, many.slice(0, 50));
   assert.deepEqual(lib.readPlanModels(file).providers.codex.new, many.slice(0, 50));
@@ -225,10 +228,10 @@ test('Codex refresh stores new families and reports only additions without model
 
 test('refresh records a newly included family even when no table model matches', () => {
   const file = tempFile(), use = lib.normalizeUse({});
-  const result = refresh({ config: config(), file, use, find: () => 'agy', only: 'antigravity',
+  const result = refresh({ config: config(), file, use, find: () => 'agy', only: 'antigravity', now: 9000,
     run: run('unrouted-high\tUnrouted\n') });
   assert.deepEqual(result.changes, [{ provider: 'antigravity', plan: null, on: [], off: [], new: ['unrouted'] }]);
-  assert.deepEqual(lib.readPlanModels(file).providers.antigravity, { on: [], off: [], new: ['unrouted'] });
+  assert.deepEqual(lib.readPlanModels(file).providers.antigravity, { on: [], off: [], listedAt: 9000, new: ['unrouted'], newIds: ['unrouted-high'] });
 });
 
 test('detected plan models switch shipped values, and a manual on or off still wins', () => {

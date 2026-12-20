@@ -34,12 +34,42 @@ function openCodeOffers(providers, listModels) {
 }
 
 /** Codex models listed for the user that are newer than every configured Codex model of the same family. Only a hint: nothing is changed. */
-function newerCodexModels(models, cache) {
+function newerCodexModels(models, cache, slugs = false) {
   const { newerFirst, familyKey } = require('./route');
   const own = Object.entries(models || {}).filter(([, m]) => m?.pool === 'codex').map(([id]) => id);
   return (Array.isArray(cache) ? cache : []).map(item => item?.slug).filter(slug => typeof slug === 'string' && /^[a-z0-9][a-z0-9._-]{0,63}$/.test(slug) && !own.includes(slug))
     .filter(slug => { const family = own.filter(id => familyKey(id) === familyKey(slug)); return family.length && family.every(id => newerFirst(slug, id) < 0); })
-    .map(slug => 'Info: Codex offers ' + slug + ', newer than every configured model of its family. Routing ignores it until it is in config/models.json; update Quota Boss or add it there.');
+    .map(slug => slugs ? slug : 'Info: Codex offers ' + slug + ', newer than every configured model of its family. Routing ignores it until it is in config/models.json; update Quota Boss or add it there.');
+}
+
+/**
+ * One line per new model a CLI lists for the user: plan-models `new` names of every provider plus the newer Codex slugs.
+ * provisional: the catalog's entry states by id. Only a hint: nothing is changed.
+ */
+function newModelLines(config, planModels, codexCache, provisional = {}) {
+  const models = Object.fromEntries(Object.entries(config?.models?.models || {}).filter(([, m]) => m?.provisional !== true));
+  const providers = config?.providers?.providers || {};
+  const seen = new Set(), lines = [];
+  const name = pool => lib.sanitizeLabel(Object.hasOwn(providers, pool) && providers[pool]?.label || pool) || 'A provider';
+  const entries = Object.entries(provisional || {});
+  const add = (pool, id) => {
+    const key = pool + '|' + id;
+    if (seen.has(key) || !/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/.test(id)) return;
+    seen.add(key);
+    const entry = entries.find(([entryId, item]) => item?.pool === pool && (entryId === id || item.cliModel === id))?.[1];
+    lines.push('Info: ' + name(pool) + ' offers ' + id + (entry?.active ? '; rated provisionally from public benchmarks, so it gets trial work on small and normal jobs until a Quota Boss update rates it.'
+      : entry?.switchedOff ? ', rated provisionally but switched off. Turn it on with: quota-boss use ' + id + ' on.'
+      : entry?.unsafe ? ', rated provisionally but not routed automatically for ' + name(pool) + '. Routing ignores it until a Quota Boss update rates it.'
+      : ', not rated yet. Routing ignores it until a Quota Boss update rates it.'));
+  };
+  const cache = Array.isArray(codexCache) ? codexCache : [];
+  const newer = new Set(newerCodexModels(models, cache, true));
+  for (const item of cache) {
+    const slug = item?.slug;
+    if (typeof slug === 'string' && (newer.has(slug) || Object.hasOwn(provisional || {}, slug) && provisional[slug]?.pool === 'codex' && !Object.hasOwn(models, slug))) add('codex', slug);
+  }
+  for (const [pool, entry] of Object.entries(planModels?.providers || {})) for (const id of entry?.new ?? []) if (!Object.hasOwn(models, id)) add(pool, id);
+  return lines;
 }
 
 function skillCount(folder) {
@@ -223,7 +253,9 @@ function doctor(probe = false, options = {}) {
       const [what, fix] = note.slice(6).split('. Add it to ');
       problem(what, 'add it to ' + fix.replace(/\.$/, ''));
     }
-    lines.push(...newerCodexModels(config.models.models, lib.readCodexModels()));
+    let provisional = {};
+    try { provisional = require('./catalog').status(project).entries; } catch { /* no catalog: every new model is unrated */ }
+    lines.push(...newModelLines(config, lib.readPlanModels(), lib.readCodexModels(), provisional));
     for (const [id, p] of Object.entries(config.providers.providers)) if (p.enabled !== false && p.evidence === 'docs')
       lines.push(id + ': ' + require('./self-test').providerEvidence(id, p, config.models, state.selfTests));
   }
@@ -303,4 +335,4 @@ function report(options = {}) {
   return redactReport(lines.join('\n'), env);
 }
 
-module.exports = { report, redactReport, doctor, version, older, openCodeOffers, newerCodexModels };
+module.exports = { report, redactReport, doctor, version, older, openCodeOffers, newerCodexModels, newModelLines };

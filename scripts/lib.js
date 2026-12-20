@@ -302,14 +302,19 @@ function deepMerge(base, user) {
   }
   return merged;
 }
+/** Installed copies keep shipped values in defaults/, so new models reach users who edited their config. */
+function shippedConfigFile(name) {
+  const shipped = path.join(__dirname, '..', 'defaults', name + '.json');
+  return fs.existsSync(shipped) ? shipped : path.join(getPaths().defaultConfigDir, name + '.json');
+}
+/** The model table as shipped, without user edits: provisional entries take their template from it. */
+function shippedModels() { return object(object(readJson(shippedConfigFile('models'), {})).models); }
 /** Load shipped defaults and user overrides; merge model entries by key and thresholds leaf by leaf.
  *  tolerant: a broken user providers.json falls back to the built-in providers and sets warning, so the table never disappears. */
 function loadConfig(project = findProjectConfig(), options = {}) {
   const paths = getPaths();
   const load = name => {
-    // Installed copies keep shipped values in defaults/, so new models reach users who edited their config.
-    const shipped = path.join(__dirname, '..', 'defaults', name + '.json');
-    const base = object(readJson(fs.existsSync(shipped) ? shipped : path.join(paths.defaultConfigDir, name + '.json'), {}));
+    const base = object(readJson(shippedConfigFile(name), {}));
     const user = object(readJson(path.join(paths.quotaBossHome, 'config', name + '.json'), {}));
     if (name === 'thresholds') return deepMerge(base, user);
     const merged = { ...base, ...user };
@@ -335,7 +340,12 @@ function loadConfig(project = findProjectConfig(), options = {}) {
   const globalUse = options.use === false ? normalizeUse({}) : readUse(), localUse = options.use === false ? normalizeUse({}) : normalizeUse(project?.use);
   const off = new Set([...globalUse.modelsOff, ...localUse.modelsOff]);
   const manualOn = new Set([...globalUse.modelsOn ?? [], ...localUse.modelsOn ?? []]);
-  if (options.use !== false || options.plans === true) applyPlanModels(models.models, readPlanModels(), manualOn, off);
+  let plans;
+  const planModels = () => plans ??= readPlanModels();
+  // Active provisional entries of the catalog join before the plan models and use switches, so `use <id> off` works.
+  // The table without use switches leaves them out, so the model discovery that feeds them never sees its own output.
+  if (options.use !== false) require('./catalog').mergeInto(models.models, { shipped: shippedModels, providers: providers.providers, providersOff: globalUse.providersOff, planModels });
+  if (options.use !== false || options.plans === true) applyPlanModels(models.models, planModels(), manualOn, off);
   for (const id of manualOn) {
     if (!off.has(id) && Object.hasOwn(models.models, id) && models.models[id]?.enabled === false) models.models[id] = { ...models.models[id], enabled: true };
   }
@@ -379,9 +389,14 @@ function readPlanModels(file = planModelsFile()) {
   for (const [id, entry] of Object.entries(object(raw.providers))) {
     if (!validProviderId(id)) continue;
     const item = object(entry);
-    providers[id] = { ...(['free', 'paid'].includes(item.plan) ? { plan: item.plan } : {}), on: ids(item.on), off: ids(item.off) };
+    providers[id] = { ...(['free', 'paid'].includes(item.plan) ? { plan: item.plan } : {}), on: ids(item.on), off: ids(item.off),
+      // When this provider's own list last succeeded: a provider that fails keeps its old lists, and they age from here.
+      ...(time(item.listedAt) ? { listedAt: time(item.listedAt) } : {}) };
     if (Array.isArray(item.new)) providers[id].new = [...new Set(item.new.filter(name =>
       typeof name === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/.test(name)))].sort().slice(0, 50);
+    // Exact slugs of those models: a provisional catalog entry needs its own slug listed, not only its family.
+    if (Array.isArray(item.newIds)) providers[id].newIds = [...new Set(item.newIds.filter(name =>
+      typeof name === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/.test(name)))].sort().slice(0, 200);
   }
   return { version: typeof raw.version === 'string' ? raw.version.slice(0, 40) : '', checkedAt: time(raw.checkedAt), claimedAt: time(raw.claimedAt), providers };
 }
@@ -1739,7 +1754,7 @@ function clipMiddle(text, limit = OUTPUT_CAP) {
 }
 
 module.exports = { DEFAULT_FIELDS, readDefaults, saveDefaults, defaultsFile, dropInput, savePrompt, takePrompt, promptsDir, OUTPUT_CAP, clipMiddle, NATIVE_LAUNCHERS, nativeLauncher, childEnv, envValue, mergeEnv, cliFingerprint, shimTarget, systemLink, normalizeUse, projectUse, readUse, useFile, validUseModelId, planModelsFile, readPlanModels, applyPlanModels, delegationBoss, revisionFingerprint, verifyCommand, shellCommand, projectHash, recordBossModel, EFFORT_ORDER, CONTEXT_SUGGEST_MIN, CONTEXT_SUGGEST_MAX, askLine, runInNewWindow, childProcessOptions, findExecutable, npmCommand, selfCommand, executableInvocation, runExecutable, systemCmd, trustedHomeText, substituteHome, checkParents, regularStat, openRegular, appendRegular, withLock, projectKey, readProjects, updateProjects, saveProject, ignoredProjectFiles, MAX_PROJECT_BYTES, tightenCaps, detectCodeIntel, HOSTS, newestLogs, updateState, BUILTIN_PROVIDERS, PROVIDER_ID, QUOTA_WINDOWS, USAGE_UNITS, validProviderId, validCliModel, cliArgsForModel, validateCaps, validateProviders, mergeProviders, mergeCaps, readProviderConfig, loadProviders, retiredProviders, counterWindow, validUsage, readUsage, appendUsage, readProviderLimits, providerWindows, providerContext, providerWarnings, formatProvidersCompact, TIERS, SIZES, RESULTS, FAILURE_KINDS, qualityFailure, failedHere, historySettings, recordUsageHistory, validOutcome, recentOutcomes, readOutcomes, TRIAL_OFFER_MS, markTrials, appendOutcome, unavailableModels, rateLimitedModels, transientOutcome, resetHint, cooldowns, activeProbe, claimProbe, releaseProbe, PROBE_LEASE_MS, CATEGORIES, PROFILES, MAX_LOG_BYTES, getPaths, readJson, readBounded,
-  atomicWrite, writeJson, loadConfig, statuslineFile, showsWithoutBoss, statuslineLook, saveStatusline, STATUSLINE_STYLES, normalizeProject, findProjectConfig, readState, writeState, logTail,
+  atomicWrite, writeJson, loadConfig, shippedModels, statuslineFile, showsWithoutBoss, statuslineLook, saveStatusline, STATUSLINE_STYLES, normalizeProject, findProjectConfig, readState, writeState, logTail,
   sanitizeLabel, updateClaudeLimits, readCodexLimits, readCodexModels, readCodexBossModel, currentBossModel, currentBossEffort, cleanModelId, bossScore, pickBoss, newerFirst, familyKey, limitValues,
   computeModes, formatMode, formatReset, formatLimits, readStdin, readInput };
 

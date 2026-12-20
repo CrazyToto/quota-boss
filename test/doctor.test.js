@@ -193,7 +193,7 @@ test('doctor names a Codex model newer than every configured one of its family a
     { slug: 'gpt-9.1-sol', visibility: 'list' }, { slug: 'gpt-9.1-luna', visibility: 'hide' }, { slug: 'gpt-6.1-sol', visibility: 'list' }] });
   const before = snapshot(paths.quotaBossHome);
   const output = f.run();
-  assert.match(output, /Info: Codex offers gpt-9\.1-sol, newer than every configured model of its family/);
+  assert.match(output, /Info: ChatGPT\/Codex offers gpt-9\.1-sol, not rated yet\. Routing ignores it until a Quota Boss update rates it\./);
   assert.doesNotMatch(output, /gpt-9\.1-luna|offers gpt-6\.1-sol/, 'hidden and configured models are not named');
   checkCount(output);
   assert.deepEqual(snapshot(paths.quotaBossHome), before, 'the notice never changes config');

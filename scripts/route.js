@@ -48,8 +48,10 @@ const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 /** The model the boss runs on. When the host does not say, assume the model a boss would sensibly use. */
 function bossModelId(bossModel, registry, pool) {
   if (!pool) return null;
-  const own = registry.filter(model => model.pool === pool);
+  let own = registry.filter(model => model.pool === pool);
   if (bossModel && registry.some(model => model.id === bossModel)) return own.some(model => model.id === bossModel) ? bossModel : null;
+  // A provisional model is the boss only when the session runs exactly it, never by family or pick.
+  own = own.filter(model => model.provisional !== true);
   const families = pool === 'claude' ? ['fable', 'opus', 'sonnet', 'haiku'] : ['astra', 'sol', 'terra', 'luna'];
   const family = families.find(word => String(bossModel).toLowerCase().split(/[^a-z0-9]+/).includes(word));
   if (family) {
@@ -375,6 +377,8 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
         if (!reason) {
           // Manual suggestions never receive routed work.
           if (manual) reason = 'manual option only';
+          // A provisional entry is rated from public benchmarks only: it never takes critical work, until a release rates it.
+          else if (tier === 'critical' && model.provisional === true && !self) reason = 'provisional: no critical work until a Quota Boss update rates it';
           else if (tier === 'critical' && (provider.evidence === 'docs' || !['claude', 'codex'].includes(model.pool)) && !rated)
             reason = 'probation: unrated, no public evidence for critical';
           else if (tier === 'critical' && (provider.evidence === 'docs' || !['claude', 'codex'].includes(model.pool)) && model.normalPasses < probation)
@@ -402,7 +406,7 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
           paidPlan: provider.kind === 'subscription' && !manual && model.pool !== bossPool && !['claude', 'codex'].includes(model.pool),
           utility: Number.isFinite(price) ? P ** alpha / (jobCost * price + (usesRelay(method, settings.host) ? relayCost : 0))
             * speedFactor(seconds, tier, thresholds) * (thinEvidence ? clamp(finite(thresholds.thinEvidenceFactor, 0.75), 0.1, 1) : 1) : 0,
-          seconds, ...(breakers.models.get(model.id)?.halfOpen ? { probe: true } : {}),
+          seconds, ...(breakers.models.get(model.id)?.halfOpen ? { probe: true } : {}), ...(model.provisional === true ? { provisional: true } : {}),
           belowThreshold: P < minimum, ladder: [], reason, won: false };
       });
       for (const option of evaluated.filter(c => c.reason === 'manual option only')) options.push({ ...option });
@@ -480,7 +484,8 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
       const replacements = (list, floor = minimum) => {
         const replaced = new Map();
         for (const c of [...list].sort((a, b) => newerFirst(a.model, b.model))) {
-          const newer = c.via !== 'self' && list.find(o => o !== c && !replaced.has(o) && o.pool === c.pool
+          // A provisional entry gets trial work next to the rated models of its family; it never pushes one out.
+          const newer = c.via !== 'self' && list.find(o => o !== c && !replaced.has(o) && o.pool === c.pool && o.provisional !== true
             && familyKey(o.model) === familyKey(c.model) && newerFirst(o.model, c.model) < 0 && rated(o) >= rated(c)
             && (o.P >= c.P || o.P >= o.prior) && (o.P >= floor || c.P < floor));
           if (newer) replaced.set(c, newer);
@@ -607,7 +612,7 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
         else if (next) ladder.push(step(next));
         // The consensus agent runs the codex binary even when Codex itself works as codex-worker.
         const advisors = tier === 'critical' && category === 'architecture' && lib.cliFingerprint(providers.providers.codex.cli?.command || 'codex', findExecutable)
-          ? evaluated.filter(c => c.pool === 'codex'
+          ? evaluated.filter(c => c.pool === 'codex' && c.provisional !== true
             && !c.capabilityReason && !['CLI not installed', 'no CLI configured'].includes(c.reason)
             && !context.usage.codex?.capped && modes.codexMode !== 'exhausted' && !String(c.reason).startsWith('low confidence')
             && providers.providers.codex.tos !== 'avoid' && !unavailable.has(c.model) && !String(c.reason).startsWith('cooling down')

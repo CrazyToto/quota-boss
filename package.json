@@ -55,6 +55,8 @@
     "bin/",
     "commands/",
     "config/",
+    "data/catalog.json",
+    "data/provisional.json",
     "docs/*.md",
     "install.js",
     "scripts/",

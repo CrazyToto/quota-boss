@@ -1,2 +1,4 @@
 * text=auto eol=lf
 *.png binary
+data/provisional.json -text
+dist/catalog.json -text

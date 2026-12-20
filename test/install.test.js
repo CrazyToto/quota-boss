@@ -812,3 +812,18 @@ test('an update yes installs and logs in free Junie Lite without a self-test cal
   assert.equal(lib.loadConfig({}).providers.providers.jetbrains.enabled, false);
   assert.deepEqual(added.pending(), []);
 });
+
+test('provisional entries and the package version ship with the install and leave with uninstall', t => {
+  const f = fixture(t);
+  write(path.join(f.repo, 'data', 'provisional.json'), '{"format":1,"sequence":0,"provisional":{}}\n');
+  write(path.join(f.repo, 'data', 'catalog.json'), '{"unrated":{"kilo-free":"auto pick"}}\n');
+  write(path.join(f.repo, 'package.json'), JSON.stringify({ name: 'quota-boss', version: '9.8.7', scripts: { test: 'x' } }));
+  f.run();
+  assert.equal(fs.readFileSync(path.join(f.home, 'defaults', 'provisional.json'), 'utf8'), '{"format":1,"sequence":0,"provisional":{}}\n');
+  assert.deepEqual(readJSON(path.join(f.home, 'defaults', 'catalog.json')), { unrated: { 'kilo-free': 'auto pick' } });
+  assert.deepEqual(readJSON(path.join(f.home, 'package.json')), { name: 'quota-boss-installed', private: true, version: '9.8.7' }, 'only the version, no scripts');
+  f.run(['--uninstall']);
+  assert.equal(fs.existsSync(path.join(f.home, 'package.json')), false);
+  assert.equal(fs.existsSync(path.join(f.home, 'defaults', 'provisional.json')), false);
+  assert.equal(fs.existsSync(path.join(f.home, 'defaults', 'catalog.json')), false);
+});

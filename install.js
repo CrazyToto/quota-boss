@@ -400,6 +400,19 @@ function installLocked(options = {}, verifyInstaller = () => {}) {
     write(target, lib.readBounded(shipped, 1024 * 1024));
     remember(target, 'script');
   }
+  // Provisional entries for new models, and the version: a signed catalog names the oldest Quota Boss it is for.
+  // The model catalog names the table entries that cannot be rated: a provisional entry may not use one as its template.
+  for (const name of ['provisional.json', 'catalog.json']) {
+    const source = path.join(repo, 'data', name);
+    if (!exists(source)) continue;
+    const target = path.join(dirs.home, 'defaults', name);
+    write(target, lib.readBounded(source, 1024 * 1024)); remember(target, 'script');
+  }
+  const packageVersion = String(lib.readJson(path.join(repo, 'package.json'), {})?.version ?? '');
+  if (/^\d+\.\d+\.\d+$/.test(packageVersion)) {
+    const target = path.join(dirs.home, 'package.json');
+    write(target, JSON.stringify({ name: 'quota-boss-installed', private: true, version: packageVersion }, null, 2) + '\n'); remember(target, 'script');
+  }
   const rules = path.join(repo, 'templates', 'RULES.md');
   if (exists(rules)) {
     const target = path.join(dirs.home, 'templates', 'RULES.md');

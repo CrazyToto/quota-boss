@@ -16,3 +16,6 @@ sandbox-test/
 
 # Worker copies made by quota-boss worktree add.
 /.claude/worktrees/
+
+# Catalog build output (tools/catalog.js).
+/dist/

@@ -14,6 +14,7 @@ const providerHelp = require('./provider-help');
 const setupWizard = require('./setup-wizard');
 const context = require('./context');
 const latency = require('./latency');
+const catalog = require('./catalog');
 const { route, routeTable, formatTable, formatExplain } = require('./route');
 const USAGES = {
   'worktree': 'worktree add <name> [--scope <p1,p2,...>] [--plan <file>] | merge <name> [<name>...] | list | remove <name> [--force] | clean [--force]',
@@ -42,12 +43,13 @@ const USAGES = {
   'local': 'local [on <model>|off]',
   'savings': 'savings [--days N] [--project] [--details]',
   'feedback': 'feedback <model> <category> <tier> <pass|fail|unavailable|limited> [--kind <kind>] [--effort <level>] [--until <ISO time>]',
-  'set': 'set <name> <value> [--project] (profile quality|balanced|frugal; training on|off; statusline always|boss; statusline-style minimal|rounded|classic; statusline-logos on|off; statusline-names on|off; context <tokens>|off)',
+  'set': 'set <name> <value> [--project] (profile quality|balanced|frugal; training on|off; statusline always|boss; statusline-style minimal|rounded|classic; statusline-logos on|off; statusline-names on|off; context <tokens>|off; catalog on|off)',
+  'catalog': 'catalog [refresh|on|off]',
   'help': 'help',
 };
 const usage = command => 'Usage: quota-boss ' + USAGES[command];
-const HELP = 'Quota Boss help\n\nStart:\n  setup [--update]                 guided setup, step by step\n  on [quality|balanced|frugal]     turn boss mode on (--project: only here)\n  off                              turn it off\n  status                           remaining quota and current mode\n  doctor [--report]                check installation or print a redacted issue report\n  update                           install the newest version and set up what is new\n  uninstall                        remove Quota Boss again\n\nSettings:\n  config                           change settings in an interactive list\n  settings                         every setting, what it does and its values\n  set <name> <value>               change one setting, e.g. set profile frugal\n\nProviders:\n  use                              list subscriptions, free offers and models\n  use <id> on|off [--project]      switch one provider or model\n  cap <id> <window> <percent|off>  keep part of a quota for yourself\n  add-api, remove-api              add or remove an API or free offer\n  local on <model>|off             use a local model through Ollama\n  providers                        list providers\n  providers test <id>              run a provider self-test\n  providers models <id>            models your account offers vs. the table\n  providers report <id>            run provider checks and prepare an issue\n\nRouting:\n  route [--explain] [--size small|medium|large]  which model gets which kind of job\n\nWork:\n  worktree add|list|merge|remove|clean           parallel worktrees\n  graph <explain|affected|path> <name>            code graph queries\n  verify [--fresh] [--log <model> <cat> <tier>]  run a command and check it\n  feedback <model> <cat> <tier> <pass|fail>       log a verified outcome\n\nReports:\n  savings [--project] [--details]  what delegation saved, all projects';
-const SET_NAMES = { profile: 'profile', training: 'allow-training', statusline: 'statusline', 'statusline-style': 'statusline-style', 'statusline-logos': 'statusline-logos', 'statusline-names': 'statusline-names', context: 'context' };
+const HELP = 'Quota Boss help\n\nStart:\n  setup [--update]                 guided setup, step by step\n  on [quality|balanced|frugal]     turn boss mode on (--project: only here)\n  off                              turn it off\n  status                           remaining quota and current mode\n  doctor [--report]                check installation or print a redacted issue report\n  update                           install the newest version and set up what is new\n  uninstall                        remove Quota Boss again\n\nSettings:\n  config                           change settings in an interactive list\n  settings                         every setting, what it does and its values\n  set <name> <value>               change one setting, e.g. set profile frugal\n\nProviders:\n  use                              list subscriptions, free offers and models\n  use <id> on|off [--project]      switch one provider or model\n  cap <id> <window> <percent|off>  keep part of a quota for yourself\n  add-api, remove-api              add or remove an API or free offer\n  local on <model>|off             use a local model through Ollama\n  providers                        list providers\n  providers test <id>              run a provider self-test\n  providers models <id>            models your account offers vs. the table\n  providers report <id>            run provider checks and prepare an issue\n  catalog [refresh|on|off]         provisional entries for new models\n\nRouting:\n  route [--explain] [--size small|medium|large]  which model gets which kind of job\n\nWork:\n  worktree add|list|merge|remove|clean           parallel worktrees\n  graph <explain|affected|path> <name>            code graph queries\n  verify [--fresh] [--log <model> <cat> <tier>]  run a command and check it\n  feedback <model> <cat> <tier> <pass|fail>       log a verified outcome\n\nReports:\n  savings [--project] [--details]  what delegation saved, all projects';
+const SET_NAMES = { profile: 'profile', training: 'allow-training', statusline: 'statusline', 'statusline-style': 'statusline-style', 'statusline-logos': 'statusline-logos', 'statusline-names': 'statusline-names', context: 'context', catalog: 'catalog' };
 // Settings removed in 0.2.0 and what replaces them. Stored values are ignored.
 const REMOVED_SETTINGS = {
   'short-answers': 'replies always use the normal format.',
@@ -151,6 +153,13 @@ function useReport(active, config) {
   lines.push('Switch: quota-boss use <provider-id|model-id> on|off [--project]');
   return lines.join('\n');
 }
+/** The catalog's state of one provisional entry, or null. */
+function provisionalEntry(id) {
+  try {
+    const entries = catalog.status().entries;
+    return Object.hasOwn(entries, id) ? entries[id] : null;
+  } catch { return null; }
+}
 function useCommand(command, rest, { interactive = !!(process.stdin.isTTY && process.stdout.isTTY), say = console.log, toolsOptions, confirmed = false, ask } = {}) {
   const active = lib.findProjectConfig(), config = lib.loadConfig(active);
   if (!rest.length) return useReport(active, config);
@@ -165,6 +174,10 @@ function useCommand(command, rest, { interactive = !!(process.stdin.isTTY && pro
   const checkId = value => {
     if (!(lib.validProviderId(value) && Object.hasOwn(raw.providers, value))
       && !(lib.validUseModelId(value) && Object.hasOwn(config.models.models, value))) {
+      // A provisional entry joins the table only when it is eligible; a switch cannot force it, but it can keep it off.
+      const entry = lib.validUseModelId(value) ? provisionalEntry(value) : null;
+      if (entry && action === 'off') return;
+      if (entry) throw new Error(value + ' is a provisional entry that is not active (' + entry.reason + '), and a switch cannot turn it on. See quota-boss catalog.');
       throw new Error(value + ' is neither a provider id nor a model id. See quota-boss use.');
     }
   };
@@ -407,11 +420,12 @@ function run(args = process.argv.slice(2), options) {
     if (!Object.hasOwn(SET_NAMES, setting)) throw new Error('Valid settings: ' + Object.keys(SET_NAMES).join(', '));
     const values = setting === 'profile' ? ['quality', 'balanced', 'frugal'] : setting === 'statusline' ? ['always', 'boss']
       : setting === 'statusline-style' ? lib.STATUSLINE_STYLES : ['on', 'off'];
-    const scoped = !setting.startsWith('statusline') && rest.length === 3 && rest[2] === '--project';
+    const scoped = !setting.startsWith('statusline') && setting !== 'catalog' && rest.length === 3 && rest[2] === '--project';
     if (rest.length !== (scoped ? 3 : 2) || setting !== 'context' && !values.includes(rest[1])) throw new Error('Valid values for ' + setting + ': ' + (setting === 'context' ? '<tokens>|off' : values.join('|')));
     command = SET_NAMES[setting]; rest = rest.slice(1);
   } else if (['profile', 'allow-training', 'statusline', 'context'].includes(command) || command?.startsWith('statusline-')) throw new Error(HELP);
   if (command === 'use') return useCommand(command, rest, options);
+  if (command === 'catalog') return catalog.command(rest);
   if (command === 'graph') {
     const graph = require('./graph');
     const [kind, ...names] = rest;

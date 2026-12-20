@@ -165,6 +165,20 @@ before billing beyond the allowance.
 your account lacks. A manual `quota-boss use <model-id> on|off` always wins. Copilot and JetBrains AI have no list command: turn
 their pinned models on with `quota-boss use <model-id> on` if your plan includes them.
 
+## Catalog
+
+A new model your CLI lists can get a provisional entry before the next release rates it: scores from public
+benchmarks (at most 7.5), a price and a rated table model it copies everything else from. It runs only when your own CLI
+lists it as included (checked within the last 8 days), its provider is on and Quota Boss may turn on new models of
+that provider by itself (Codex, and free Kilo models). It gets trial work on small and normal jobs, never critical work, and never becomes the
+boss. `quota-boss use <id> off` turns it off; `on` cannot force one that is not eligible.
+
+Entries ship in `data/provisional.json`. Once a week Quota Boss also downloads `catalog.json` from the `catalog` branch
+on GitHub, in the background, and uses it only when its Ed25519 signature, dates and sequence check out. The download
+shows your IP address to GitHub; nothing else is sent. Opt out with `quota-boss catalog off` or the environment
+variable `QUOTA_BOSS_NO_CATALOG=1`; then only the shipped entries count. `quota-boss catalog` shows the set in use and
+why each entry is active or not, and `quota-boss catalog refresh` checks right away.
+
 ## Sources
 
 - [Codex models](https://learn.chatgpt.com/docs/models) and [Codex pricing](https://learn.chatgpt.com/docs/pricing)

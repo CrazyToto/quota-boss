@@ -224,8 +224,12 @@ function refresh({ config = lib.loadConfig(undefined, { use: false, tolerant: tr
       const rows = compare(id, listed, config);
       const detected = lister.reportOnly ? { on: [], off: [] } : planState(id, listed, plan, config, rows);
       const names = families(rows.unknownIncluded).sort().slice(0, 50);
-      if (!detected && !names.length && !before.new?.length) continue;
-      const state = { ...(detected ?? before), new: names };
+      if (!detected && !names.length && !before.new?.length) {
+        // Nothing new to keep, but a stored entry records that this listing succeeded and lists no new model now.
+        if (Object.hasOwn(old.providers, id)) next[id] = { ...before, newIds: [], listedAt: now };
+        continue;
+      }
+      const state = { ...(detected ?? before), new: names, newIds: [...new Set(rows.unknownIncluded)].sort().slice(0, 200), listedAt: now };
       const on = state.on.filter(model => !before.on.includes(model)), off = state.off.filter(model => !before.off.includes(model));
       const added = names.filter(name => !before.new?.includes(name));
       if (on.length || off.length || added.length || !lister.reportOnly && before.plan !== state.plan)
