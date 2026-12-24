@@ -4,6 +4,10 @@ This format follows Keep a Changelog, and the project uses Semantic Versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- The OpenRouter free preset uses Flint v1.1, because OpenRouter retired the free Flint v1.0.
+
 ## [0.6.0] - 2026-12-21
 
 ### Changed
