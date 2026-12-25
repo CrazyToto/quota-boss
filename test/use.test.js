@@ -256,6 +256,10 @@ test.describe('use', () => {
   });
 
   test('boss model stays available for a full self table, while host-pool disabling keeps existing behavior', () => {
+    // Keep self competitive so the test exercises switches independently of shipped prices.
+    const models = structuredClone(lib.loadConfig().models);
+    models.models['claude-opus-5-5'].cost = 0.01;
+    lib.writeJson(userFile('models'), models);
     lib.writeState({ bossModel: 'claude-opus-5-5' });
     lib.saveProject(project, { enabled: true, host: 'claude-code' });
     const others = Object.keys(lib.loadConfig().providers.providers).filter(id => id !== 'claude');

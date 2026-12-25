@@ -19,7 +19,7 @@
   ],
   "inputs": {
     "evidence": 217,
-    "sha256": "4f3861b928cf9eeae0c391cb7b408b150eab89ebb2756ce70f51b40861cddb01",
+    "sha256": "cb5c336a9966e16fd4887d37a28f54ef54c99928361113521fb5ef467342f1e9",
     "units": 14
   },
   "models": {
@@ -378,7 +378,13 @@
         "research": "high",
         "review": "high"
       },
-      "cost": null,
+      "cost": {
+        "max": 0.556376,
+        "min": 0.154599,
+        "pairs": 3,
+        "ratio": 0.189911,
+        "value": 1.9
+      },
       "effortCost": null,
       "evidence": {
         "architecture": [
@@ -542,7 +548,13 @@
         "research": "high",
         "review": "high"
       },
-      "cost": null,
+      "cost": {
+        "max": 0.254147,
+        "min": 0.116578,
+        "pairs": 3,
+        "ratio": 0.13724,
+        "value": 1.37
+      },
       "effortCost": null,
       "evidence": {
         "architecture": [

@@ -97,7 +97,7 @@ function validate(input, options) {
   const scoreFields = {
     referenceModels: ['models'], oldVersionFactor: ['value'], effortPreference: ['order'], thetaRidge: ['value'],
     lambdaK: ['value'], bootstrap: ['samples', 'seed'], confidence: ['high', 'medium'], traitBonus: ['specialty', 'cap'],
-    costReference: ['pools', 'minPairs'], planFactor: ['factors']
+    costReference: ['pools', 'minPairs', 'maxFallbackSpread'], planFactor: ['factors']
   };
   const policy = record(config.policy, policyAt, ['runnerWeights', 'halfLifeDays', 'staleDays', ...Object.keys(scoreFields)], ['scoreMap', 'replayIntercept']);
   const weights = record(policy.runnerWeights, policyAt + '.runnerWeights', weightedRunners);
@@ -156,6 +156,7 @@ function validate(input, options) {
   }
   for (const key of ['specialty', 'cap']) check(at('traitBonus'), key, nonnegative(scorePolicy.traitBonus[key]), 'a non-negative number');
   check(at('costReference'), 'minPairs', positiveInteger(scorePolicy.costReference.minPairs), 'a positive integer');
+  check(at('costReference'), 'maxFallbackSpread', Number.isFinite(scorePolicy.costReference.maxFallbackSpread) && scorePolicy.costReference.maxFallbackSpread >= 1, 'a number of at least 1');
   entries(scorePolicy.costReference.pools, at('costReference.pools'), (id, location, pool) => {
     if (reference(location, 'catalog model', id, catalogModels)) {
       const routes = catalogModels[id]?.routes;

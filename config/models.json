@@ -51,7 +51,7 @@
       "pool": "claude",
       "label": "Opus 5.6",
       "agentModel": "opus",
-      "cost": 10,
+      "cost": 1.9,
       "efforts": [
         "low",
         "medium",
@@ -91,7 +91,7 @@
       "pool": "claude",
       "label": "Sonnet 5.6",
       "agentModel": "sonnet",
-      "cost": 5,
+      "cost": 1.37,
       "efforts": [
         "low",
         "medium",

@@ -97,13 +97,16 @@ function collectUnits(input, today) {
         model, id: row.id, independent: row.runner === 'independent',
         y: transform(row.value, benchmark), w: weight(row, benchmark, policy, today, row.ownHarness)
       });
-      const priced = candidates.filter(item => item.effort !== undefined && item.costPerTask !== undefined)
+      // A price without an effort is the board's default setting; it pairs only with another default price.
+      const priced = candidates.filter(item => item.costPerTask !== undefined)
         .sort((a, b) => harnessFirst(a, b) || recent(a, b));
-      const efforts = groupBy(priced, item => item.effort);
+      const efforts = groupBy(priced, item => item.effort ?? DEFAULT_EFFORT);
       prices.set(model, new Map([...efforts].map(([effort, entries]) => [effort, entries[0].costPerTask])));
     }
     const family = benchmark.group ? 'group/' + benchmark.group : 'benchmark/' + benchmarkId;
-    units.push({ unit, benchmark, family, observations, prices });
+    // Position in the benchmark's declared versions, so 5.10 counts as newer than 5.9; -1 when none are declared.
+    const versionRank = Array.isArray(benchmark.versions) ? benchmark.versions.indexOf(lines[0].version) : -1;
+    units.push({ unit, benchmark, benchmarkId, family, versionRank, observations, prices });
   }
   return { units, dropped, rank };
 }
@@ -298,6 +301,9 @@ function median(values) {
 // null for an effort the router has no curve for, so no price at that effort is converted.
 // A measured max curve is used as measured: the goal is the true medium price. That the router prices max as xhigh
 // (and apply-scores adopts no max level) is a router approximation, not a reason to convert prices wrongly.
+// The price key for a result that names no effort (a board's default setting).
+const DEFAULT_EFFORT = '(default)';
+
 function curveAt(input, curves, model, route, effort) {
   if (effort === 'medium') return 1;
   const level = effort === 'max' ? 'xhigh' : effort;
@@ -317,16 +323,37 @@ function costFor(units, input, model, route, rank, curves) {
   if (!reference || reference === model) return null;
   const refRoute = Object.keys(input.catalog.models[reference].routes).find(id => input.table.models[id].pool === pool);
   const curve = effort => [curveAt(input, curves, model, route, effort), curveAt(input, curves, reference, refRoute, effort)];
-  const ratios = [];
+  // Prices at a named effort come first. Board-default prices (no effort named) fill in only when a model has too few
+  // named pairs, so a new model is priced from the boards that rate it without moving the prices of rated models.
+  const named = [], namedFamilies = new Set(), defaults = new Map();
   for (const unit of units) {
     const refPrices = unit.prices.get(reference);
     const prices = unit.prices.get(model);
     if (!refPrices || !prices) continue;
-    const effort = [...prices.keys()].filter(key => refPrices.has(key) && curve(key).every(value => value > 0))
+    const effort = [...prices.keys()].filter(key => key !== DEFAULT_EFFORT && refPrices.has(key) && curve(key).every(value => value > 0))
       .sort((a, b) => Number(b === 'medium') - Number(a === 'medium') || rank(a) - rank(b) || compare(a, b))[0];
-    if (effort === undefined) continue;
-    const [own, theirs] = curve(effort);
-    ratios.push(priceRatio(prices.get(effort), refPrices.get(effort), unit.unit) * theirs / own);
+    if (effort !== undefined) {
+      const [own, theirs] = curve(effort);
+      named.push(priceRatio(prices.get(effort), refPrices.get(effort), unit.unit) * theirs / own);
+      namedFamilies.add(unit.family);
+    } else if (prices.has(DEFAULT_EFFORT) && refPrices.get(DEFAULT_EFFORT) > 0) {
+      // One default pair per benchmark family, so a run listed under two versions or two boards counts once. The choice
+      // is a fixed order: benchmark id first, then its newest declared version (versions compare only within one benchmark).
+      const seen = defaults.get(unit.family);
+      const candidate = { benchmarkId: unit.benchmarkId ?? '', versionRank: unit.versionRank ?? -1, unit: unit.unit,
+        own: prices.get(DEFAULT_EFFORT), ref: refPrices.get(DEFAULT_EFFORT) };
+      const before = (a, b) => compare(a.benchmarkId, b.benchmarkId) || b.versionRank - a.versionRank || compare(b.unit, a.unit);
+      if (!seen || before(candidate, seen) < 0) defaults.set(unit.family, candidate);
+    }
+  }
+  let ratios = named;
+  if (named.length < costReference.minPairs) {
+    // A benchmark that already gave a named pair adds no default pair. Defaults assume both models ran the board's
+    // default setting; when the estimates disagree by more than maxFallbackSpread, the cost is left as it is.
+    const extra = [...defaults].filter(([family]) => !namedFamilies.has(family)).map(([, d]) => d.own / d.ref);
+    ratios = [...named, ...extra];
+    const spread = Math.max(...ratios) / Math.min(...ratios);
+    if (extra.length && ratios.length >= costReference.minPairs && !(spread <= (costReference.maxFallbackSpread ?? 4))) return null;
   }
   if (ratios.length < costReference.minPairs) return null;
   const ratio = median(ratios);
@@ -347,7 +374,7 @@ function effortCostFor(units, model) {
     const prices = unit.prices.get(model);
     if (!prices?.has('medium')) continue;
     for (const [effort, price] of prices) {
-      if (effort === 'medium') continue;
+      if (effort === 'medium' || effort === DEFAULT_EFFORT) continue;
       if (!byEffort.has(effort)) byEffort.set(effort, []);
       byEffort.get(effort).push(priceRatio(price, prices.get('medium'), unit.unit));
     }

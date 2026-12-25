@@ -148,11 +148,19 @@ test('score policies require reasons and validate their values', () => {
     thetaRidge: { value: -1 }, lambdaK: { value: 0 }, bootstrap: { samples: 1.5, seed: -1 },
     confidence: { high: { maxSd: -1, minIndependent: 0 }, medium: { maxSd: '1' } },
     scoreMap: { default: { center: Infinity, slope: '2' }, categories: {}, reason: 'Fit' }, traitBonus: { cap: null },
-    costReference: { pools: { pool: 'model' }, minPairs: 0 }, planFactor: { factors: { route: -1 } }
+    costReference: { pools: { pool: 'model' }, minPairs: 0, maxFallbackSpread: 0.5 }, planFactor: { factors: { route: -1 } }
   };
   for (const [field, fields] of Object.entries(bad)) {
     policy[field] = { ...policy[field], ...fields };
     invalid(input, new RegExp('policy\\.' + field));
+  }
+});
+
+test('maxFallbackSpread must be a finite number of at least 1', () => {
+  for (const value of [0.5, Infinity, '4', undefined]) {
+    const input = fixture();
+    input.benchmarks.policy.costReference.maxFallbackSpread = value;
+    invalid(input, /costReference: maxFallbackSpread must be a number of at least 1/);
   }
 });
 

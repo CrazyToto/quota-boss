@@ -35,9 +35,14 @@ test('omitted, undefined, null and invalid size preserve routing without gate fi
 });
 
 test('calibrated Claude boss keeps small and medium normal implementation and delegates large to Codex', () => {
+  // Pin competitive prices so this test isolates the calibrated handover gate.
+  const models = structuredClone(registry);
+  models.models['claude-opus-5-6'].cost = 10;
+  models.models['claude-sonnet-5-6'].cost = 5;
+  models.models['gpt-6-sol'].cost = 6.5;
   // The saving-mode benchmark found no Claude saving on medium jobs; large jobs saved about 33%.
   for (const limits of [{}, savingParams.limits]) for (const size of ['small', 'medium', 'large']) {
-    const result = route({ ...savingParams, limits, size });
+    const result = route({ ...savingParams, models, limits, size });
     const winner = result.rows.find(c => c.tier === 'normal' && c.category === 'implementation');
     assert.equal(winner.model, size === 'large' ? 'gpt-6.2-sol' : 'claude-opus-5-5');
     if (size !== 'large') {

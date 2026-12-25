@@ -4,6 +4,12 @@ This format follows Keep a Changelog, and the project uses Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-25
+
+### Changed
+
+- Opus 5.6 and Sonnet 5.6 now have costs from benchmark prices, not placeholders, so the table hands them more work. When a new model has too few prices at a named effort, the board's default price fills in, and only while all estimates agree within 4x.
+
 ## [0.6.1] - 2026-12-25
 
 ### Added

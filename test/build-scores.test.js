@@ -219,7 +219,6 @@ test('cost pairs use explicit matching effort, harness-based price selection, me
     price('one', 'beta', 'low', 1),
     price('two', 'alpha', 'high', 20), price('two', 'beta', 'high', 12),
     price('two', 'beta', 'medium', 4),
-    price('three', 'alpha', undefined, 1), price('three', 'beta', undefined, 20),
     price('three', 'alpha', 'minimal', 1), price('three', 'beta', 'minimal', 20), row('gamma', 'three', 0.5)
   ]);
   const { units, rank } = collectUnits(input, today);
@@ -239,6 +238,109 @@ test('cost pairs use explicit matching effort, harness-based price selection, me
   assert.equal(costFor(units, input, 'beta', 'beta', rank, none).max, 1.2);
   input.benchmarks.policy.costReference.minPairs = 3;
   assert.equal(costFor(units, input, 'beta', 'beta', rank, none), null);
+});
+
+test('cost falls back to board-default prices (no effort named) only when named pairs are too few', () => {
+  const input = fixture();
+  const price = (unit, model, effort, costPerTask) => row(model, unit, 0.5, {
+    id: [unit, model, effort ?? 'unspecified'].join('/'), effort, costPerTask
+  });
+  input.evidenceText += jsonl([
+    // Unit one: both default, ratio 0.2. Unit two: default and medium both shared, medium wins (0.5, not 0.9).
+    price('one', 'alpha', undefined, 10), price('one', 'beta', undefined, 2),
+    price('two', 'alpha', undefined, 10), price('two', 'beta', undefined, 9),
+    price('two', 'alpha', 'medium', 4), price('two', 'beta', 'medium', 2),
+    // Unit three: a default price never pairs with a named effort.
+    price('three', 'alpha', undefined, 10), price('three', 'beta', 'high', 1)
+  ]);
+  const { units, rank } = collectUnits(input, today);
+  const none = new Map();
+  const cost = costFor(units, input, 'beta', 'beta', rank, none);
+  assert.equal(cost.pairs, 2);
+  assert.equal(cost.min, 0.2);
+  assert.equal(cost.max, 0.5);
+  // A default price is no effort level: it never becomes an effort curve.
+  assert.equal(effortCostFor(units, 'beta'), null);
+  // Enough named pairs: default prices stay out, so rated models keep their named-effort price.
+  input.benchmarks.policy.costReference.minPairs = 1;
+  assert.deepEqual(costFor(units, input, 'beta', 'beta', rank, none), { value: 10, ratio: 0.5, pairs: 1, min: 0.5, max: 0.5 });
+  input.benchmarks.policy.costReference.minPairs = 3;
+  assert.equal(costFor(units, input, 'beta', 'beta', rank, none), null);
+});
+
+test('cost fallback: no second pair from a named benchmark, a zero default baseline is skipped, wide spread keeps the cost', () => {
+  const input = fixture();
+  const price = (unit, model, effort, costPerTask) => row(model, unit, 0.5, {
+    id: [unit, model, effort ?? 'unspecified'].join('/'), effort, costPerTask
+  });
+  input.evidenceText += jsonl([
+    // Unit one gives a named pair (0.5); its default prices (ratio 0.1) must not add a second pair.
+    price('one', 'alpha', 'medium', 4), price('one', 'beta', 'medium', 2),
+    price('one', 'alpha', undefined, 10), price('one', 'beta', undefined, 1),
+    // Unit two: a zero default baseline is no pair and no error.
+    price('two', 'alpha', undefined, 0), price('two', 'beta', undefined, 3)
+  ]);
+  let { units, rank } = collectUnits(input, today);
+  const none = new Map();
+  assert.equal(costFor(units, input, 'beta', 'beta', rank, none), null);
+  // Unit three adds a default pair of 3: 0.5 and 3 disagree by 6x, more than maxFallbackSpread 4.
+  input.evidenceText += jsonl([price('three', 'alpha', undefined, 1), price('three', 'beta', undefined, 3), row('gamma', 'three', 0.5)]);
+  ({ units, rank } = collectUnits(input, today));
+  assert.equal(costFor(units, input, 'beta', 'beta', rank, none), null);
+  input.benchmarks.policy.costReference.maxFallbackSpread = 8;
+  assert.deepEqual(costFor(units, input, 'beta', 'beta', rank, none), { value: 35, ratio: 1.75, pairs: 2, min: 0.5, max: 3 });
+});
+
+test('cost fallback takes the newest declared version, skips other versions of a named benchmark, and works from defaults alone', () => {
+  const input = fixture();
+  input.benchmarks.benchmarks.three.versions = ['5.9', '5.10'];
+  const price = (unit, version, model, effort, costPerTask) => row(model, unit, 0.5, {
+    id: [unit, version, model, effort ?? 'unspecified'].join('/'), version, effort, costPerTask
+  });
+  const three = (version, alpha, beta) => [price('three', version, 'alpha', undefined, alpha), price('three', version, 'beta', undefined, beta),
+    row('gamma', 'three', 0.5, { id: 'three/' + version + '/gamma', version })];
+  input.evidenceText += jsonl([
+    // Defaults only: unit two gives 0.4; benchmark three gives 0.3 at 5.9 and 0.4 at 5.10, and 5.10 is newer.
+    price('two', '2', 'alpha', undefined, 10), price('two', '2', 'beta', undefined, 4),
+    ...three('5.9', 10, 3), ...three('5.10', 10, 4)
+  ]);
+  let { units, rank } = collectUnits(input, today);
+  const none = new Map();
+  assert.deepEqual(costFor(units, input, 'beta', 'beta', rank, none), { value: 8, ratio: 0.4, pairs: 2, min: 0.4, max: 0.4 });
+  // A named pair in version 2 of unit one keeps the default price of its version 1 out (ratio 0.1 would widen the spread).
+  input.evidenceText += jsonl([
+    price('one', '2', 'alpha', 'medium', 4), price('one', '2', 'beta', 'medium', 2),
+    price('one', '1', 'alpha', undefined, 10), price('one', '1', 'beta', undefined, 1),
+    row('gamma', 'one', 0.5, { id: 'one/1/gamma', version: '1' })
+  ]);
+  input.benchmarks.policy.costReference.minPairs = 3;
+  ({ units, rank } = collectUnits(input, today));
+  const cost = costFor(units, input, 'beta', 'beta', rank, none);
+  assert.deepEqual([cost.pairs, cost.min, cost.max], [3, 0.4, 0.5]);
+});
+
+test('cost fallback: one default per group in a fixed order, unused old versions change nothing, a zero price is no estimate', () => {
+  const input = fixture();
+  input.benchmarks.benchmarks.two.group = 'shared';
+  input.benchmarks.benchmarks.three.group = 'shared';
+  const price = (unit, model, costPerTask) => row(model, unit, 0.5, { id: [unit, model].join('/'), costPerTask });
+  input.evidenceText += jsonl([
+    price('one', 'alpha', 10), price('one', 'beta', 5),
+    price('two', 'alpha', 10), price('two', 'beta', 4),
+    price('three', 'alpha', 10), price('three', 'beta', 3), row('gamma', 'three', 0.5)
+  ]);
+  const none = new Map();
+  const run = () => { const { units, rank } = collectUnits(input, today); return costFor(units, input, 'beta', 'beta', rank, none); };
+  // Group 'shared' gives one default, from benchmark 'three' (0.3, first by id); 'one' gives 0.5.
+  const expected = { value: 8, ratio: 0.4, pairs: 2, min: 0.3, max: 0.5 };
+  assert.deepEqual(run(), expected);
+  input.benchmarks.benchmarks.three.versions = ['0.1', '0.2', '1', '2'];
+  assert.deepEqual(run(), expected);
+  // A zero default price makes the spread infinite: no estimate, the cost stays as it is.
+  const zero = fixture();
+  zero.evidenceText += jsonl([price('one', 'alpha', 10), price('one', 'beta', 0), price('two', 'alpha', 10), price('two', 'beta', 4)]);
+  const { units, rank } = collectUnits(zero, today);
+  assert.equal(costFor(units, zero, 'beta', 'beta', rank, none), null);
 });
 
 test('effort curves for cost: medium is one, measured first, router curve with max read as xhigh, none for other levels', () => {

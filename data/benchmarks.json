@@ -73,7 +73,8 @@
         "antigravity": "gemini-4-argon"
       },
       "minPairs": 2,
-      "reason": "Ratios only inside one pool; plan quota is not list price."
+      "maxFallbackSpread": 4,
+      "reason": "Ratios only inside one pool; plan quota is not list price. Board-default prices (no effort named) count only when a model has fewer than minPairs named pairs, and only while all its ratios agree within maxFallbackSpread."
     },
     "planFactor": {
       "factors": {

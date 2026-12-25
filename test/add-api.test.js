@@ -314,8 +314,13 @@ test('route marks the trial it offers in the ledger, so a later trivial fail cou
   const dir = inIsolatedHome(t);
   const free = BUILTIN_PROVIDERS.providers['kilo-free'];
   save(dir, 'providers', { providers: { tryme: { ...free, custom: true, enabled: true, trainsOnData: false, cli: { command: 'node', args: ['{prompt}'] } } } });
+  const models = structuredClone(loadConfig().models);
+  // Pin competing prices so the ledger test retains its paid-baseline trial regardless of shipped prices.
+  models.models['claude-opus-5-6'].cost = 10;
+  models.models['claude-sonnet-5-6'].cost = 5;
+  models.models['gpt-6-sol'].cost = 6.5;
   // A cheap paid route wins clearly whatever this machine's Codex quota is, so Try gets the job only as a trial.
-  save(dir, 'models', { models: { trym: { pool: 'tryme', label: 'Try', cost: 0, scores: { mechanical: 6 } },
+  save(dir, 'models', { ...models, models: { ...models.models, trym: { pool: 'tryme', label: 'Try', cost: 0, scores: { mechanical: 6 } },
     cheap: { pool: 'codex', label: 'Cheap', cost: 0.2, scores: { mechanical: 7.5 } } } });
   const lib = require('../scripts/lib');
   assert.match(run(['route', '--explain', 'mechanical', 'trivial']), /Try .*won: free trial/);

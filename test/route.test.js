@@ -246,6 +246,9 @@ test('an unrated successor inherits its predecessor scores until logged results 
 
 test('a Codex model missing from the Codex model cache while its family is listed is not routed', () => {
   const config = lib.loadConfig();
+  // Keep the cache probe competitive independently of shipped benchmark prices.
+  config.models = structuredClone(config.models);
+  config.models.models['gpt-6.2-sol'].cost = 0.01;
   const used = models => route({ ...config, limits: limits(10, 10, 0, 0), codexModels: models }).rows.map(row => row.model);
   const older = Object.entries(config.models.models).filter(([, m]) => m.pool === 'codex').map(([id, m]) => m.cliModel || id).filter(id => !id.startsWith('gpt-6.2'));
   assert.ok(used(older).every(model => !model.startsWith('gpt-6.2')));
@@ -657,9 +660,10 @@ test('the shipped registry keeps real prices and sends ordinary work to a capabl
   const boss = route({ models: registry, host: 'codex', bossModel: 'gpt-6-astra', limits: limits(0, 0, 0, 0) });
   assert.notEqual(select(boss, 'normal', 'implementation').model, 'gpt-6-astra');
   assert.notEqual(select(route({ models: registry, limits: limits(0, 0, 0, 0) }), 'normal', 'implementation').model, 'gpt-6-luna');
-  // GPT-6.2 Sol wins ordinary implementation over Sonnet 5.6 at its price fallback plus a fresh Claude CLI session.
-  const ordinary = select(boss, 'normal', 'implementation');
-  assert.deepEqual([ordinary.model, ordinary.via], ['gpt-6.2-sol', 'codex-subagent']);
+  // With the Claude CLI installed, Sonnet 5.6's benchmark price wins ordinary implementation for a Codex boss.
+  const withClaude = route({ models: registry, host: 'codex', bossModel: 'gpt-6-astra', limits: limits(0, 0, 0, 0), findExecutable: () => process.execPath });
+  const ordinary = select(withClaude, 'normal', 'implementation');
+  assert.deepEqual([ordinary.model, ordinary.via], ['claude-sonnet-5-6', 'claude-worker']);
   // Without the Claude CLI or with Claude turned off, the same work stays on the Codex plan as a subagent.
   const { BUILTIN_PROVIDERS } = require('../scripts/lib');
   const noClaude = { ...BUILTIN_PROVIDERS, providers: { ...BUILTIN_PROVIDERS.providers, claude: { ...BUILTIN_PROVIDERS.providers.claude, enabled: false } } };
@@ -919,7 +923,11 @@ test('a CLI worker whose executable is missing never wins a route', () => {
 });
 
 test('Claude 5.6 aliases route current workers while exact 5.5 bosses remain self', () => {
-  const models = require('../config/models.json');
+  const models = structuredClone(require('../config/models.json'));
+  // Stable competitive prices keep self-identity assertions independent of the shipped price table.
+  models.models['claude-opus-5-6'].cost = 10;
+  models.models['claude-sonnet-5-6'].cost = 5;
+  models.models['gpt-6-sol'].cost = 6.5;
   const thresholds = require('../config/thresholds.json');
   const ids = ['claude-opus-5-6', 'claude-sonnet-5-6'];
   const limits = () => ({ claude: { five_hour: { used_percentage: 0 }, seven_day: { used_percentage: 0 } }, codex: { primary: { used_percent: 0 }, secondary: { used_percent: 0 } } });
