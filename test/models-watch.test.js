@@ -55,7 +55,7 @@ test('CLI emits valid evidence only with --aa', () => {
   assert.equal(JSON.parse(rows[0]).checked, today);
   const read = file => fs.readFileSync(path.join(__dirname, '../data', file), 'utf8');
   const evidenceText = read('evidence.jsonl').trimEnd() + '\n' + rows.join('\n') + '\n';
-  assert.deepEqual(validate({ catalog, benchmarks, table, evidenceText, traitsText: read('traits.jsonl') }, { today }).errors, []);
+  assert.deepEqual(validate({ catalog, benchmarks, table, evidenceText, traitsText: read('traits.jsonl') }, { today: require('../data/scores.generated.json').today }).errors, []);
 });
 
 test('CLI rejects unreadable or invalid lists and invalid dates', () => {
@@ -66,7 +66,7 @@ test('CLI rejects unreadable or invalid lists and invalid dates', () => {
 });
 
 test('empty watch has zero findings', () => {
-  assert.match(format(check({ dev: {}, today })), /^Models watch: 0 findings\n/);
+  assert.match(format(check({ dev: {}, models: {}, routing: {}, today })), /^Models watch: 0 findings\n/);
 });
 
 test('caps long names and finds newer models from the routing table', () => {

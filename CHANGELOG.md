@@ -4,6 +4,17 @@ This format follows Keep a Changelog, and the project uses Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-25
+
+### Added
+
+- Claude Opus 5.6 and Sonnet 5.6, rated from Vals, Epoch, Arena and Artificial Analysis. Needs Claude Code 2.1.358 or later, where the `opus` and `sonnet` aliases run 5.6.
+- `route --host claude-code|codex|generic` shows the table for another host.
+
+### Changed
+
+- Opus 5.5 and Sonnet 5.5 are no longer offered as Claude Code workers: the `opus` and `sonnet` aliases now run 5.6. Exact 5.5 boss sessions remain available as `self`.
+
 ### Fixed
 
 - The OpenRouter free preset uses Flint v1.1, because OpenRouter retired the free Flint v1.0.

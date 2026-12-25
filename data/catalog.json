@@ -20,6 +20,18 @@
       "routes": { "claude-fable-5-2": "claude-code" },
       "aliases": { "vals": ["Claude Fable 5.2"], "swe-rebench": ["Fable 5.2"], "artificial-analysis": ["Claude Fable 5.2"], "epoch": ["Claude Fable 5.2"], "arena": ["Claude Fable 5.2"], "cognition": ["Claude Fable 5.2", "Fable 5.2"] }
     },
+    "claude-opus-5-6": {
+      "vendor": "anthropic",
+      "released": "2026-12-21",
+      "routes": { "claude-opus-5-6": "claude-code" },
+      "aliases": { "vals": ["Claude Opus 5.6"], "swe-rebench": ["Opus 5.6"], "artificial-analysis": ["Claude Opus 5.6"], "epoch": ["Claude Opus 5.6"], "arena": ["Claude Opus 5.6"], "cognition": ["Claude Opus 5.6","Opus 5.6"], "models.dev": ["anthropic/claude-opus-5-6"], "openrouter": ["anthropic/claude-opus-5.6"] }
+    },
+    "claude-sonnet-5-6": {
+      "vendor": "anthropic",
+      "released": "2026-12-21",
+      "routes": { "claude-sonnet-5-6": "claude-code" },
+      "aliases": { "vals": ["Claude Sonnet 5.6"], "scale-labs": ["Claude Sonnet 5.6"], "artificial-analysis": ["Claude Sonnet 5.6"], "epoch": ["Claude Sonnet 5.6"], "arena": ["Claude Sonnet 5.6"], "cognition": ["Claude Sonnet 5.6","Sonnet 5.6"], "models.dev": ["anthropic/claude-sonnet-5-6"], "openrouter": ["anthropic/claude-sonnet-5.6"] }
+    },
     "claude-opus-5-5": {
       "vendor": "anthropic",
       "released": "2026-09-22",

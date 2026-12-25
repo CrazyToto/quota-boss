@@ -24,7 +24,7 @@ const candidate = (input, tier = 'trivial') => route(input).candidates.find(c =>
 const wins = (input, tier) => route(input).rows.some(c => c.model === 'tiny' && c.tier === tier);
 
 test('shipped capabilities are documented, with a source for every claim', () => {
-  const documented = { 'claude-fable-5-2': 1000000, 'claude-opus-5-5': 1000000, 'claude-sonnet-5-5': 1000000, 'claude-haiku-5-5': 1000000,
+  const documented = { 'claude-fable-5-2': 1000000, 'claude-opus-5-5': 1000000, 'claude-opus-5-6': 1000000, 'claude-sonnet-5-6': 1000000, 'claude-sonnet-5-5': 1000000, 'claude-haiku-5-5': 1000000,
     'gpt-6.3-astra': 272000, 'gpt-6.2-astra': 272000, 'gpt-6.2-sol': 500000, 'gpt-6.1-sol': 500000, 'grok-4.7': 500000, 'gemini-4-argon': 1000000, 'gemini-media-3.8-flash': 1048576, 'devin-swe-2-flash': 262144 };
   for (const [id, model] of Object.entries(shipped.models)) {
     assert.equal(model.contextTokens, documented[id], id);
@@ -146,7 +146,7 @@ test('metadata leaves ordinary core tables unchanged, explain shows effective in
   const models = structuredClone(shipped);
   for (const model of Object.values(models.models)) { delete model.inputs; delete model.capabilitySource; }
   assert.equal(formatTable(route({ models })), formatTable(route({ models: shipped })));
-  assert.match(formatExplain(route({ models: shipped })), /Opus 5.5[^\n]*inputs=text,image,pdf/);
+  assert.match(formatExplain(route({ models: shipped })), /Opus 5.6[^\n]*inputs=text,image,pdf/);
   assert.match(formatExplain(route(fixture())), /inputs=text/);
 });
 

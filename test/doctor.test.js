@@ -83,9 +83,9 @@ test('doctor names invalid JSON and semantic config files, and counts one config
 test('doctor reports the same unknown boss assumption as route', t => {
   const f = fixture(t, 'claude-code');
   lib.writeJson(path.join(lib.getPaths().quotaBossHome, 'config', 'providers.json'), { providers: { claude: { enabled: true }, codex: { enabled: false } } });
-  lib.writeJson(lib.getPaths().stateFile, { bossModel: 'claude-opus-5-6' });
+  lib.writeJson(lib.getPaths().stateFile, { bossModel: 'claude-opus-5-7' });
   const before = snapshot(f.root), output = f.run();
-  assert.match(output, /Problem: boss model claude-opus-5-6 is not in the registry; routing assumes Opus 5.5\. Fix: add it to config\/models.json to route exactly\./);
+  assert.match(output, /Problem: boss model claude-opus-5-7 is not in the registry; routing assumes Opus 5.6\. Fix: add it to config\/models.json to route exactly\./);
   assert.deepEqual(snapshot(f.root), before);
   checkCount(output);
 });

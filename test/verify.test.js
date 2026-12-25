@@ -137,7 +137,7 @@ test('--log records pass and fail once per real run, resolves table labels and n
   r=run(['--log','claude-opus-5-5','implementation','normal']);
   assert.match(r.stdout,/Reused:/); assert.doesNotMatch(r.stdout,/Feedback/); assert.equal(lines().length,1);
   r=run(['--fresh','--log','opus','normal','implementation']);
-  assert.match(r.stdout,/Feedback recorded: claude-opus-5-5 pass./); assert.deepEqual([lines().at(-1).category,lines().at(-1).tier],['implementation','normal']);
+  assert.match(r.stdout,/Feedback recorded: claude-opus-5-6 pass\./); assert.deepEqual([lines().at(-1).model,lines().at(-1).category,lines().at(-1).tier],['claude-opus-5-6','implementation','normal']);
   r=run(['--fresh','--log','gpt-6.1-sol','implementation','normal','--effort','high'],f.command,{FAIL_VERIFY:'1'});
   assert.equal(r.status,7); assert.match(r.stdout,/Feedback recorded: gpt-6\.1-sol fail\./);
   assert.deepEqual(lines().at(-1).effort,'high'); assert.equal(lines().at(-1).result,'fail');
@@ -150,8 +150,8 @@ test('--log records a reused pass once when the first run had no --log (a worker
   const lines=()=>fs.existsSync(outcomes)?fs.readFileSync(outcomes,'utf8').trim().split('\n').filter(Boolean):[];
   assert.equal(run([]).status,0); assert.equal(lines().length,0);
   let r=run(['--log','opus','implementation','normal']);
-  assert.equal(r.status,0,r.stderr); assert.match(r.stdout,/Reused:[^\n]*\n\[quota-boss\] Feedback recorded: claude-opus-5-5 pass\./);
-  assert.equal(lines().length,1); assert.equal(f.count(),1);
+  assert.equal(r.status,0,r.stderr); assert.match(r.stdout,/Reused:[^\n]*\n\[quota-boss\] Feedback recorded: claude-opus-5-6 pass\./);
+  assert.equal(lines().length,1); assert.equal(JSON.parse(lines()[0]).model,'claude-opus-5-6'); assert.equal(f.count(),1);
   r=run(['--log','opus','implementation','normal']);
   assert.match(r.stdout,/Reused:/); assert.doesNotMatch(r.stdout,/Feedback/); assert.equal(lines().length,1);
 });

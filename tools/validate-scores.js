@@ -232,7 +232,7 @@ function replay(log, tableVariants) {
 }
 
 function routeDiff(oldTable, newTable, context = {}) {
-  const hosts = { 'claude-code': 'claude-opus-5-5', codex: 'gpt-6.3-astra' };
+  const hosts = { 'claude-code': 'claude-opus-5-6', codex: 'gpt-6.3-astra' };
   // Every CLI counts as installed, so the diff depends on the two tables alone.
   const defaults = { profile: 'balanced', limits: {}, history: {}, outcomes: [], findExecutable: () => process.execPath };
   const oldEntries = tableEntries(oldTable);

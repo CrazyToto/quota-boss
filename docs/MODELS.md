@@ -1,6 +1,6 @@
 # Model data
 
-Last checked: 2026-12-19. Everything here goes stale quickly, so check the sources before you rely on a number.
+Last checked: 2026-12-25. Everything here goes stale quickly, so check the sources before you rely on a number.
 
 `config/models.json` holds three things per model. This file says where they come from.
 
@@ -9,6 +9,7 @@ Last checked: 2026-12-19. Everything here goes stale quickly, so check the sourc
 | `cost` | Plan usage of one typical job, with Opus 5.5 as 10. Built from benchmark cost per task (see below). |
 | `scores` | Quality from 0 to 10 per task category, built from public benchmarks (see below). `confidence` says how firm each is. |
 | `efforts` | The reasoning levels the router may pick. `minEffort` sets a floor. |
+| `selfOnly` | Optional. `true` keeps an exact boss model available as `self`, but excludes it from workers and assumed boss picks on every host. |
 | `plans` | Optional. `["paid"]` keeps a model off on a free or unknown plan, even when the provider lists it without a price. |
 
 ## Cost
@@ -27,15 +28,22 @@ List prices, USD per million tokens at the standard rate, and the resulting `cos
 | GPT-6.2 Astra | 8.00 | 0.40 | 40.00 | 16.9 |
 | GPT-6.3 Astra | 8.00 | 0.40 | 40.00 | 8.1 (list price as GPT-6.2 Astra, see below) |
 | Claude Fable 5.2 | 8.00 | 0.20 | 40.00 | 17.1 |
+| Claude Opus 5.6 | 4.00 | 0.20 | 20.00 | 10 (price fallback) |
 | Claude Opus 5.5 | 4.00 | 0.20 | 20.00 | 10 |
 | GPT-6 Sol | 2.00 | 0.20 | 10.00 | 6.5 |
 | GPT-6.2 Sol | 2.00 | 0.10 | 10.00 | 5 |
 | GPT-6.1 Sol | 2.00 | 0.10 | 10.00 | 3.7 |
+| Claude Sonnet 5.6 | 2.00 | 0.10 | 10.00 | 5 (price fallback) |
 | Claude Sonnet 5.5 | 2.00 | 0.10 | 10.00 | 3.2 |
 | GPT-6.1 Terra | 1.00 | 0.05 | 5.00 | 5.7 |
 | GPT-5.6 Luna | 0.20 | 0.02 | 1.20 | 0.68 |
 | GPT-6 Luna | 0.10 | 0.01 | 0.50 | 0.55 |
 | Claude Haiku 5.5 (from) | 0.10 | 0.01 | 0.50 | 1.6 |
+
+Claude Opus 5.6 and Sonnet 5.6 (released 2026-12-21) have the same input/output prices as 5.5. The build
+requires two paired benchmark units with explicit effort to adopt a cost; the supplied evidence does not meet that
+minimum yet. Their fallback uses the original price rule: Opus 5.5 is 10 on the same token mix, so Opus 5.6 is 10
+and Sonnet 5.6 is 5. Scores still come from the evidence pipeline.
 
 Subscriptions do not publish their weights, but Codex's stated limits follow the same ratios. Local messages per five hours on
 Plus: Astra 5-45, GPT-6.1 Sol 15-160, GPT-6.1 Terra 35-285, GPT-6 Luna 350-3,000.
@@ -66,6 +74,19 @@ source). It fits one ability per model and benchmark family, maps abilities to t
 and the router trusts it less. Before the table changes, `tools/validate-scores.js` predicts each benchmark from the others and
 replays logged outcomes with the old and the new table; the 2026-12-19 build ranks models better than the hand scores did. The
 logged outcomes put one global shift of +0.5 on the built scores. Logged outcomes then move the scores per user.
+
+The 2026-12-25 build adds Opus 5.6 and Sonnet 5.6 from [Vals Terminal-Bench 4.1](https://www.vals.ai/benchmarks/terminal-bench-4-1)
+(67.17% / 62.63%) and [Vibe Code Bench 1.1.1](https://www.vals.ai/benchmarks/vibe-code-v1-1-1) (80.47% / 83.29%),
+[Epoch ECI](https://epoch.ai/models/claude-opus-5-6) (175 / 169), [Arena WebDev](https://arena.ai/leaderboard/code/webdev)
+(Opus 1853), and [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) (intelligence index 62 / 57 at xhigh).
+The evidence also retains Anthropic launch results, with the usual vendor weight. The frozen fallback scores match 5.5;
+the generated scores and confidence come from the tools. Critical work now stays with an Opus 5.6 boss in all six
+categories at default effort with spare quota; normal choices still depend on job size and quota.
+
+Claude Code 2.1.358 maps Agent-tool aliases `opus` and `sonnet` to 5.6. The 5.5 Claude entries therefore have
+`selfOnly: true`: an exact 5.5 boss remains `self`, but no worker is offered under a misleading 5.5 name. A boss
+reported as `opus` resolves to Opus 5.6. The new entries also set `cliModel` to `opus` / `sonnet`, so the Codex-host
+`claude-worker` launches the same aliases through `claude -p`. Devin and JetBrains retain their 5.5 models.
 
 The table below is the older hand-collected view, kept because it shows the evidence per task type in one place. Public evidence per task type, collected on 2026-11-10 by web search and spot-checked at the source. Vendor numbers are
 the vendor's own runs; harness, effort and metric differ between rows, so compare within one benchmark only.
@@ -106,7 +127,8 @@ What follows from the 2026-12-19 table:
 ## Effort
 
 `low`, `medium`, `high` and `xhigh` are routable. Both vendors offer `max`, and Codex offers `ultra`. The router leaves those
-out because OpenAI says most tasks do not need them and Anthropic warns that `max` can overthink.
+out because OpenAI says most tasks do not need them and Anthropic warns that `max` can overthink. The CLI effort
+schema also accepts only low through xhigh, so the 5.6 entries follow 5.5; their `max` benchmark evidence is retained.
 
 The further a model is above a job, the less effort it gets (see [ROUTING.md](ROUTING.md)). OpenAI suggests starting GPT-6 Luna
 at high, which is its `minEffort`.
@@ -127,6 +149,13 @@ values, as cost against `medium`:
 | GPT-6.1 Sol | 0.85 (estimate) | 1.65 | 3.4 | 1489 and 9540 | 36 and 228 | 2026-11-10, two runs per level, an earlier scheduler task |
 | GPT-6.1 Terra | 0.95 | 1 | 1.45 | 1222 and 2641 | 30 and 56 | 2026-11-11, two runs per level |
 | GPT-6 Luna | 0.9 | 1.4 | 1.6 | 1721 and 3889 | 39 and 76 | 2026-11-11, two runs per level |
+
+Opus 5.6 and Sonnet 5.6 use the supplied AA cost-per-task curve from 2026-12-25, divided by medium and rounded
+to two decimals. Opus: $1.44 / $1.62 / $2.20 / $3.48 / $11.54 at low / medium / high / xhigh / max, giving
+`low` 0.89, `high` 1.36, `xhigh` 2.15. Sonnet: $0.56 / $0.74 / $1.42 / $2.84 / $7.96, giving 0.76, 1.92, 3.84.
+These are in `effortCostByModel` and the router fallback map. The build requires two benchmark units to adopt
+an effort curve; this single AA unit remains an explicit setting. Medium is 1, and the router prices an explicit
+boss `max` at `xhigh`, as for existing models; it never chooses `max` automatically.
 
 The strongest models react most: Fable 5.2, Opus 5.5 and GPT-6.1 Sol write five to six times the output at `xhigh` and take
 five to six times as long, while Sonnet 5.5 and GPT-6.1 Terra hardly change up to `high`. The values also count input tokens,

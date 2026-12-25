@@ -29,7 +29,7 @@ const USAGES = {
   'off': 'off [--project]',
   'status': 'status',
   'settings': 'settings',
-  'route': 'route [--explain] [--size small|medium|large] [--needs text,image,pdf,video,audio,image-gen,web-search] [--context <tokens>] [category] [tier]',
+  'route': 'route [--host claude-code|codex|generic] [--explain] [--size small|medium|large] [--needs text,image,pdf,video,audio,image-gen,web-search] [--context <tokens>] [category] [tier]',
   'use': 'use [<provider-id|model-id> on|off [--project] [--no-test]]',
   'providers': 'providers [guide|show <id> [--model <registry-model-id>]|test <id> [--model <registry-id>] [--effort <level>]|models <id>|report <id> [--model <registry-id>]]',
   'cap': 'cap <id> <fiveHour|daily|weekly|monthly> <1-100|off> [--project]',
@@ -402,9 +402,9 @@ function resolveModel(registry, name) {
   if (Object.hasOwn(registry, name)) return name;
   const ofProvider = Object.keys(registry).filter(id => registry[id]?.pool === name);
   if (ofProvider.length === 1) return ofProvider[0];
-  // The table shows labels such as "Opus 5.5" and Claude knows its alias "opus"; accept one that fits exactly one model.
+  // Exact labels still identify self-only models; shared worker aliases identify current models only.
   const word = text => String(text ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '');
-  const byLabel = word(name) ? Object.keys(registry).filter(id => [registry[id]?.label, registry[id]?.agentModel]
+  const byLabel = word(name) ? Object.keys(registry).filter(id => [registry[id]?.label, registry[id]?.selfOnly === true ? null : registry[id]?.agentModel]
     .some(alias => alias && word(alias) === word(name))) : [];
   return byLabel.length === 1 ? byLabel[0] : null;
 }
@@ -521,12 +521,14 @@ function run(args = process.argv.slice(2), options) {
       + (entry.until ? ', paused until ' + new Date(entry.until).toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : '');
   } else if (['status', 'route'].includes(command)) {
     if (command !== 'route' && rest.length) throw new Error(usage(command));
-    let explain = false, size, needs, contextTokens;
+    let explain = false, size, needs, contextTokens, host;
     const filters = [...rest];
     if (command === 'route') while (filters[0]?.startsWith('--')) {
       const flag = filters.shift();
       if (flag === '--explain' && !explain) explain = true;
-      else if (flag === '--size' && size === undefined) {
+      else if (flag === '--host' && host === undefined) {
+        host = hosts.checkHost(filters.shift());
+      } else if (flag === '--size' && size === undefined) {
         size = filters.shift();
         if (!['small', 'medium', 'large'].includes(size)) throw new Error(usage(command));
       } else if (flag === '--needs' && needs === undefined) {
@@ -540,7 +542,7 @@ function run(args = process.argv.slice(2), options) {
     }
     if (command === 'route' && (filters.length > 2 || filters.length > 0 && !lib.CATEGORIES.includes(filters[0])
       || filters.length > 1 && !lib.TIERS.includes(filters[1]))) throw new Error(usage(command));
-    const active = lib.findProjectConfig();
+    const active = { ...lib.findProjectConfig(), ...(host === undefined ? {} : { host }) };
     const config = lib.loadConfig(active, { tolerant: command === 'route' });
     const now = Date.now();
     const codex = config.providers.providers.codex?.enabled === false ? null : lib.readCodexLimits(now, config.thresholds, command === 'route');

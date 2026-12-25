@@ -91,10 +91,24 @@ const route = (params = {}) => routeWith({ findExecutable: installed, ...params 
 
 function select(result, tier, category) { return result.rows.find(row => row.tier === tier && row.category === category); }
 
+test('route host override is read-only and validates its arguments', () => {
+  enable({ host: 'codex' });
+  const cli = require('../scripts/quota-boss');
+  const original = lib.findProjectConfig();
+  const claude = cli.run(['route', '--host', 'claude-code']);
+  assert.match(claude, /Opus 5\.6\(self\)/);
+  assert.match(cli.run(['route']), /GPT-6\.3-Astra\(self\)/);
+  assert.notEqual(claude, cli.run(['route']));
+  assert.deepEqual(lib.findProjectConfig(), original);
+  for (const flags of [['--host'], ['--host', 'invalid'], ['--host', 'codex', '--host', 'claude-code']]) {
+    assert.throws(() => cli.run(['route', ...flags]), /Host must be|Usage:/);
+  }
+});
+
 test('route variants never change home files, including history and oversized usage', () => {
   enable({ host: 'codex' });
   codexLog();
-  lib.writeJson(lib.getPaths().stateFile, { bossModel: 'claude-opus-5-6', history: {} });
+  lib.writeJson(lib.getPaths().stateFile, { bossModel: 'claude-opus-5-7', history: {} });
   lib.atomicWrite(lib.getPaths().usageFile, (JSON.stringify({ t: Date.now(), provider: 'claude', amount: 1, unit: 'calls' }) + '\n').repeat(5000));
   const snapshot = directory => fs.readdirSync(directory, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name)).flatMap(entry => {
     const file = path.join(directory, entry.name), stat = fs.statSync(file);
@@ -116,19 +130,19 @@ test('session table prints the unknown boss note exactly once before its rows', 
   t.mock.method(lib, 'substituteHome', text => text.split('{{QUOTA_BOSS_HOME}}').join(installed).split('{{HARNESS_HOME}}').join(installed));
   enable();
   lib.writeState({ claude: { five_hour: { used_percentage: 90 }, seven_day: { used_percentage: 49 } } });
-  const result = invoke(require('../scripts/hook-session').main, JSON.stringify({ cwd: project, model: 'claude-opus-5-6' }));
+  const result = invoke(require('../scripts/hook-session').main, JSON.stringify({ cwd: project, model: 'claude-opus-5-7' }));
   assert.equal(result.status, 0);
   assert.ok(Buffer.byteLength(result.stdout) <= require('../scripts/context').HOOK_BUDGET);
   assert.doesNotMatch(result.stdout, /routing table arrives with the user's first message/);
   assert.equal((result.stdout.match(/Note: boss model /g) || []).length, 1);
-  assert.match(result.stdout, /Note: boss model claude-opus-5-6[^\n]+\ncritical:/);
+  assert.match(result.stdout, /Note: boss model claude-opus-5-7[^\n]+\ncritical:/);
 });
 
 test('unknown boss maps by pool family and highest version, or the default pick', () => {
   const { formatExplain, bossModelId } = require('../scripts/route');
   const config = lib.loadConfig();
   for (const [host, reported, expected, label] of [
-    ['claude-code', 'claude-opus-5-6', 'claude-opus-5-5', 'Opus 5.5'],
+    ['claude-code', 'claude-opus-5-7', 'claude-opus-5-6', 'Opus 5.6'],
     ['codex', 'gpt-6.3-sol', 'gpt-6.2-sol', 'GPT-6.2-Sol']
   ]) {
     const result = route({ ...config, host, bossModel: reported, size: 'small' });
@@ -248,12 +262,12 @@ test('critical uses probability floors and utility; manual research stays option
   const config = lib.loadConfig();
   const result = route({ ...config, limits: limits(10, 10, 0, 0) });
   assert.equal(result.rows.length, 18);
-  assert.equal(select(result, 'critical', 'architecture').model, 'claude-opus-5-5');
-  assert.equal(select(result, 'critical', 'implementation').model, 'claude-opus-5-5');
+  assert.equal(select(result, 'critical', 'architecture').model, 'claude-opus-5-6');
+  assert.equal(select(result, 'critical', 'implementation').model, 'claude-opus-5-6');
   const review = select(result, 'critical', 'review');
-  assert.equal(review.model, 'gpt-6.3-astra');
-  assert.equal(review.via, 'gpt-advisor');
-  assert.equal(review.effort, 'high');
+  assert.equal(review.model, 'claude-opus-5-6');
+  assert.equal(review.via, 'self');
+  assert.equal(review.effort, null);
   assert.equal(result.rows.some(row => row.pool === 'perplexity'), false);
   assert.equal(result.options.length, 3);
   assert.ok(result.options.every(row => row.category === 'research' && row.via === 'researcher (manual)'));
@@ -638,14 +652,14 @@ test('the shipped registry keeps real prices and sends ordinary work to a capabl
   for (const id of ['gpt-5.6-sol', 'gpt-5.6-terra']) assert.equal(shipped[id], undefined, 'Codex retired ' + id);
   for (const [id, model] of Object.entries(shipped)) {
     if (model.pool !== 'claude' && model.pool !== 'codex') continue;
-    assert.ok(Array.isArray(model.efforts) && !model.efforts.includes('max') && !model.efforts.includes('ultra'), id);
+    assert.deepEqual(model.efforts, ['low', 'medium', 'high', 'xhigh'], id);
   }
   const boss = route({ models: registry, host: 'codex', bossModel: 'gpt-6-astra', limits: limits(0, 0, 0, 0) });
   assert.notEqual(select(boss, 'normal', 'implementation').model, 'gpt-6-astra');
   assert.notEqual(select(route({ models: registry, limits: limits(0, 0, 0, 0) }), 'normal', 'implementation').model, 'gpt-6-luna');
-  // Sonnet 5.5 is cheaper per task than GPT-6.2 Sol at about its scores, so a Codex boss with the Claude CLI hands it ordinary work.
+  // GPT-6.2 Sol wins ordinary implementation over Sonnet 5.6 at its price fallback plus a fresh Claude CLI session.
   const ordinary = select(boss, 'normal', 'implementation');
-  assert.deepEqual([ordinary.model, ordinary.via], ['claude-sonnet-5-5', 'claude-worker']);
+  assert.deepEqual([ordinary.model, ordinary.via], ['gpt-6.2-sol', 'codex-subagent']);
   // Without the Claude CLI or with Claude turned off, the same work stays on the Codex plan as a subagent.
   const { BUILTIN_PROVIDERS } = require('../scripts/lib');
   const noClaude = { ...BUILTIN_PROVIDERS, providers: { ...BUILTIN_PROVIDERS.providers, claude: { ...BUILTIN_PROVIDERS.providers.claude, enabled: false } } };
@@ -902,4 +916,53 @@ test('a CLI worker whose executable is missing never wins a route', () => {
   assert.equal(route({ models, providers: bare, host: 'claude-code', findExecutable: () => process.execPath })
     .candidates.find(c => c.model === 'cp' && c.tier === 'trivial').reason, 'no CLI configured');
   assert.notEqual(present.candidates.find(c => c.model === 'cp' && c.tier === 'trivial').reason, 'CLI not installed');
+});
+
+test('Claude 5.6 aliases route current workers while exact 5.5 bosses remain self', () => {
+  const models = require('../config/models.json');
+  const thresholds = require('../config/thresholds.json');
+  const ids = ['claude-opus-5-6', 'claude-sonnet-5-6'];
+  const limits = () => ({ claude: { five_hour: { used_percentage: 0 }, seven_day: { used_percentage: 0 } }, codex: { primary: { used_percent: 0 }, secondary: { used_percent: 0 } } });
+  for (const bossModel of ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-opus-5-6', 'opus', 'claude-sonnet-5-6', 'sonnet']) {
+    const result = route({ models, thresholds, bossModel, host: 'claude-code', limits: limits() });
+    const own = bossModel === 'opus' ? ids[0] : bossModel === 'sonnet' ? ids[1] : bossModel;
+    const self = result.candidates.filter(c => c.model === own);
+    assert.equal(self.length, 18);
+    assert.ok(self.every(c => c.via === 'self'));
+    if (own !== ids[1]) assert.ok(result.rows.some(c => c.model === own && c.via === 'self'));
+    assert.ok(result.candidates.every(c => !['claude-opus-5-5', 'claude-sonnet-5-5'].includes(c.model) || c.via === 'self'));
+    assert.ok(result.rows.every(c => !['Opus 5.5', 'Sonnet 5.5'].includes(c.label) || c.via === 'self'));
+    if (own !== ids[1] && own !== 'claude-sonnet-5-5') {
+      assert.ok(result.candidates.some(c => c.model === ids[1] && c.via === 'sonnet-worker'));
+    }
+    assert.ok(result.candidates.every(c => !['max', 'ultra'].includes(c.effort)));
+  }
+  const result = route({ models, thresholds, host: 'codex', bossModel: 'gpt-6.3-astra', limits: limits(0, 0, 0, 0) });
+  for (const id of ids) {
+    const workers = result.candidates.filter(c => c.model === id);
+    assert.equal(workers.length, 18);
+    assert.ok(workers.every(c => c.via === 'claude-worker'));
+    assert.throws(() => require('../scripts/cli-run').selection({ provider: 'claude', model: id, effort: 'max' },
+      { models, providers: lib.BUILTIN_PROVIDERS }, {}), /Invalid effort/);
+    for (const effort of ['low', 'medium', 'high', 'xhigh']) {
+      const selected = require('../scripts/cli-run').selection({ provider: 'claude', model: id, effort },
+        { models, providers: lib.BUILTIN_PROVIDERS }, {});
+      assert.deepEqual(selected.args.slice(0, 5), ['-p', '--model', models.models[id].agentModel, '--effort', effort]);
+    }
+  }
+  assert.ok(result.candidates.every(c => !['claude-opus-5-5', 'claude-sonnet-5-5'].includes(c.model)));
+});
+
+test('Claude 5.6 effort costs match the supplied AA medium-normalized prices', () => {
+  const { effortCost } = require('../scripts/route');
+  const models = require('../config/models.json').models;
+  const thresholds = require('../config/thresholds.json');
+  for (const [id, prices] of [['claude-opus-5-6', [1.44, 1.62, 2.20, 3.48]], ['claude-sonnet-5-6', [0.56, 0.74, 1.42, 2.84]]]) {
+    for (const [index, effort] of ['low', 'medium', 'high', 'xhigh'].entries()) {
+      const expected = Number((prices[index] / prices[1]).toFixed(2));
+      assert.equal(effortCost({ ...models[id], id }, effort, thresholds), expected);
+      assert.equal(effortCost({ ...models[id], id }, effort, {}), expected);
+    }
+    assert.equal(effortCost({ ...models[id], id }, 'max', thresholds), thresholds.effortCostByModel[id].xhigh);
+  }
 });

@@ -28,9 +28,11 @@ const BASIC_EFFORTS = ['low', 'medium', 'high'];
 // Relative usage per level. No vendor publishes this, so these are estimates (docs/MODELS.md).
 const EFFORT_COST = { low: 0.85, medium: 1, high: 1.25, xhigh: 1.6 };
 // Measured with a hard fixed task. Every other model keeps the estimate until it is measured.
-// Measured with bench/effort.js, see "Effort" in docs/MODELS.md.
+// Measured with bench/effort.js or benchmark task costs, see "Effort" in docs/MODELS.md.
 const EFFORT_COST_BY_MODEL = {
   'claude-fable-5-2': { low: 0.8, high: 1.7, xhigh: 3.6 },
+  'claude-opus-5-6': { low: 0.89, high: 1.36, xhigh: 2.15 },
+  'claude-sonnet-5-6': { low: 0.76, high: 1.92, xhigh: 3.84 },
   'claude-opus-5-5': { low: 0.85, high: 1.35, xhigh: 3.5 },
   'claude-sonnet-5-5': { low: 1, high: 1.1, xhigh: 1.75 },
   'claude-haiku-5-5': { low: 0.9, high: 1.4, xhigh: 2.65 },
@@ -50,8 +52,8 @@ function bossModelId(bossModel, registry, pool) {
   if (!pool) return null;
   let own = registry.filter(model => model.pool === pool);
   if (bossModel && registry.some(model => model.id === bossModel)) return own.some(model => model.id === bossModel) ? bossModel : null;
-  // A provisional model is the boss only when the session runs exactly it, never by family or pick.
-  own = own.filter(model => model.provisional !== true);
+  // Provisional and self-only models are the boss only for an exact session id, never by family or pick.
+  own = own.filter(model => model.provisional !== true && model.selfOnly !== true);
   const families = pool === 'claude' ? ['fable', 'opus', 'sonnet', 'haiku'] : ['astra', 'sol', 'terra', 'luna'];
   const family = families.find(word => String(bossModel).toLowerCase().split(/[^a-z0-9]+/).includes(word));
   if (family) {
@@ -327,7 +329,8 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
     const minimum = clamp(finite(thresholds.minP?.[tier], MIN_P[tier]), 0, 1);
     const alpha = positive(thresholds.alpha?.[tier]?.[settings.profile], ALPHA[tier][settings.profile]);
     for (const category of categories) {
-      const evaluated = registry.map(model => {
+      // Retired worker aliases remain available only to an exact boss session on that model.
+      const evaluated = registry.filter(model => model.selfOnly !== true || model.id === boss).map(model => {
         const provider = providers.providers[model.pool];
         const method = via(model, category, provider, settings.host, boss);
         const effort = effortFor(model, category, tier, thresholds, method, provider, learned);

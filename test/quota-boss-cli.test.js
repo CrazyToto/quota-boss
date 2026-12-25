@@ -281,9 +281,10 @@ test('route filtering and explain show every candidate with metrics and a decisi
   const report = command(['route', '--explain', 'review', 'normal']);
   assert.equal(report.status, 0);
   const lines = report.stdout.trim().split('\n');
-  assert.equal(lines.length, Object.values(lib.loadConfig().models.models).filter(m => lib.loadConfig().providers.providers[m.pool]?.enabled !== false).length);
+  assert.equal(lines.length, Object.values(lib.loadConfig().models.models).filter(m => lib.loadConfig().providers.providers[m.pool]?.enabled !== false && m.selfOnly !== true).length);
   assert.ok(lines.every(line => /^normal review .* P=\d\.\d+ price=(\d+\.\d+|Infinity) utility=\d+\.\d+ \| .+/.test(line)));
   assert.equal(lines.filter(line => /\| won:/.test(line)).length, 1);
+  assert.doesNotMatch(report.stdout, /Opus 5\.5|Sonnet 5\.5/);
   assert.match(report.stdout, /GPT-6-Sol .*unavailable \(24h exclusion\)/);
   const table = command(['route', 'review', 'normal']);
   assert.match(table.stdout, /^normal: review=/);
@@ -300,6 +301,25 @@ test('feedback accepts a unique table label and refuses an unknown one', () => {
   assert.match(ok.stdout, /Feedback recorded: gpt-6-sol implementation normal pass/);
   assert.equal(lib.readOutcomes().at(-1).model, 'gpt-6-sol');
   assert.equal(command(['feedback', 'GPT-9-Nope', 'implementation', 'normal', 'pass']).status, 1);
+});
+
+
+test('Claude feedback aliases identify 5.6 while exact 5.5 ids and labels remain available', () => {
+  const command = args => invoke(require('../scripts/quota-boss').main, '', args);
+  for (const [name, expected] of [
+    ['opus', 'claude-opus-5-6'], ['sonnet', 'claude-sonnet-5-6'],
+    ['Opus 5.5', 'claude-opus-5-5'], ['Sonnet 5.5', 'claude-sonnet-5-5'],
+    ['claude-opus-5-5', 'claude-opus-5-5'], ['claude-sonnet-5-5', 'claude-sonnet-5-5']
+  ]) {
+    const result = command(['feedback', name, 'implementation', 'normal', 'pass']);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(lib.readOutcomes().at(-1).model, expected);
+  }
+  lib.writeJson(path.join(lib.getPaths().quotaBossHome, 'config', 'models.json'), {
+    models: { 'another-opus': { pool: 'claude', agentModel: 'opus', label: 'Another Opus', cost: 10 } }
+  });
+  assert.equal(command(['feedback', 'opus', 'implementation', 'normal', 'pass']).status, 1);
+  assert.equal(lib.readOutcomes().length, 6, 'ambiguous active aliases never record feedback');
 });
 
 });

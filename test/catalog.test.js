@@ -294,7 +294,7 @@ test('merge rules decide which entries become table models', () => {
   const rated = { ...shipped, 'kilo-rated': { pool: 'kilo-free', label: 'Kilo rated', cost: 0, scores: SCORES,
     confidence: Object.fromEntries(Object.keys(SCORES).map(c => [c, 'medium'])) } };
   const kiloList = { on: [], off: [], new: ['kilo/x', 'kilo/y'], newIds: ['kilo/x:free', 'kilo/y'], listedAt: NOW - DAY };
-  const fresh = { checkedAt: NOW - DAY, providers: { claude: { on: [], off: [], new: ['claude-sonnet-5-6'], newIds: ['claude-sonnet-5-6'], listedAt: NOW - DAY }, 'kilo-free': kiloList } };
+  const fresh = { checkedAt: NOW - DAY, providers: { claude: { on: [], off: [], new: ['claude-sonnet-5-7'], newIds: ['claude-sonnet-5-7'], listedAt: NOW - DAY }, 'kilo-free': kiloList } };
   const evaluate = (entries, change = {}) => catalog.evaluate(change.registry ?? { ...rated }, { format: 1, sequence: 1, provisional: entries },
     { shipped: rated, providers, codexSlugs: () => ['gpt-6.4-sol', 'gpt-6.2-sol'], planModels: fresh, now: NOW, ...change });
   const why = (entries, change) => Object.fromEntries(Object.entries(evaluate(entries, change).entries).map(([id, e]) => [id, e.reason]));
@@ -318,8 +318,8 @@ test('merge rules decide which entries become table models', () => {
   assert.equal(why({ 'gpt-6.4-sol': ENTRY }, { providers: { ...providers, codex: { ...providers.codex, enabled: false } } })['gpt-6.4-sol'], 'provider codex is off');
   assert.equal(why({ 'gpt-6.4-sol': ENTRY }, { providersOff: ['codex'] })['gpt-6.4-sol'], 'provider codex is off');
 
-  const sonnet = { ...ENTRY, template: 'claude-sonnet-5-5', cliModel: 'claude-sonnet-5-6', contextTokens: undefined };
-  const claude = evaluate({ 'claude-sonnet-5-6': sonnet }).entries['claude-sonnet-5-6'];
+  const sonnet = { ...ENTRY, template: 'claude-sonnet-5-5', cliModel: 'claude-sonnet-5-7', contextTokens: undefined };
+  const claude = evaluate({ 'claude-sonnet-5-7': sonnet }).entries['claude-sonnet-5-7'];
   assert.equal(claude.reason, 'not routed automatically for claude', 'even a listed Claude model: Claude has no lister');
   assert.equal(claude.unsafe, true);
 

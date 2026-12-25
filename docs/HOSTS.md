@@ -13,7 +13,13 @@ A **host** is the agent the user talks to (the boss). Adapters connect a host to
 
 The boss **model** is picked among enabled providers that can host:
 `bossScore = 0.6 * architecture + 0.4 * review` (scores from `models.json`). Within 0.5 of the best score, the cheapest model wins, because the boss thread is the main cost.
-Output: host + model + why (including cost) and the best choice on the other host, e.g. `claude-code with Opus 5.5 (boss score 9.5)` and `codex with GPT-6.3-Astra (boss score 9.8, cost 8.08)`.
+Output: host + model + why (including cost) and the best choice on the other host, e.g. `claude-code with Opus 5.6 (boss score 9.9)` and `codex with GPT-6.3-Astra (boss score 9.8, cost 8.08)`.
+
+Claude Code 2.1.358 and later run Opus 5.6 and Sonnet 5.6 for the Agent-tool aliases `opus` and `sonnet`. The 5.5
+Claude entries are `selfOnly`: an exact 5.5 boss is still detected as `self`, while workers use the 5.6 entries.
+On Codex, `claude-worker` selects 5.6 through the same aliases with `claude -p`. Devin and JetBrains remain on 5.5.
+Use `route --host claude-code|codex|generic` to inspect another host without changing the saved project host.
+
 Disabled providers, `tos: avoid`, and models unavailable in the last 24 hours are excluded.
 The project's choice is stored in user-owned `QUOTA_BOSS_HOME/projects.json`, keyed by its real path -> `"host": "claude-code" | "codex" | "generic"`
 (default `claude-code`). Routing never picks the boss's own pool for delegated work when the host pool is saving quota

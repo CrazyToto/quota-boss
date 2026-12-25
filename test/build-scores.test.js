@@ -341,7 +341,7 @@ test('fixed inputs produce identical bytes and a report sorted by pool and route
 test('real-data build scores every catalog route and reproduces the checked-in artifact', t => {
   const root = writeFixture(t, fixture());
   const out = path.join(root, 'real.json');
-  const result = run(t, repo, '2026-12-19', '--out', out);
+  const result = run(t, repo, require('../data/scores.generated.json').today, '--out', out);
   assert.equal(result.status, 0, result.stderr);
   const { input } = readInput(repo);
   const bytes = fs.readFileSync(out);

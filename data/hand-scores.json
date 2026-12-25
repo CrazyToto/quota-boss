@@ -2,6 +2,8 @@
   "reason": "Hand scores frozen from config/models.json on 2026-12-19, before any score was built from evidence. tools/build-scores.js keeps them for low-confidence cells and fits the score map to them, so a rebuild never fits its own adopted output. Change a route here only by hand, with a reason in the commit.",
   "routes": {
     "claude-fable-5-2": {"architecture":10,"debugging":10,"implementation":9,"review":10,"research":9,"mechanical":9},
+    "claude-opus-5-6": {"architecture":10,"debugging":10,"implementation":9,"review":10,"research":8,"mechanical":9},
+    "claude-sonnet-5-6": {"architecture":8,"debugging":9,"implementation":9,"review":8,"research":7,"mechanical":9},
     "claude-opus-5-5": {"architecture":10,"debugging":10,"implementation":9,"review":10,"research":8,"mechanical":9},
     "claude-sonnet-5-5": {"architecture":8,"debugging":9,"implementation":9,"review":8,"research":7,"mechanical":9},
     "claude-haiku-5-5": {"architecture":5,"debugging":5,"implementation":6,"review":5,"research":6,"mechanical":8},

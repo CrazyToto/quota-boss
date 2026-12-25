@@ -47,6 +47,86 @@
         "web-search"
       ]
     },
+    "claude-opus-5-6": {
+      "pool": "claude",
+      "label": "Opus 5.6",
+      "agentModel": "opus",
+      "cost": 10,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "scores": {
+        "architecture": 10,
+        "debugging": 10,
+        "implementation": 9.9,
+        "review": 9.7,
+        "research": 8.6,
+        "mechanical": 8.9
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "review": "high",
+        "research": "high",
+        "mechanical": "medium"
+      },
+      "inputs": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "capabilitySource": "Claude Code Read tool: images and PDFs; WebSearch; context: platform.claude.com model overview",
+      "contextTokens": 1000000,
+      "tools": [
+        "web-search"
+      ],
+      "$comment": "Released 2026-12-21. List price 4/20 USD per 1M input/output tokens, as 5.5. Price fallback: 10 with Opus 5.5 as 10; benchmark cost needs two paired units. Scores adopted by tools/apply-scores.js. Claude Code 2.1.358 aliases opus/sonnet run 5.6.",
+      "cliModel": "opus"
+    },
+    "claude-sonnet-5-6": {
+      "pool": "claude",
+      "label": "Sonnet 5.6",
+      "agentModel": "sonnet",
+      "cost": 5,
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "scores": {
+        "architecture": 9.2,
+        "debugging": 9.3,
+        "implementation": 9.3,
+        "review": 8.9,
+        "research": 8.1,
+        "mechanical": 8.8
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "review": "high",
+        "research": "high",
+        "mechanical": "medium"
+      },
+      "inputs": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "capabilitySource": "Claude Code Read tool: images and PDFs; WebSearch; context: platform.claude.com model overview",
+      "contextTokens": 1000000,
+      "tools": [
+        "web-search"
+      ],
+      "$comment": "Released 2026-12-21. List price 2/10 USD per 1M input/output tokens, as 5.5. Price fallback: 5 with Opus 5.5 as 10; benchmark cost needs two paired units. Scores adopted by tools/apply-scores.js. Claude Code 2.1.358 aliases opus/sonnet run 5.6.",
+      "cliModel": "sonnet"
+    },
     "claude-opus-5-5": {
       "pool": "claude",
       "label": "Opus 5.5",
@@ -83,7 +163,8 @@
       "contextTokens": 1000000,
       "tools": [
         "web-search"
-      ]
+      ],
+      "selfOnly": true
     },
     "claude-sonnet-5-5": {
       "pool": "claude",
@@ -121,7 +202,8 @@
       "contextTokens": 1000000,
       "tools": [
         "web-search"
-      ]
+      ],
+      "selfOnly": true
     },
     "claude-haiku-5-5": {
       "pool": "claude",
@@ -214,7 +296,7 @@
         "architecture": 9.1,
         "debugging": 9.4,
         "implementation": 9.3,
-        "review": 8.8,
+        "review": 8.9,
         "research": 8.1,
         "mechanical": 8.8
       },
@@ -323,7 +405,7 @@
       ],
       "scores": {
         "architecture": 8.7,
-        "debugging": 8.6,
+        "debugging": 8.7,
         "implementation": 8.7,
         "review": 8.5,
         "research": 7.9,
@@ -332,7 +414,7 @@
       "confidence": {
         "architecture": "medium",
         "debugging": "medium",
-        "implementation": "medium",
+        "implementation": "high",
         "review": "medium",
         "research": "high",
         "mechanical": "high"
@@ -440,7 +522,7 @@
         "mechanical": 8.1
       },
       "confidence": {
-        "architecture": "medium",
+        "architecture": "high",
         "debugging": "medium",
         "implementation": "high",
         "review": "medium",
@@ -738,7 +820,7 @@
       ],
       "scores": {
         "architecture": 8.7,
-        "debugging": 8.6,
+        "debugging": 8.7,
         "implementation": 8.7,
         "review": 8.5,
         "research": 7.9,
@@ -747,7 +829,7 @@
       "confidence": {
         "architecture": "medium",
         "debugging": "medium",
-        "implementation": "medium",
+        "implementation": "high",
         "review": "medium",
         "research": "high",
         "mechanical": "high"
@@ -775,7 +857,7 @@
         "mechanical": 8.1
       },
       "confidence": {
-        "architecture": "medium",
+        "architecture": "high",
         "debugging": "medium",
         "implementation": "high",
         "review": "medium",
@@ -861,8 +943,8 @@
         "high"
       ],
       "scores": {
-        "architecture": 9.7,
-        "debugging": 10,
+        "architecture": 9.6,
+        "debugging": 9.9,
         "implementation": 9.9,
         "review": 9.4,
         "research": 8.4,
@@ -1040,7 +1122,7 @@
         "mechanical": 8.1
       },
       "confidence": {
-        "architecture": "medium",
+        "architecture": "high",
         "debugging": "medium",
         "implementation": "high",
         "review": "medium",
