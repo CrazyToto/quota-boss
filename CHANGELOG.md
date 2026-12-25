@@ -4,6 +4,12 @@ This format follows Keep a Changelog, and the project uses Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-26
+
+### Fixed
+
+- Handoff notes too long for the session start now wait only for the first message of the session that ran /clear. Before, the next message in any session of the same project could take them.
+
 ## [0.6.2] - 2026-12-25
 
 ### Changed

@@ -602,12 +602,13 @@ test('notes longer than a whole prompt are cut with a pointer, short notes still
   assert.match(context.sessionStartText(config, 'clear', project, Date.now(), 2000), /Goal: small/);
   assert.equal(context.pendingHandoffText(config, project), '');
   context.save('Goal: huge\n' + 'x'.repeat(20000), config, project, Date.now() + 2000);
-  assert.match(context.sessionStartText(config, 'clear', project, Date.now() + 3000, 2000), /arrive with the user's first message/);
-  const cut = context.pendingHandoffText(config, project, 9000, Date.now() + 3000);
+  assert.match(context.sessionStartText(config, 'clear', project, Date.now() + 3000, 2000, 'session-a'), /arrive with the user's first message/);
+  assert.equal(context.pendingHandoffText(config, project, 9000, Date.now() + 3000, 'session-b'), '', 'another session in the project takes nothing');
+  const cut = context.pendingHandoffText(config, project, 9000, Date.now() + 3000, 'session-a');
   assert.ok(Buffer.byteLength(cut) <= 9000);
   assert.match(cut, /Goal: huge/);
   assert.match(cut, /The notes are cut here\. Read all of them with: node .*handoff show$/);
-  assert.equal(context.pendingHandoffText(config, project), '');
+  assert.equal(context.pendingHandoffText(config, project, 9000, Date.now() + 3000, 'session-a'), '', 'delivered once');
 });
 
 test('cold cache blocks only once with only decision JSON, and a new assistant turn re-arms it', () => {

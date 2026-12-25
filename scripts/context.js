@@ -207,11 +207,14 @@ function save(raw, project, cwd, now = Date.now()) {
 
 function read(id, name) { return lib.readBounded(path.join(folder(id), name), MAX_HANDOFF_BYTES + 4096); }
 
+// Waiting notes belong to the session that was cleared, so another session in the same project never takes them.
+const pendingKey = (id, session) => validSession(session) ? id + ':' + session : id;
+
 const withoutKey = (value, key) => Object.entries(object(value)).filter(([k]) => k !== key).slice(-199);
 
 /** Text for the next session: the notes after /clear, only a pointer in a brand new session.
- *  Notes larger than `room` bytes wait for the first prompt, so the rules and the table stay readable. */
-function sessionStartText(project, source, cwd, now = Date.now(), room = Infinity) {
+ *  Notes larger than `room` bytes wait for the first prompt of the same session, so the rules and the table stay readable. */
+function sessionStartText(project, source, cwd, now = Date.now(), room = Infinity, session) {
   if (source !== 'clear' && source !== 'startup') return '';
   const id = projectId(project, cwd);
   const newest = id && names(id).at(-1);
@@ -227,7 +230,7 @@ function sessionStartText(project, source, cwd, now = Date.now(), room = Infinit
   const notes = NOTES_INTRO + text.trim();
   const fits = Buffer.byteLength(notes) <= room;
   lib.updateState(current => ({ handoffs: Object.fromEntries([...withoutKey(current.handoffs, id), [id, newest]]),
-    pendingHandoffs: Object.fromEntries([...withoutKey(current.pendingHandoffs, id), ...(fits ? [] : [[id, newest]])]) }));
+    pendingHandoffs: Object.fromEntries([...withoutKey(current.pendingHandoffs, pendingKey(id, session)), ...(fits ? [] : [[pendingKey(id, session), newest]])]) }));
   return fits ? notes : within('[quota-boss] Notes from the previous session arrive with the user\'s first message.');
 }
 
@@ -242,11 +245,12 @@ function deferTable(project, cwd, pending, session) {
 }
 
 /** Notes that did not fit into the session start, delivered once with the first prompt and cut to `room` bytes. */
-function pendingHandoffText(project, cwd, room = HOOK_BUDGET, now = Date.now()) {
+function pendingHandoffText(project, cwd, room = HOOK_BUDGET, now = Date.now(), session) {
   const id = projectId(project, cwd);
-  const name = id && object(lib.readState().pendingHandoffs)[id];
+  const key = id && pendingKey(id, session);
+  const name = key && object(lib.readState().pendingHandoffs)[key];
   if (!name) return '';
-  lib.updateState(current => ({ pendingHandoffs: Object.fromEntries(withoutKey(current.pendingHandoffs, id)) }));
+  lib.updateState(current => ({ pendingHandoffs: Object.fromEntries(withoutKey(current.pendingHandoffs, key)) }));
   let notes;
   try {
     if (!NAME.test(name) || now - fs.statSync(path.join(folder(id), name)).mtimeMs > FRESH_MS) return '';

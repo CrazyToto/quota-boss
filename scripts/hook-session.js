@@ -46,7 +46,7 @@ function main() {
     const saving = tiny && routing.claudeSaving(config, now);
     if (tiny && !saving) {
       const fixed = [hosts.boot(), graph.sessionText(project.directory), config.warning];
-      const notes = context.sessionStartText(project, input?.source, input?.cwd, now, context.HOOK_BUDGET - size(fixed) - 1);
+      const notes = context.sessionStartText(project, input?.source, input?.cwd, now, context.HOOK_BUDGET - size(fixed) - 1, input?.session_id);
       process.stdout.write([...fixed, notes, tips([...fixed, notes])].filter(Boolean).join('\n') + '\n');
       return;
     }
@@ -65,7 +65,7 @@ function main() {
     // when they do not fit beside the rules.
     const late = size([...fixed, table]) > context.HOOK_BUDGET;
     if (context.deferTable(project, input?.cwd, late, input?.session_id) && late) table = '[quota-boss] The routing table arrives with the user\'s first message.';
-    const notes = context.sessionStartText(project, input?.source, input?.cwd, now, context.HOOK_BUDGET - size([...fixed, table]) - 1);
+    const notes = context.sessionStartText(project, input?.source, input?.cwd, now, context.HOOK_BUDGET - size([...fixed, table]) - 1, input?.session_id);
     const advice = tips([...fixed, table, notes]);
     process.stdout.write([fixed[0], fixed[1], notes, table, fixed[2], advice].filter(Boolean).join('\n') + '\n');
   } catch {
