@@ -11,25 +11,20 @@ npx quota-boss@latest
 From a clone of the repository, `node install.js` does the same. Afterwards `quota-boss update` updates and
 `quota-boss uninstall` removes it.
 
-If a provider CLI is missing or outdated, the installer shows one list and asks once.
-
 ## 2. Set up
 
-Type **/boss-setup** in Claude Code. It shows one command to start the setup in your own terminal, so that nothing
-mixes with the chat. Run it from your project folder. The setup goes step by step and explains each option where
-you decide: what it is, what happens when it is on or off, the catch, and what you need. You can move between pages
-with `f` and `b`, and Ctrl+C stops without changes.
+The installer starts setup in a terminal. To run it again, use `quota-boss setup` in your project folder.
+Use the arrow keys and Space to change choices, Enter to continue and Esc to go back.
+The pages are Look, Work, Providers and Finish.
 
-Without Claude Code, run `node "<home>/scripts/quota-boss.js" setup` in your project folder instead and pick Codex as
-the assistant; the installer prints the exact path. Claude then is an optional worker through the `claude` CLI, off
-when that CLI is missing.
+Choose your assistant on Work. Claude Code setup turns boss mode on for all projects.
+For just this project, run `quota-boss off` and then `quota-boss on --project` after setup.
 
-For a Codex boss, run `quota-boss on --host codex` with the Codex home directory present, then review and trust
-the new SessionStart hook with `/hooks` in Codex. It attaches the routing table and limits; until trusted,
-the boss runs `route` before delegating.
+Codex setup applies to this project. With the Codex home directory present, setup adds a SessionStart hook.
+Review and trust it with `/hooks` in Codex. It attaches the routing table and limits. Until trusted,
+the boss runs `quota-boss route` before delegating. See [Hosts](HOSTS.md) for Claude workers under Codex.
 
-Nothing changes until the summary at the end, which lists every choice and the exact install commands with their
-sources. You answer once, then it:
+Finish lists provider changes, install commands and their sources. Choose **Save and set up**. Setup then
 
 1. installs what your choices need and reports each program,
 2. saves your choices. A provider only ends up on if its program is really there,
@@ -41,18 +36,16 @@ sources. You answer once, then it:
 
 ### Subscriptions
 
-Your own login through the provider's official CLI. No API costs.
+Your own login through the provider's official CLI.
 
 | Service | Needs | Install | Login |
 |---|---|---|---|
 | Claude | Claude plan | automatic | `claude auth login` |
 | ChatGPT | ChatGPT plan | automatic | `codex login` |
 | GitHub Copilot | Copilot plan, free for verified GitHub Education students | automatic | `copilot login` |
-| Grok | See xAI's plans | paste one command, shown in setup | `grok login` |
+| Grok | See xAI's plans | follow the instructions in setup | `grok login` |
 | Gemini | Google account | [Antigravity CLI guide](https://antigravity.google/docs/install) | `agy` |
-
-Claude and ChatGPT are tested end to end. Copilot, Grok and Antigravity are wired up from their official docs
-and marked off until you enable them. Gemini CLI was replaced by Antigravity CLI for free and Google One users.
+| JetBrains AI | JetBrains AI plan | automatic | `junie` |
 
 **Antigravity is an account risk:** Google's terms call using third-party software to reach the service a breach and
 allow suspending your account. Whether starting Google's own program from Quota Boss counts is unclear. See
@@ -60,16 +53,12 @@ allow suspending your account. Whether starting Google's own program from Quota 
 
 ### Free offers
 
-The setup asks about Junie Lite, Devin and Gemini media separately. It asks about the other offers together: all of them, only those that do not train on your data, none, or one by one under
-Advanced. If you pick a group and skip a key, that offer is left out. `quota-boss doctor` shows any offer with a
-missing key or a model that is gone. A rate-limited offer is paused (15 minutes at first, longer if it keeps failing, or until the reset time the provider names) and the next one takes over.
+Choose each offer on the Providers page. OpenCode Zen DeepSeek and Kilo Auto Free need no key.
+A rate-limited offer is paused (15 minutes at first, longer if it keeps failing, or until the reset time the provider names) and the next one takes over.
 
 Limits change often, so check the provider's page. Offers that may train on your data need consent.
 `quota-boss set training on` sets the global default. Add `--project` to grant consent only for this project.
 A project can also opt out with `quota-boss set training off --project`.
-
-Groq and SambaNova are not offered. Groq's free limit of 8,000 tokens a minute is smaller than a single OpenCode
-request, and SambaNova asks for a payment method.
 
 | Offer | How to add | Rough limit | May train on your data |
 |---|---|---|---|
@@ -78,14 +67,12 @@ request, and SambaNova asks for a payment method.
 | Gemini media | off by default. Choose it in setup. Needs the Gemini API CLI and a key from a project without billing | one file up to 14 MiB or one public YouTube URL per job | treated as yes |
 | OpenRouter free models (needs OpenCode) | choose it in the setup | 50 requests/day | treated as yes |
 | Cloudflare Workers AI (needs OpenCode) | choose it in the setup | 10,000 Neurons/day | treated as yes |
-| Cohere trial (needs OpenCode) | choose it in the setup | 1,000 calls/month | treated as yes |
+| Cohere trial (needs OpenCode) | choose it in the setup | 1,000 calls/month and 20 chat requests/minute | treated as yes |
 | Gemini API (needs OpenCode) | choose it in the setup | not confirmed | yes, and humans may read it |
 | NVIDIA NIM (needs OpenCode) | choose it in the setup | about 40 requests/minute (reported) | treated as yes |
-| Z.ai GLM-4.7-Flash (needs OpenCode) | choose it in the setup | none published | treated as yes |
+| Z.ai GLM-4.7-Flash (needs OpenCode) | choose it in the setup | none published | treated as no |
 | OpenCode Zen DeepSeek (needs OpenCode, no key) | choose it in the setup | none published, free for a limited time | no |
 | Kilo Auto Free (needs Kilo CLI, no key) | choose it in the setup or `quota-boss use kilo-free on` | 200 anonymous requests per hour per IP address | yes; providers may log prompts and outputs for improvement, so do not send personal or confidential data |
-
-No account at all: in the setup, the free-offers question has the answer **no-key**. It turns on only OpenCode Zen DeepSeek and Kilo Free, so there is nothing to sign up for. The setup marks every offer that needs a key with a star.
 
 ### Any other API
 
@@ -98,7 +85,7 @@ opencode auth login
 
 Run `opencode models` to see valid `provider/model` names. Your key stays in OpenCode and Quota Boss never sees it.
 Enter an API key there, never a subscription login: Anthropic and Google do not allow those in other tools.
-OpenCode covers most APIs out of the box. `quota-boss remove-api my-api` undoes this.
+For a subscription such as OpenCode Go, add `--plan` to `add-api` so it can get trial jobs. `quota-boss remove-api my-api` undoes this.
 
 ### Perplexity
 
@@ -123,12 +110,12 @@ only doctor calls `claude mcp list`, never hooks. Registration means configured,
 
 ## Long sessions
 
-A large context costs more on every message and can lower quality. In Claude Code, the status line shows it as `ctx 42k 4%`.
+A large context costs more on every message and can lower quality. In Claude Code, the status line shows a small pie and token count with boss mode on in the default style.
 
 From 100,000 tokens, or 60% of a smaller window, Quota Boss asks Claude to finish the current step and then:
 
 - in the middle of a task, asks you to type `/compact`. Claude Code summarizes the session and keeps going in it, so
-  the task details stay. It takes about a minute and one summary call.
+  the task details stay. It takes a summary call.
 - at the end of a task, saves a handoff. Then you type `/clear` and send any message, and the new session already has
   the notes. It starts smaller than a compacted one, so this is the cheaper way into the next task.
 
@@ -139,7 +126,8 @@ After a pause of an hour or more in a large Claude Code session, Quota Boss stop
 
 Handoffs are stored per project in the Quota Boss folder, not in your project, and each one names the file with the
 full history of that session. `quota-boss handoff list` and `quota-boss handoff show` find them again. A brand new
-session only gets a pointer, so unrelated work starts clean.
+session only gets a pointer to recent notes. After `/clear`, notes too long for session start wait for the first
+message in that same session. Another session in the project cannot take them.
 
 When Claude is nearly out of quota (mode `claude-emergency`) while Codex still has room, Quota Boss tells Claude once
 to save a handoff at the next stopping point and offer you the switch. `quota-boss handoff continue codex` then prints
@@ -149,7 +137,7 @@ the first message to send in Codex, which reads the notes and goes on with the t
 ## Advanced: local models
 
 Only worth it if you already run local models. You need a capable computer and pick and download the model yourself.
-Local models take small tasks only and are not part of the normal setup. Use **/boss-local**, or directly:
+Local models start with trivial jobs and are not part of the normal setup. Use **/boss-local**, or directly:
 
 ```
 quota-boss local on llama3.2:3b

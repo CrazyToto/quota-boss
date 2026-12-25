@@ -2,8 +2,11 @@
 
 ## Design principles
 
-- **No network access.** No script in this repository opens a network connection or sends telemetry. The weekly free-models workflow downloads the public lists in GitHub Actions with curl, not a project script. Opt-in `doctor --probe`
-  invokes official Codex CLI probes (90-second timeout, read-only sandbox); that CLI contacts its provider.
+- **Network access.** No telemetry. By default, `scripts/catalog.js` fetches the weekly catalog from GitHub over HTTPS.
+  It rejects redirects and checks the Ed25519 signature, sequence, schema and dates. Routing uses local data.
+  `quota-boss catalog off` or `QUOTA_BOSS_NO_CATALOG=1` disables downloads and keeps shipped entries.
+  Provider CLIs, model discovery, package managers and installers can contact their services.
+  Opt-in `doctor --probe` invokes official Codex CLI probes (90-second timeout, read-only sandbox); that CLI contacts its provider.
   Without `--probe`, doctor performs local checks only. Diagnostic output never includes raw CLI errors or credentials.
   `quota-boss tools` asks npm for the newest version of installed npm-based provider CLIs.
 - **Installs only with consent, only from a fixed list.** `tools install` runs commands hard-coded in `scripts/tools.js`,
@@ -11,16 +14,16 @@
   run without a shell; a vendor that publishes only an install script (for example Grok, Junie or Devin) gets that
   fixed script run through PowerShell on Windows or Bash elsewhere. npm and uv are pinned to the public registries and their environment overrides are removed.
 - **API keys stay out.** `add-api` providers run through OpenCode, which stores keys itself. Quota Boss never asks for one.
-- **No credentials touched.** Quota Boss never reads `~/.codex/auth.json`, `~/.claude/.credentials.json` or any token.
-  One narrow exception to reading a provider's files: Copilot has no login status command, so setup opens `~/.copilot/config.json`
+- **Provider logins.** Quota Boss never reads `~/.codex/auth.json`, `~/.claude/.credentials.json` or any token.
+  To check the Copilot login, setup opens `~/.copilot/config.json`
   and checks only whether `loggedInUsers` lists anyone. The result is yes or no; nothing from the file is kept, shown or sent.
-  It only reads quota numbers that Claude Code passes to the status line and that Codex writes to its session logs.
-- **Zero runtime dependencies** - nothing to supply-chain-attack. Node.js built-ins only.
-- **Only official CLIs.** Work is delegated through the official Claude Code and Codex CLIs signed in as you.
+  On Windows, setup checks only whether a saved Junie login file or Antigravity credential entry exists, without reading it.
+- **Zero runtime dependencies.** Node.js built-ins only.
+- **Only official CLIs.** Work is delegated through the providers' official CLIs, signed in as you.
   Quota Boss does not proxy, share or re-use subscription tokens and does not automate any website.
-- **Untrusted data stays data.** Text injected into the model context is limited to numbers, enum values and
-  sanitized labels. Agents are instructed to treat worker output, web pages and pasted answers as data.
-- **Sandboxed workers.** Codex workers run with `sandbox: workspace-write` (implementation) or `read-only`
+- **Untrusted data stays data.** Saved handoff notes can enter the session context.
+  Agents are instructed to treat worker output, web pages and pasted answers as data.
+- **Codex workers.** Workers launched by `scripts/codex-run.js` run with `sandbox: workspace-write` (implementation) or `read-only`
   (advice/review) and `approval-policy: never`. Quota Boss never requests `danger-full-access`.
 - **User-owned policy.** ALL per-project switches, profiles, hosts, workers, training consent and caps live
   only in `QUOTA_BOSS_HOME/projects.json`, keyed by fs.realpathSync paths (lowercase on win32). Lookup walks
@@ -44,10 +47,10 @@
   active supported UTC windows and future records. Bounded chunk/line scans reject journals over 64 MiB
   explicitly; they never invent 100% usage or discard active usage to satisfy the compaction threshold.
 - **Recoverable install.** Settings transforms apply to a fresh locked read immediately before atomic
-  replacement. Concurrent edits trigger one rebase; two conflicts abort clearly and preserve the last edit.
+  replacement. After three conflicting attempts the installer stops.
   A `pending: true` ownership manifest precedes activation and is finalised afterward. Uninstall can recover
   an interrupted installation, restores owned settings and removes tracked project AGENTS.md marker ranges
-  safely while preserving all outside bytes and reporting each project. User-owned registrations remain.
+  safely while preserving all outside bytes and reporting each project. User-owned registrations remain unless you uninstall with `--force`.
 
 ## Supported versions
 

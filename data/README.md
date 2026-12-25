@@ -1,17 +1,23 @@
 # Model evidence
 
 The routing scores in `config/models.json` are built from the files in this folder. Every number has a source, a version and
-a date, so anyone can check it, re-run the build and see why a route changed. `node tools/evidence.js` checks all files;
+a date, so anyone can check it, re-run the build and see why a route changed.
+`node tools/evidence.js` validates the catalog, benchmark definitions, evidence and traits;
 `npm test` runs the same check.
 
 | File | Holds | Edited |
 |---|---|---|
 | `catalog.json` | The models we rate, how each table entry runs them, and the names other sites use for them. | In place |
-| `benchmarks.json` | Sources, benchmarks, traits and the weights the build uses. The only file with judgment in it. | In place |
+| `benchmarks.json` | Sources, benchmarks, traits and the weights the build uses. | In place |
 | `evidence.jsonl` | One benchmark result per line. | Append only |
 | `traits.jsonl` | Strengths and weaknesses that no benchmark measures. | Append only |
+| `hand-scores.json` | Original hand scores for comparison and fallback. | Frozen |
+| `scores.generated.json` | Output of `tools/build-scores.js`. | Generated |
+| `provisional.json` | Source of the weekly signed catalog. | In place |
 
 Unknown values are left out, never guessed. Dates are `YYYY-MM-DD`. Unknown fields are errors, so a typo cannot hide a value.
+
+The JSON examples below are excerpts. See the files for the complete definitions.
 
 ## catalog.json
 
@@ -19,12 +25,11 @@ Unknown values are left out, never guessed. Dates are `YYYY-MM-DD`. Unknown fiel
 {
   "harnesses": { "claude-code": "Claude Code CLI" },
   "models": {
-    "claude-opus-5-5": {
+    "claude-opus-5-6": {
       "vendor": "anthropic",
-      "released": "2026-10-20",
-      "snapshot": "claude-opus-5-5-20261020",
-      "aliases": { "models.dev": ["anthropic/claude-opus-5-5"], "openrouter": ["anthropic/claude-opus-5.5"] },
-      "routes": { "claude-opus-5-5": "claude-code", "devin-claude-opus-5-5": "devin-cli" }
+      "released": "2026-12-21",
+      "aliases": { "models.dev": ["anthropic/claude-opus-5-6"], "openrouter": ["anthropic/claude-opus-5.6"] },
+      "routes": { "claude-opus-5-6": "claude-code" }
     }
   },
   "unrated": { "kilo-free": "Auto pick: the model behind it changes." }
@@ -48,9 +53,9 @@ Unknown values are left out, never guessed. Dates are `YYYY-MM-DD`. Unknown fiel
   "policy": { "runnerWeights": { "independent-our-harness": 1, "independent": 0.5, "vendor": 0.25, "community": 0.25 },
               "halfLifeDays": 182, "staleDays": 60 },
   "sources": {
-    "artificial-analysis": { "name": "Artificial Analysis", "url": "https://artificialanalysis.ai", "license": "Free API, attribution required" }
+    "artificial-analysis": { "name": "Artificial Analysis", "url": "https://artificialanalysis.ai", "license": "Attribution required: credit Artificial Analysis with a visible link." }
   },
-  "groups": { "aa-coding": { "cap": 1, "reason": "The Coding Agent Index contains Terminal-Bench; together they count once." } },
+  "groups": {"frontier-coding":{"cap":1,"reason":"The AA Coding Agent Index is built from FrontierCode, Terminal-Bench and SWE-Atlas QnA; the index and its parts count as one family."}},
   "benchmarks": {
     "terminal-bench": {
       "name": "Terminal-Bench",
@@ -59,8 +64,8 @@ Unknown values are left out, never guessed. Dates are `YYYY-MM-DD`. Unknown fiel
       "versions": ["2.0", "4.1"],
       "trust": "tests",
       "contamination": "medium",
-      "group": "aa-coding",
-      "categories": { "implementation": { "weight": 0.8, "reason": "Builds and changes code end to end in a shell." } }
+      "group": "frontier-coding",
+      "categories": { "implementation": { "weight": 0.6, "reason": "Builds and changes code end to end in a shell." } }
     }
   },
   "traits": { "frontend": { "description": "Builds good-looking, working web UI.", "categories": ["implementation"] } }
@@ -92,7 +97,7 @@ Unknown values are left out, never guessed. Dates are `YYYY-MM-DD`. Unknown fiel
 One JSON object per line.
 
 ```json
-{"id":"terminal-bench-4.1/claude-opus-5-5/artificial-analysis/2026-11-02","model":"claude-opus-5-5","benchmark":"terminal-bench","version":"4.1","value":0.712,"n":89,"effort":"high","harness":"claude-code","runner":"independent","source":"artificial-analysis","url":"https://artificialanalysis.ai/...","date":"2026-11-02","checked":"2026-12-20"}
+{"id":"terminal-bench-4.1/claude-opus-5-6/vals/2026-12-22","model":"claude-opus-5-6","benchmark":"terminal-bench","version":"4.1","value":0.6717,"harness":"other-agent","runner":"independent","source":"vals","url":"https://www.vals.ai/benchmarks/terminal-bench-4-1","date":"2026-12-22","checked":"2026-12-25","costPerTask":2.56,"note":"Mini-SWE-agent"}
 ```
 
 | Field | Required | Meaning |
@@ -122,10 +127,6 @@ model, benchmark and version.
 
 One JSON object per line.
 
-```json
-{"id":"frontend/gemini-4-argon/2026-12-20","model":"gemini-4-argon","trait":"frontend","direction":"+","level":"specialty","sources":[{"url":"https://...","date":"2026-12-01"},{"url":"https://...","date":"2026-12-05"}],"checked":"2026-12-20","expires":"2027-06-20"}
-```
-
 | Field | Required | Meaning |
 |---|---|---|
 | `id` | yes | Unique, same pattern as evidence ids. |
@@ -142,15 +143,17 @@ One JSON object per line.
 ## Building scores
 
 `node tools/build-scores.js --today YYYY-MM-DD --report` validates the inputs, writes `data/scores.generated.json`, and compares
-the results with the hand-set routing table. The generated JSON records the input hash, scores, bootstrap uncertainty,
+the results with the frozen hand scores. The generated JSON records the input hash, scores, bootstrap uncertainty,
 supporting evidence and traits, and suggested relative costs where comparable prices are available.
 
-Each build policy has a reason. `referenceModels`, `thetaRidge`, and `lambdaK` set the ability scale and shrinkage.
+Each scoring policy has a reason. `referenceModels`, `thetaRidge`, and `lambdaK` set the ability scale and shrinkage.
 `oldVersionFactor` and `effortPreference` govern evidence selection and weighting. `bootstrap` and `confidence` govern
 uncertainty, and `traitBonus` limits score adjustments. `costReference` and `planFactor` govern within-pool cost estimates.
 A cost ratio pairs prices at medium effort when both models have one, else at the effort `effortPreference` ranks first. A
 price at another effort is taken back to medium with each model's effort curve: the curve measured on benchmarks, else the
 router's curve from `config/thresholds.json`. The router applies the curve again for the effort it picks.
+With fewer than two named price pairs, the build can pair board defaults. It uses them only if the largest ratio
+is at most four times the smallest. The plan factor for `gpt-6.3-astra` is 0.73.
 
 `data/hand-scores.json` holds the hand scores, frozen before any score was built from evidence. The build reads hand scores
 only from there, never from `config/models.json`, so a rebuild after `tools/apply-scores.js` does not fit its own output.
@@ -160,7 +163,7 @@ An optional `replayIntercept` adds one global level shift to every built score (
 the outcome replay of `tools/validate-scores.js`, and `--fit-map` leaves it alone.
 
 `node tools/validate-scores.js [--grid] [--outcomes <log>] [--out <file.md>]` checks a build before it is adopted: it predicts each
-benchmark from the others against the hand scores (with `--grid`, over a small grid of runner weights and `lambdaK`), replays a
+benchmark from the others against the hand scores (with `--grid`, over a small grid of runner weights and `lambdaK`), with `--outcomes` replays a
 logged outcome file in time order with the old and new table, and lists every score, cost and route change. It writes nothing else.
 Bootstrap draws require at least two reference models with distinct abilities. A model has low confidence when usable
 draws containing it account for fewer than half of all requested draws.
@@ -168,7 +171,12 @@ The output always records the evidence score in `computed`. Low-confidence cells
 and mark their routes `provisional`. The report marks retained scores and lists cost changes of at least 25%.
 
 `node tools/apply-scores.js` lists what adopting the build would change in `config/`; `--write` adopts it. It refuses a build
-made from other inputs, or for a day outside the last 7 days.
+made from other inputs, dated in the future or more than 7 days old.
+
+## Provisional entries
+
+The weekly workflow uses `node tools/catalog.js publish <out file>` to date and sign `data/provisional.json`.
+Each publication expires after 35 days. See [Providers](../docs/PROVIDERS.md#model-discovery-and-catalog) for activation rules.
 
 ## Checks
 

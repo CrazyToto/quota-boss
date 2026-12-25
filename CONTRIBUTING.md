@@ -2,20 +2,21 @@
 
 Thanks for helping! The most valuable contributions right now:
 
-1. **Model scores** - `config/models.json` holds opinionated defaults. If your experience differs, open a PR
-   with the change and a short justification (task type, what went better/worse). Run
-   `node "<QUOTA_BOSS_HOME>/scripts/quota-boss.js" route --explain` to see the effect.
+1. **Model scores** - follow [Model evidence](data/README.md). Append results or corrections to the evidence log.
+   Run `node tools/evidence.js` and review the build with `node tools/build-scores.js --today YYYY-MM-DD --report`.
+   Use `node scripts/quota-boss.js route --explain` to check the table after applying changes.
 2. **New workers** - official subscription CLIs without an existing adapter.
-   A worker = an agent file in `agents/`, a pool in `models.json`, and (if it has a quota) a reader in `scripts/lib.js`.
+   Register the pool in `config/providers.json` and its models in `config/models.json` and `data/catalog.json`.
+   Reuse `cli-worker` where possible. Add a quota reader in `scripts/lib.js` if needed.
 3. **Routing ideas** - see `docs/ROUTING.md`. Please include a test that shows the behaviour change.
-4. **Bug reports** - include OS, Node version, `claude --version`, `codex --version` and `node "<QUOTA_BOSS_HOME>/scripts/quota-boss.js" status`.
+4. **Bug reports** - include OS, Node version, `claude --version`, `codex --version` and `quota-boss status`.
 
 ## Ground rules
 
-- Zero runtime dependencies, Node >= 18 built-ins only. No network calls. No reading of credential files.
+- Zero runtime dependencies, Node >= 18 built-ins only. Keep routing offline. Only the signed catalog refresh fetches data directly at runtime.
+  Keep credentials in the provider CLIs.
 - Hooks and the status line must never crash or slow down Claude Code: fail silent, keep them fast.
-- Never automate websites or re-use subscription tokens outside their official CLI - this project stays within the
-  providers' terms of use.
+- Never automate websites or re-use subscription tokens outside their official CLI.
 - `npm test` must pass on Windows, macOS and Linux (CI checks this).
 - Keep text that is injected into the model context short - every token is paid for on every prompt.
 
@@ -24,8 +25,7 @@ tests for new output formats; keep doctor tests on fake CLI responses and reserv
 
 ## Send a provider report
 
-Run `quota-boss providers report <id>` with your signed-in provider CLI.
-Open the issue link and name your plan. Paste or attach `quota-boss-report-<id>.md`.
+See [Send a provider report](docs/PROVIDERS.md#send-a-provider-report).
 
 ## Changelog entries
 

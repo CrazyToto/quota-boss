@@ -1,7 +1,12 @@
-# Routing algorithm (v2)
+# Routing algorithm
 
-Paid providers with `evidence: "docs"` receive no work until that model has passed `quota-boss providers test <pool>`; free and local ones need no self-test and prove themselves with real trivial jobs. Normal work requires three verified `pass` outcomes for that model in retained history (`probationPasses` overrides the count), one for a free or local route (`freeProbationPasses`). Critical work needs three passes that are normal or critical tier. A worker whose score for a category has low confidence needs three such passes in that category before critical work or a critical second opinion there, so no critical job goes out on a guess; the boss's own work is never held back. Log every verified result with `feedback`, including jobs performed outside the routing table; a file-write self-test does not end probation.
-
+Paid providers with `evidence: "docs"` need a passing self-test for the model and current CLI
+(`quota-boss providers test <pool>`). They need three verified passes for normal work (`probationPasses`).
+Free and local routes skip the self-test and need one pass (`freeProbationPasses`).
+For critical work, docs-only providers and pools other than Claude and Codex need public evidence and three
+normal or critical passes. A low-confidence worker needs three such passes in that category before critical
+work or a critical second opinion there. A provisional worker cannot take critical work.
+Log verified results with `feedback`. A self-test does not end probation.
 
 Goal: for every sub-task pick the model that gives the **best chance of a correct result per unit of
 *scarce* quota**, where "scarce" depends on how fast each subscription is being burned and when it resets.
@@ -18,7 +23,7 @@ and escalate through a ladder instead of always starting with the most expensive
 | task `tier` (critical / normal / trivial) and `category` | classified by the boss (see templates/RULES.md) |
 | model registry `scores[cat]` (1-10), `cost`, `pool` | `config/models.json` (+ user override) |
 | profile (quality / balanced / frugal) | user-owned `QUOTA_BOSS_HOME/defaults.json` with overrides from the nearest real-path registration in `projects.json` |
-| quota per pool and window: `used` (0-100), `resets_at`, `window_minutes` | status line (Claude), Codex logs |
+| quota per pool and window: `used` (0-100), `resets_at`, `window_minutes` | status line (Claude), Codex logs, provider counters |
 | usage history samples per pool | state.json `history[pool]` = last 48 samples `{t, u5, uw}` (deduplicated, >= 5 min apart) |
 | job needs (`--needs`, `--context`) | inputs, tools and context size; routes that cannot take them are dropped before scoring, and specialist models only enter when a need asks for them (PROVIDERS.md, Capabilities) |
 | verified outcomes | `QUOTA_BOSS_HOME/outcomes.jsonl` lines `{t, model, category, tier, result: pass|fail|unavailable|limited, kind?, effort?}` |
@@ -36,10 +41,7 @@ and escalate through a ladder instead of always starting with the most expensive
    inherited from a predecessor counts as low. A model without `confidence` keeps `n0`.
    A new model's first failure counts nearly twice; with many outcomes `fw` nears 1, so a proven model's P
    nears its real pass rate. A fixed `2x` (`failWeightDecay: false`) would hold a 90% model at 82% for good and
-   rank it below untried models that keep their prior. An offline backtest on 113 real outcomes
-   (2026-11-08 to 11-28) improved log loss slightly (0.4237 to 0.4231) and raised the mean estimate from 0.82
-   toward the real 0.92. The boss's own P rises too, which can tighten the delegation gate, but workers' rework
-   estimates fall with it; on that data no route changed for any job size. `failWeight` is clamped to 1..10.
+   rank it below untried models that keep their prior. `failWeight` is clamped to 1..10.
 3. `unavailable` outcomes in the last 24 h => model excluded (e.g. "model not supported for this plan" or
    "requires newer CLI"). Shown by `quota-boss route --explain`.
 
@@ -77,7 +79,7 @@ because the boss context is the scarcest resource. Caps never exclude the boss's
 A worker from the boss's own pool (Codex subagents under a Codex boss, Claude workers under a Claude boss) is only
 eligible when its job cost (model cost x effort cost x fresh CLI charge) is at most `samePoolRatio` (default `0.5`,
 clamped to 0..1) of the boss's own job cost; otherwise it loses with `lost: same pool, costs more than 0.5 of the boss`
-and the row stays `self`. Handover, rereading and review land on the same quota, so a worker that is only a bit cheaper
+and another pool can still win. Handover, rereading and review land on the same quota, so a worker that is only a bit cheaper
 costs more in total (Codex boss benchmark, 2026-11-10). The rule applies only when the boss itself is usable and
 reaches `minP`; other pools are never affected.
 
@@ -85,8 +87,6 @@ reaches `minP`; other pools are never affected.
 
 After the same-pool guardrail, a usable boss reaching `minP` compares delegation with doing the job itself.
 The table assumes a medium job (`thresholds.gate.defaultSize`); `route --size small|large` re-checks a job of another size.
-Direct `route()` calls with no valid size, or without a usable boss, keep the previous behavior.
-
 With size units `s = { small: 0.3, medium: 1, large: 3 }`, let `B = own.jobCost * own.price`:
 
 ```text
@@ -112,7 +112,7 @@ saving-mode limit by `min(1, 2 * relief)`. Relief is `0` when the worker's `P` i
 (default `0.02`) below the boss's, so idle quota never buys a weaker result. A boss pool just as idle gives no relief, since then both pools are free.
 `route --explain` shows `idle=<relief>`.
 All defaults are overridable in `thresholds.gate` (`size` holds the size units). `route --explain` prints the costs and extra time.
-The handover estimates come from one benchmark sample per host (see [BENCHMARKS.md](BENCHMARKS.md)); logged runs will later teach them.
+See [BENCHMARKS.md](BENCHMARKS.md) for the handover measurements.
 
 The boss's own effort is charged in `jobCost`, while self rows keep effort hidden in the compact table.
 Unknown effort counts as medium (factor `1`); `max` costs the same as `xhigh`.
@@ -133,8 +133,8 @@ See [MODELS.md](MODELS.md) for where cost, scores and effort factors come from.
 
 Pools other than `claude` and `codex` use estimated scores: until the passes that open normal work (`probationPasses`, default 3; `freeProbationPasses`, default 1, for free and local routes) across any category or tier, multiply utility by `thinEvidenceFactor` (default 0.75, clamped 0.1..1). Only passes count; `route --explain` marks these candidates with `thin evidence`.
 
-Zero-cost free/local models keep conservative priors and the same probability floors. Training-data providers require project opt-in even for fallback, manual options and escalation.
-Critical architecture rows also carry a `consensus` option with an available Codex model and high effort. The consensus agent hides the boss’s draft until an independent read-only answer returns.
+Zero-cost free/local models keep conservative priors and the same probability floors. Training-data providers require global or project consent even for fallback, manual options and escalation.
+On Claude Code and Codex, critical architecture rows can also carry a `consensus` option with an eligible Codex model and high effort. This requires the Codex CLI. The consensus agent hides the boss’s draft until an independent read-only answer returns.
 
 `alpha` controls how much quality matters vs quota:
 
@@ -145,10 +145,11 @@ Critical architecture rows also carry a `consensus` option with an available Cod
 | trivial | 1.5 | 1 | 0.7 |
 
 Hard floor: candidates with `P < minP[tier]` (critical 0.75, normal 0.55, trivial 0.4) are dropped unless no
-candidate remains (then best P wins and the row is flagged `belowThreshold`).
-Ties (within 2%): higher P, then same pool as the previous step of the session (keeps prompt cache warm).
+candidate remains (then best P wins and the row is flagged `[below threshold]`).
+Within 2% of the best utility, the last model to pass this category and tier wins if it needs no probe.
+Next prefer models that need no probe, then higher P, then the previous pool.
 
-### Free first and free trials
+### Free first and trial jobs
 
 Free routes are free or local providers at cost 0 (`freeFirst` in `config/thresholds.json`). Critical work never changes, and
 neither does a job the boss does itself.
@@ -188,10 +189,11 @@ Retained outcomes at the exact model, category, tier and effort raise the chosen
 
 Each route row returns a **ladder** of up to 3 steps:
 1. primary model @ effort
-2. same model @ next effort level (cheaper than a switch: same context and cache)
-3. After the effort step, the ladder takes the cheapest model about as likely to succeed (within `0.05` of the winner's `P`, or better), preferably from another pool. Only when no such model exists does it fall back to the most capable alternative.
+2. same model at the next effort level, if available and outside a trial
+3. the highest-utility alternative within `0.05` of the winner’s `P` or better, preferring another pool. If none qualify, use probability instead of utility. Trials go straight to the displaced route.
+
 The boss escalates one step on a verified failure and logs the outcome:
-`node <QUOTA_BOSS_HOME>/scripts/quota-boss.js feedback <model> <category> <tier> pass|fail|unavailable|limited [--kind <kind>] [--effort <level>] [--until <ISO time>]`. For fail outcomes, kind is quota, outage, structural, timeout, context, check-fail (the default) or not-run. Only check-fail lowers quality. not-run means the job never reached the model, for example because the relay's runner command was denied; it changes nothing about the model and only stays in the log; structural and context still end a failed trial, while quota, outage, and timeout pause the model briefly. Flags can appear in either order. Pass the level the worker ran at when known. The model can be an id or a label from the table, such as `Opus 5.5`.
+`quota-boss feedback <model> <category> <tier> pass|fail|unavailable|limited [--kind <kind>] [--effort <level>] [--until <ISO time>]`. For fail outcomes, kind is quota, outage, structural, timeout, context, check-fail (the default) or not-run. Only check-fail lowers quality. not-run means the job never reached the model, for example because the relay's runner command was denied; it changes nothing about the model and only stays in the log; structural and context still end a failed trial, while quota, outage, and timeout pause the model briefly. Flags can appear in either order. Pass the level the worker ran at when known. The model can be an id or a label from the table, such as `Opus 5.6`.
 When a test run decides the result, `verify --log <model> <category> <tier> [--effort <level>] -- <command>` logs pass or fail in the same call.
 `unavailable` (missing key or model) skips the model for 24 hours. Neither it nor a pause counts as a failure.
 
@@ -203,21 +205,25 @@ lasts until then instead: OpenRouter's free daily limit (`free-models-per-day`) 
 the time with `--until`. A quota failure whose reset is at least an hour away is an account limit, so it pauses every model of that
 pool except the boss's own work, until the reset or until another model of the pool passes. A run that never got a
 slot records nothing. After a pause the model is half-open: one run probes it while other routes wait, a pass ends the pause
-and another failure starts a longer one. On a near tie (within 2% utility) the model that last passed the same job keeps it,
-so routing does not flap between equal routes and a half-open model does not take work from a healthy one.
+and another failure starts a longer one.
 
 ## 6. Output
 
-`route()` returns rows `{tier, category, model, label, via, effort, P, price, utility, ladder[], belowThreshold}`.
-`formatTable()` stays compact (<= 6 lines; ladder shown as `A>A+>B`).
-`quota-boss route --explain [category] [tier]` prints every candidate with P, price, utility and the reason it
-won or lost - for users who want to tune `models.json`.
+Run `quota-boss route` for the current table. It follows the data. A ladder looks like `A>A+>B`.
+A plus means more effort. A `[large:…]` hint shows a different choice for a large job.
+Use `quota-boss route --host codex` to check another host without changing settings.
+
+`quota-boss route --explain [category] [tier]` prints each candidate with P, price, utility and the reason it
+won or lost. For example, run `quota-boss route --explain implementation normal`.
 
 ## 7. Latency
 
-Medians are kept per model and difficulty, with three runs needed before a latency estimate is used. A model
+The router needs three successful runs in the last 30 days for a model and tier. It uses just the matching category
+when that has three runs. Workers log size with `--size small|medium|large`. Times are divided by the size units
+before taking the median. A large job counts as a third of its time. Missing size counts as medium. A model
+only losesA model
 only loses utility once its median passes the tolerance for that difficulty: 120s for trivial, 600s for normal,
-and 1800s for critical. Critical work is never affected. These values are assumptions and can be overridden with
+and 1800s for critical. The default latency penalty is zero for critical work. The delegation time limit still applies. These values are assumptions and can be overridden with
 `thresholds.latency`. Latency appears only in `savings --details` and `route --explain` output, never in the status line.
 
 ## Savings report
@@ -228,11 +234,11 @@ Cost units are weighted tokens per million times the exact model registry cost, 
 
 Claude messages are deduplicated by message id within each file, keeping the last usage and timestamp. Codex uses the final cumulative token count and latest model, including the whole session when its final count falls in the window; it cannot apportion sessions crossing the cutoff or model changes. Job duration spans the first and last timestamps (including idle time); multi-model Claude jobs appear once under each model. Quota deltas are omitted per window when reset times change or counters are missing. Runs that overlap in time within one window, such as a Codex auto-review inside a worker run or parallel workers, are merged and counted once; other Codex use on the account at the same time is still included.
 
-Counters and timing journals have no project identity, so those sections are global even without `--all`. Timing follows `readRuns` successful-run validation and its 30-day horizon. Usage uses `readUsage` validation with a read-only reader because `readUsage` itself may compact the journal. Missing, malformed, linked, unreadable or over-32-MiB files are skipped. Transcripts last written before the window and Codex day folders older than it are skipped without reading, and Codex folders are read newest first. At most 2000 files and 2000 directory entries are examined; large output groups are abbreviated. These bounds, missing logs, duplicate exports and retained history can make totals incomplete.
+Counters and timing journals have no project identity, so those sections are global even with `--project`. Missing logs, duplicate exports and retained history can make totals incomplete.
 
 ## Tuning
 
-- `~/.claude/quota-boss/config/models.json`: quality scores and cost per model. **PRs with better defaults are very welcome.**
+- `~/.claude/quota-boss/config/models.json`: quality scores and cost per model.
 - `~/.claude/quota-boss/config/thresholds.json`: mode thresholds, difficulty, alpha, floors.
-- Log outcomes to make routing learn: `node ~/.claude/quota-boss/scripts/quota-boss.js feedback gpt-6.2-sol implementation normal pass`
+- Log outcomes to make routing learn: `quota-boss feedback gpt-6.2-sol implementation normal pass`
   (the boss does this automatically after verifying worker results).

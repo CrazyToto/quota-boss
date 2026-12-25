@@ -25,8 +25,8 @@ to work on the same task. It is a harness around **Claude Code** or **Codex**: i
 live quota numbers that turn your agent into an orchestrator. Your best model plans, decides and checks the results.
 Everything else goes, often at the same time, to a subagent on one of your subscriptions (**Claude**, **ChatGPT / Codex**, **GitHub Copilot**, **Grok**,
 **Google Antigravity / Gemini**, **JetBrains AI**), to **Perplexity** for research, or to a free offer such as
-**Junie Lite**, **Devin's free model** or a local model you have switched on. When a free route is about as likely to succeed as a paid
-worker, it gets the job, so your paid limits last longer. An untested free route gets a few small jobs to prove itself;
+**Junie Lite**, **Devin's free model** or a local model you have switched on. Outside critical work, when a free route is about as likely to succeed as a paid
+worker, it gets the job, so your paid limits last longer. An untested free route can get a few trivial jobs to prove itself;
 its own results decide after that.
 
 - **All your plans work at once.** One task can use Claude, Codex, Copilot and a free model side by side, each on
@@ -44,9 +44,7 @@ its own results decide after that.
 
 ## Install
 
-You need [Node.js](https://nodejs.org) 18 or newer and [Claude Code](https://code.claude.com) with a Claude plan.
-The [Codex CLI](https://github.com/openai/codex) with a ChatGPT plan is recommended, because most delegated work goes
-there. Everything else is optional and offered during setup.
+You need [Node.js](https://nodejs.org) 18 or newer and either [Claude Code](https://code.claude.com) or the [Codex CLI](https://github.com/openai/codex). Everything else is optional and offered during setup.
 
 ```bash
 npx quota-boss@latest
@@ -72,9 +70,9 @@ providers skip it and start with small jobs).
 
 ## Quick start
 
-1. **Set it up.** Type `/boss-setup` in Claude Code. It gives you one command that walks you through your
-   subscriptions and the free offers in your own terminal. Nothing changes until you confirm the summary at the end.
-2. **Turn it on in a project.** Type `/boss on`. Projects without it stay untouched.
+1. **Set it up.** The installer starts setup in a terminal. Run `quota-boss setup` to repeat it.
+2. **Choose the scope.** Setup enables boss mode globally for Claude Code. Use `/boss off` then `/boss on --project`
+   to enable it only here. Codex setup applies to the current project. See [Hosts](docs/HOSTS.md).
 3. **Work as usual.** The boss splits your task, hands out the parts, checks the results and tells you which model
    did what.
 
@@ -90,7 +88,7 @@ Inside Claude Code:
 |---|---|
 | `/boss-setup` | Start the step-by-step setup |
 | `/boss on [quality\|balanced\|frugal]` | Turn boss mode on for all projects, with a profile; add `--project` for this one only |
-| `/boss off` | Turn it off |
+| `/boss off` | Turn it off globally or add `--project` for this project |
 | `/boss status` | Show limits, mode, profile and workers |
 | `/boss settings` | Show every setting with its current value and the command that changes it |
 | `/boss route` | Show which model gets which kind of work right now |
@@ -104,9 +102,10 @@ In your terminal:
 | Command | What it does |
 |---|---|
 | `quota-boss doctor` | Check the installation and list each problem with its fix |
-| `quota-boss savings` | Show how your work was spread across models and what that saved |
-| `quota-boss handoff continue codex` | Carry the task over to Codex when Claude runs out (prints the first message to send) |
-| `quota-boss route --explain` | Show every candidate model with its numbers and why it won or lost |
+| `quota-boss savings` | Estimate savings across all projects. Add `--project` for this one |
+| `quota-boss handoff continue codex` | Print the first message to send in Codex from a saved handoff |
+| `quota-boss catalog` | Show provisional models and why each is on or off |
+| `quota-boss route --explain implementation normal` | Show every candidate model with its numbers and why it won or lost |
 | `quota-boss use <provider\|model> on\|off` | Choose which subscriptions and models may get work |
 | `quota-boss settings` | Show all settings, what each does and the command that changes it |
 | `quota-boss config` | Change settings in an interactive list |
@@ -123,7 +122,7 @@ An older `npm install -g quota-boss` copy is removed on update, so only one vers
 ```
 You ─► Claude Code (Opus = boss: plan, classify, delegate, verify)
         │  every prompt: "Claude 5h 41% wk 49% | Codex 5h 3% wk 12% | profile balanced | mode normal"
-        ├─► codex-worker  ─► Codex (GPT-6.2-Sol) ─► implements, runs tests, 10-line report
+        ├─► codex-worker  ─► Codex ─► implements and runs tests
         ├─► gpt-advisor   ─► Codex read-only ─► independent second opinion
         ├─► sonnet-worker ─► Sonnet, larger implementation
         ├─► haiku-worker  ─► Haiku, small edits, tests, docs
@@ -139,17 +138,17 @@ For every sub-task the boss sets a **tier** (critical, normal or trivial) and a 
 implementation, review, research or mechanical). Quota Boss then scores every model you have:
 
 ```
-utility = P(success) ^ alpha(tier, profile)  /  ( cost × quota price )
+utility = P(success) ^ alpha(tier, profile) / (job cost × quota price + relay cost)
 ```
 
 - **P(success)** starts from a quality score per model and category, and is updated from the results the boss
   verifies. A failure counts up to twice while evidence is thin; that extra weight fades as outcomes pile up.
 - **Quota price** rises when a subscription would run dry before its reset, and falls when plenty of quota is about
   to reset unused.
-- **Alpha** sets how much quality matters. For critical work quality wins; for trivial work the cheapest adequate
-  model wins. The profile (`quality`, `balanced` or `frugal`) shifts it.
-- **When a result fails its check**, the same model gets more reasoning effort first, then the next better model.
-- **Small jobs stay with the boss**, because handing over a few minutes of work costs more than it saves.
+- **Alpha** sets how much quality matters. Quality weighs more for critical work and cost weighs more for trivial work.
+  The profile (`quality`, `balanced` or `frugal`) shifts it.
+- **When a result fails its check**, the boss follows the escalation ladder. It tries more effort first when available.
+- **Small jobs usually stay with the boss**, because handing over a few minutes of work costs more than it saves.
 - **Jobs that need a special skill go to a model that has it**: images, PDFs, video, audio and YouTube links,
   image generation, web search or a large context. See [Capabilities](docs/PROVIDERS.md#capabilities).
 
@@ -181,7 +180,7 @@ in [bench/](https://github.com/CrazyToto/quota-boss/blob/main/bench/README.md), 
 |---|---|---|
 | Subscriptions | Claude, ChatGPT / Codex, GitHub Copilot, Grok, Google Antigravity (Gemini), JetBrains AI | Through each provider's official CLI, signed in as you |
 | Research | Perplexity Pro | The boss writes the prompt and copies it to your clipboard; you paste the answer back with `/pplx-result` |
-| Free CLI offers | Junie Lite, Devin, Kilo, Gemini media | Junie Lite is on by default: one yes installs Junie, opens the login and tests it. Devin uses only its free SWE-2 Flash model. Gemini media (Google's `gemini-api` CLI) is the route for video, audio and YouTube links |
+| Free CLI offers | Junie Lite, Devin, Kilo, Gemini media | Junie Lite is preselected in setup. Devin starts with SWE-2 Flash on free accounts. Gemini media (Google's `gemini-api` CLI) is the route for video, audio and YouTube links |
 | Free API offers | OpenCode Zen, OpenRouter, Cloudflare, Cohere, Gemini, NVIDIA, Z.ai | Off until you choose them; each shows its limit and data warning first |
 | Local models | Ollama | `/boss-local` |
 | Anything else | Any API with a key | `/boss-add-api` |
@@ -192,7 +191,7 @@ yet, and Antigravity carries an account warning because of Google's terms. A pai
 passes on your machine (setup runs it for you); a free one starts with small jobs and earns more with each verified pass.
 
 Free offers can take simple work instead of your paid quota. Some of them train on what you send, so those stay off
-unless you allow them for a project. Details are in [docs/PROVIDERS.md](docs/PROVIDERS.md).
+unless you allow them globally or for a project. Details are in [docs/PROVIDERS.md](docs/PROVIDERS.md).
 
 > [!IMPORTANT]
 > You use your own accounts under each provider's own terms, and following them is up to you. Terms differ and
@@ -201,8 +200,8 @@ unless you allow them for a project. Details are in [docs/PROVIDERS.md](docs/PRO
 ## Safety and privacy
 
 - **No credentials.** Quota Boss never reads keys, tokens or cookies. API keys stay in OpenCode.
-- **No dependencies.** Plain Node.js; the package pulls in no other npm packages. Network access happens only through
-  the official CLIs.
+- **No dependencies.** Plain Node.js; the package pulls in no other npm packages. By default Quota Boss checks the [signed model catalog](docs/MODELS.md#catalog)
+  on GitHub weekly. `quota-boss catalog off` stops the download.
 - **Opt-in, never from a repository.** Settings live in your home folder and count for all projects unless you add
   `--project`. A cloned repository cannot turn boss mode on or give consent to send data to a provider that trains on it.
 - **Reversible.** The installer backs up your settings and removes exactly what it added.

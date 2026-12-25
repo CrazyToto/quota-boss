@@ -6,12 +6,7 @@ Global routing defaults live in user-owned `QUOTA_BOSS_HOME/defaults.json`. They
 profile, training consent and context hints. Codex host activation is per project. Project overrides live
 in `QUOTA_BOSS_HOME/projects.json`, keyed by real path (lowercase on Windows). Lookup walks up from cwd
 to the nearest registration and applies its overrides to the global defaults.
-Registry writes are locked, atomic and limited to 1 MiB. Project caps can only tighten global caps: the effective cap
-is the minimum of both, and project `off` preserves global reservations.
-
-Repository `.claude/quota-boss.json` and `.claude/harness.json` are **no longer read**. Doctor reports
-"ignored for security" when they exist. There is no automatic import: run `/boss on` and reapply desired
-choices through the CLI. A cloned repository cannot enable routing or grant training-data consent.
+Project caps can only tighten global caps. A cloned repository cannot enable routing or grant training consent.
 
 <!-- settings-help:start; generated from config/settings-help.json -->
 | Setting | What it does | Quality | Quota | When to use |
@@ -29,7 +24,8 @@ choices through the CLI. A cloned repository cannot enable routing or grant trai
 | `context` | Suggest a handoff from this token count; also stops a message once after an hour-long pause in a large session. | → | same | Suggest a handoff from this token count; also stops a message once after a pause of an hour or more in a large session, before the expired cache is paid for. Turn both checks off with context off. |
 <!-- settings-help:end -->
 
-`quota-boss set profile quality|balanced|frugal` chooses the profile.
+`quota-boss set profile quality|balanced|frugal` chooses the profile. Profile and context changes apply globally unless you add `--project`.
+On a Codex project the profile stays local.
 `quota-boss set training on|off` changes the global consent default. Add `--project` to change consent for this project.
 `quota-boss set context <tokens>|off` sets the handoff suggestion threshold and controls the check that stops a message once after an hour or more away from a large Claude Code session, before paying for its expired cache.
 The status line shows only in projects with boss mode on. `/boss set statusline always` keeps the Claude and Codex numbers
@@ -39,24 +35,10 @@ The look is your choice too, for all projects: `/boss set statusline-style minim
 `rounded` (bars in soft pills with round ends; needs a Nerd Font) or `classic` (the compact text line).
 `/boss set statusline-logos on|off` and `/boss set statusline-names on|off` show or hide the Claude and Codex symbols and
 names; with both off the letters C and X are shown. With boss mode on, a small pie (`○ ◔ ◑ ◕ ●`) shows how full the context is.
-Training providers default to off. Usage journals compact under a lock above 256 KiB, preserving all active-window
-records; reset windows report real usage, never a fabricated 100%. Every settings mutation reports an Effect using current usage and routing numbers.
-Caps show all four windows; a provider without quota data cannot measure or enforce a usage cap until a quota source is configured.
+Training consent is off by default. A provider without quota data cannot enforce a usage cap.
 
-## Fixed behavior
-
-These are no longer settings. Their old stored values are ignored.
-
-- Claude Code starts with tiny rules and loads the full rules and fresh routing on demand; while Claude is saving, it starts with the full rules.
-- Consensus, a read-only extra Codex answer for critical architecture and security trade-offs, is always offered in the critical architecture route row while Codex is on and has quota. It never waives the critical-decision rule.
-- While Claude is saving, research and look-ups over about 40 KB go to the research worker.
-- Replies use the normal format; large jobs go to one worker.
-- Codex coding tasks, GPT reviews and Perplexity follow their provider switches: `quota-boss use codex on|off`, `quota-boss use perplexity on|off`.
-
-`quota-boss set <removed-name> ...` names the replacement and exits with status 1. Stored values keep excluding what they
-excluded: an old `only` filter keeps every provider outside it off, and a project's old codex-tasks or perplexity off keeps that
-provider off for the project. `quota-boss use <id> on` (with `--project` for a project filter) adds just that provider to the
-filter; `quota-boss use` lists the excluded ones as `off (only filter)`.
+The signed [model catalog](MODELS.md#catalog) downloads weekly by default. Use `quota-boss catalog off` to keep
+only the shipped entries, or `quota-boss catalog on` to resume downloads.
 
 ## Suggestions
 
@@ -78,6 +60,6 @@ quota-boss use gpt-6.1-terra off --project
 ```
 
 `use <provider-id|model-id> on|off` applies globally unless you add `--project`.
-Projects can only restrict global choices; project `on` removes a project restriction.
+A global `on` can enable a model that ships off. Projects can only restrict global choices; project `on` removes a project restriction.
 Local models still use `quota-boss local on <model>`.
 The boss keeps running on its own model; these switches control delegation. Its current model remains available for `self` work.

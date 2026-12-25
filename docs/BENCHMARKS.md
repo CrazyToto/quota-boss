@@ -1,20 +1,20 @@
 # Benchmarks
 
 These measurements compare boss mode costs, usage, time and results with working without it.
-Each row is one run in a short session; the harness is in [bench/](../bench/README.md).
+The harness is in [bench/](../bench/README.md). Model names and settings describe the runs at the time.
+Claude Code 2.1.358 or later uses Opus 5.6 and Sonnet 5.6 for the `opus` and `sonnet` aliases.
+The runner estimates Codex costs with GPT-6.1 Sol rates for unlisted models, including GPT-6.2 Sol.
 
 ## Does boss mode cost more than working without it?
 
-Measured from real session transcripts (11 boss-mode sessions over 2 days, numeric usage fields only).
+Measured from real session transcripts (numeric usage fields only).
 
 | Finding | Evidence | Consequence |
 |---|---|---|
 | The boss thread is the cost | About 99% of weighted Claude usage. Relay agents that only launch a CLI are about 1%. | Cheaper relays save little. Fewer boss turns in a large context save a lot. |
-| The boss did nearly all the work itself | Over 3 days, 21 of about 1,270 tool calls went to agents (10 cli-worker, 4 codex-worker, 4 researcher, 2 gpt-advisor, 1 consensus). None went to Haiku or Sonnet as a working model. 397 Edit and 69 Write calls ran on Opus. | The 99% above is partly a result of this. Cheap workers now exist, so measure again. |
+| The boss did nearly all the work itself | Over 3 days, 21 of about 1,270 tool calls went to agents (10 cli-worker, 4 codex-worker, 4 researcher, 2 gpt-advisor, 1 consensus). None went to Haiku or Sonnet as a working model. 397 Edit and 69 Write calls ran on Opus. | The 99% above is partly a result of this. |
 | Context size drives it | Cache reads are 40-77% of cost, cache writes 7-34%, output 16-48%. Average context per turn is 80k-210k tokens, the maximum 382k. A fresh session starts near 45k. | Warn earlier and avoid extra turns. |
 | Small delegations are risky | A delegation adds about three boss turns, each more expensive in a large context. A 13-line file sent to a free provider cost 14.4k Haiku tokens and 38 s, failed with HTTP 422, and the boss wrote it anyway. In a small fresh context the benchmark below shows no Claude loss, but 4x the time. | This led to a delegation gate and the size rule in templates/RULES.md. |
-| Verification has a hole | At the time, TRIVIAL work was checked with tests and `git diff --stat`. | Always read the changed content. |
-| Reviews are doubled | At the time, templates/RULES.md rule 5 and `agents/reviewer.md` both asked for a GPT counter-review. | Keep one. |
 
 Using Codex or free quota instead of Claude is the purpose of the tool, so those pools are expected to go up. The goal is
 that they are only spent on work that replaces more expensive work, and that Claude usage goes down without worse results.
@@ -27,17 +27,15 @@ Headless `claude -p --model opus` on a fresh fixture, boss on versus off, with h
 | Run | Task | USD (Claude) | Turns | Seconds | Hidden tests | Codex uncached tokens |
 |---|---|---|---|---|---|---|
 | boss off | small (one function and tests) | 0.29 | 8 | 16 | 5/5 | 0 |
-| boss on, current rules | small | 0.26 | 8 | 68 | 5/5 | 6,935 |
+| boss on | small | 0.26 | 8 | 68 | 5/5 | 6,935 |
 | boss off | medium (three modules and tests) | 0.64 | 16 | 136 | 18/18 | 0 |
-| boss on, current rules | medium | 0.42 | 15 | 194 | 18/18 | 14,118 |
-| boss on, revised rules | small and medium | not run yet | | | | |
+| boss on | medium | 0.42 | 15 | 194 | 18/18 | 14,118 |
 
 One sample per row, on a tiny fixture in a fresh session, so context stayed small. It shows direction only and cannot prove
 that boss mode never costs more, least of all in long sessions with a large context. Boss on used less Claude usage in both
-tasks (about 11% and 35%), at the price of Codex tokens and more time (52 s and 58 s longer). Hidden tests passed equally, but
+tasks (about 10% and 34%), at the price of Codex tokens and more time (52 s and 58 s longer). Hidden tests passed equally, but
 the boss-off run wrote a more thorough test suite for the medium task (39 tests against 12), so "equal quality" holds only for
-the hidden checks. Each run also had one to four denied commands from the harness permissions. Spec quality should be
-improved to ask for thorough tests, and the revised rules must be compared on the same tasks.
+the hidden checks. Each run also had one to four denied commands from the harness permissions.
 
 ### Benchmark with Codex as the boss
 
@@ -58,22 +56,21 @@ USD is an estimate from token counts of every session in the run folder at list 
 | boss off, rerun 2026-11-11 | medium | 0.100 | 90 | 18/18 | 9 | boss only; pwsh refused once, then `cmd.exe` (7 tool calls) |
 | boss on, shell fallback rule | medium | 0.120 | 110 | 18/18 | 9 | boss only, `route` read through `cmd.exe`, no review agent |
 
-After the `route` fix the table arrives, but `QUOTA_BOSS_BOSS_MODEL` does not reach Codex's `node_repl`, so the boss still saw the table for an unknown boss and sent the whole task to its own model at low effort. With the model known, `route` picks GPT-6.1 Terra at half the price instead.
 Breakdown of one boss-on run: boss 0.21 (off: 0.07), worker 0.12, auto-review of all agents 0.17 (off: 0.04). The overhead of handing over (waiting turns in the boss context, the worker reading the project again, a review, approvals for every agent) costs more than the work. Shell launches were refused in boss on and boss off alike, so that does not explain the gap.
 
-One sample per row. Small was even within noise. In this earlier benchmark, medium cost about 2.3 to 2.7 times boss off with no gain on the hidden tests. The later rerun showed no extra cost.
+Small was even within noise. In this earlier benchmark, medium cost about 2.3 to 2.7 times boss off with no gain on the hidden tests. The last rerun fell within the boss-off range.
 No Claude usage in any run. The six runs moved the Codex 5h window by about 5 points for the first four.
 
 What the logs show:
 
 - The first boss did not know its own model: `codex exec` sessions are ignored and `config.toml` named another one, so no row said `self` and GPT-6.1 Sol handed work to GPT-6.1 Sol at low. `QUOTA_BOSS_BOSS_MODEL` now covers headless runs.
 - In the second medium run `route` could not write its lock file outside the workspace under the Codex sandbox, and launching `pwsh` from WindowsApps was refused (`CreateProcessAsUserW failed: 5`). The boss spent about ten steps working around that, including reading the quota-boss source, and got no table.
-- Rerun on 2026-11-11: `route` itself now runs in the sandbox (checked with `codex sandbox`, no write outside the workspace). The remaining failure was the shell: Codex on Windows starts commands with `pwsh` from WindowsApps, which the restricted token cannot launch (`CreateProcessAsUserW failed: 5`). Boss off switched to `cmd.exe`; boss on read "If route cannot run" as a stop and worked around every launch. The Codex rules now say to retry once with another shell, on Windows `cmd.exe`. With that, boss on costs 0.120 against 0.100 to 0.140 for the three boss-off runs: within the boss-off spread, about 20% above the same-day run. The fixed part left is the rules block in `AGENTS.md` (about 3.7k tokens, of which about 1.5k are the `claude-worker` and `cli-worker` texts).
-- The boss context is the cost: 570k to 580k input tokens against 235k without the boss. Every run on medium also added a review agent, because rule 5 asks for verification by a different model.
+- Rerun on 2026-11-11: `route` itself now runs in the sandbox (checked with `codex sandbox`, no write outside the workspace). The remaining failure was the shell: Codex on Windows starts commands with `pwsh` from WindowsApps, which the restricted token cannot launch (`CreateProcessAsUserW failed: 5`). Boss off switched to `cmd.exe`; boss on read "If route cannot run" as a stop and worked around every launch. The Codex rules now say to retry once with another shell, on Windows `cmd.exe`. With that, boss on costs 0.120 against 0.100 to 0.140 for the three boss-off runs: within the boss-off spread, about 20% above the same-day run.
+- The boss context is the cost: 570k to 580k input tokens against 235k without the boss.
 
-### Benchmark with mixed tasks (step 7)
+### Benchmark with mixed tasks
 
-2026-11-10, harness now in [bench/](../bench/README.md). Task `mixed`: the medium task plus four chores (a rename, JSDoc,
+2026-11-10. Task `mixed`: the medium task plus four chores (a rename, JSDoc,
 two `package.json` fields, a README usage section), 22 hidden checks. Claude: `claude -p` at default effort. Codex:
 `codex exec -m gpt-6.1-sol` at medium. Claude USD from the `claude -p` result, Codex USD estimated from tokens at list prices.
 
@@ -92,23 +89,23 @@ One sample per row. What went wrong with the old rules, and the fix:
 
 - **Two workers on one job.** `codex-worker` started `codex-run.js` in the background, as its instructions said, and its wait loop
   was refused, so it reported `FAILED` while Codex kept writing. The boss sent the same job to Sonnet, and both wrote the same
-  files: 31 turns and 2.8 times boss off. Fix: `codex-worker` runs Codex in the foreground with a 10-minute limit and reports
-  `ADVICE NEEDED` instead of `FAILED` when a run may still be going; templates/RULES.md rule 5 says to stop the first run before handing
+  files: 31 turns and 2.8 times boss off. Fix: `codex-worker` ran Codex in the foreground and reported
+  `ADVICE NEEDED` instead of `FAILED` when a run may still be going. The rules said to stop the first run before handing
   the job to another worker.
 - **No table, a guessed worker.** The Codex sandbox refused every process launch (`spawnSync node EPERM`, pwsh from WindowsApps),
   so `route` never ran, and the boss handed the whole task to its own model at the same effort: 4.1 times boss off. The
   sandbox refused launches in two runs and allowed them in the third. Fix: the Codex rules say that without a table the boss
   works itself, and never spawns a subagent on its own model at the same or a higher effort.
 - **The boss logged a false `fail`** for GPT-6.1 Sol into the owner's outcome log, and `feedback sonnet` was refused without a
-  hint. The bench now moves feedback written during a run into the result line, and `feedback` names the closest model id.
+  hint. The runner now tags benchmark feedback so the router ignores it.
 
-With the fixed rules boss on costs 3% (Opus) and 12% (GPT-6.1 Sol) more than boss off on this task, with the same hidden
+With the fixed rules boss on costs 3% (Opus) and 8% (GPT-6.1 Sol) more than boss off on this task, with the same hidden
 results. On a task this small both bosses keep the work, which is what the gate intends: a medium job in a 30k context gains
 little from handing over. The chores did not change that. Gains from delegation need longer sessions with a larger context,
 which this benchmark does not cover.
 
-Sonnet as the boss: Sonnet boss on cost 0.21 against 0.33 for Opus boss off (37% less) with the same hidden results, but wrote
-fewer of its own tests (7 to 11 against 14). One small task cannot carry the decision; see the open item in section A.
+Sonnet as the boss: Sonnet boss on cost 0.21 against 0.33 for Opus boss off (36% less) with the same hidden results, but wrote
+fewer of its own tests (7 to 11 against 14). One small task cannot carry the decision.
 
 ### Benchmark with a large task (2026-11-16)
 
@@ -124,16 +121,13 @@ USD are list-price estimates per run (`claude -p` result and Codex session token
 
 Delegating used about 22% less Claude at the same hidden result, but took about twice as long: the worker alone needed
 about 185 s, while Opus built everything in about 150 s. The cause was the delegation gate: it priced the boss at 150 s
-per medium job (450 s for this large job), about three times the measured speed. The gate now has `bossSeconds`
-(Claude Code 50 s per medium job), and a worker without timing data is assumed as fast as the boss. With quota to spare
-a normal job now stays with an Opus boss unless a worker is about as fast; while the Claude pool is saving, the looser
-time limit still lets large jobs go to Codex. A second opinion from GPT-6.1 Sol agreed and advised against splitting
+per medium job (450 s for this large job), about three times the measured speed. The fix added `bossSeconds`
+(Claude Code 50 s per medium job), and assumed a worker without timing data was as fast as the boss. A second opinion from GPT-6.1 Sol agreed and advised against splitting
 work into parallel workers as a blanket rule until it is measured. Three runs per arm show direction only.
 
 ### Codex as the boss, rerun with all task sizes (2026-11-16)
 
-Codex CLI host, GPT-6.1 Sol at medium effort, with the same fixtures and hidden checks as above. Boss on used current
-main with the delegation gate from d4de92d. The Claude pool was above 60%, so routing ran in Claude saving mode.
+Codex CLI host, GPT-6.1 Sol at medium effort, with the same fixtures and hidden checks as above. Boss on used the delegation gate from d4de92d. The Claude pool was above 60%, so routing ran in Claude saving mode.
 USD are list-price equivalents from Codex session logs, including Codex's own auto-review sessions.
 
 | Task | Arm | Runs | Hidden | Time (s), mean (runs) | USD, mean (runs) |
@@ -154,7 +148,7 @@ asks for fewer approvals. This was seen on one Windows machine and is not a gene
 Boss on cost slightly less on all three sizes and finished sooner on small and medium. Large took 10 s longer on average,
 within the spread of the runs. All hidden results were the same. Two or three runs per arm are a small sample: read the
 cost differences as no extra cost, not as a measured saving. The earlier Codex-boss benchmark cost 2.3 to 2.7 times
-boss off before the fixes and about 1.2 times after. The rules overhead on this Codex host is now gone.
+boss off before the fixes and about 1.2 times after.
 
 ### Claude Code: tiny rules and saving mode (2026-11-16)
 
@@ -198,10 +192,7 @@ by about a third (0.476 against 0.722) at the same hidden result. Codex added ab
 as long. Claude use varied from 0.326 to 0.642: the boss sometimes fixed worker bugs itself.
 
 The medium saving handover saved no Claude (0.276 against 0.276), added Codex cost and took about four times as long.
-The gate had priced the boss side of a Claude Code handover too low. Its `handover.claude-code.fixed` is now overridden
-to 0.5 for normal implementation jobs only, fitted to these runs: a saving boss keeps a medium job and still hands a large
-one to Codex; other jobs keep 0.2 until measured. The compact table
-now shows a `[large:...]` note on a row that the boss keeps at medium size but would hand down when large.
+The gate had priced the boss side of a Claude Code handover too low.
 
 Earlier `--claude-mode save` runs only renamed the mode while routing still priced Claude at the real low use, so the
 boss never handed work down; they are left out. Runs between 03:41 and 03:49 UTC ran two at a time, so their times are
@@ -215,7 +206,7 @@ Same host and boss as above, tiny rules, quota to spare except for the large tas
 runs: the start text asks for parallel independent reads but warns that dumping whole folders costs more than an extra
 turn; a Haiku `Explore` agent replaces the built-in search agent; and a PreToolUse guard turns a read of 40 KB or more
 of a saved tool output (Claude Code persists large command output to a file, which the model then often reads whole)
-into a hint to Grep it or read a smaller range. The research fixture asks nine questions over an 80 KB manual; readheavy
+into a hint to Grep it or read a smaller range. The research fixture asks eight questions over an 80 KB manual; readheavy
 is a code change that needs many files read.
 
 | Task | Arm | Runs | Hidden | Time (s), mean (runs) | Claude USD, mean (runs) |
@@ -243,9 +234,7 @@ runs, 47 s (45, 47, 48), 0.281 (0.277, 0.280, 0.286), against 0.284 and 46 s bef
 
 ### Claude Code: the split setting (2026-11-17)
 
-Same host and boss, tiny rules, `--claude-mode save`. The former `quota-boss set split on` (removed in 0.2.0, since it showed no gain) added a rule that lets the boss split a
-large job into two scoped worker copies (`worktree add <name> --scope <paths> --plan <file>`, then one
-`worktree merge` of both). The new xlarge task is the large task plus an orders module and two CLI commands (44 hidden
+Same host and boss, tiny rules, `--claude-mode save`. The split setting let the boss split a large job between two workers. The xlarge task is the large task plus an orders module and two CLI commands (44 hidden
 checks).
 
 | Task | Arm | Runs | Hidden | Time (s) | Claude USD |
@@ -264,9 +253,7 @@ The split setting was removed in 0.2.0.
 ### Claude Code: research by read volume (2026-11-17)
 
 Same host and boss (Opus), tiny rules. The research task asks 8 questions over about 80 KB of local docs; hidden checks
-verify the answers and that every cited file exists (not that the citation supports the claim). The former `quota-boss set research
-on` (always on since 0.2.0) added a rule that, while Claude is saving, hands research over about 40 KB to the research worker (`gpt-advisor` on
-Codex), which returns one line per claim with source and date. Mean of 3 runs each, all 9/9.
+verify the answers and that every cited file exists (not that the citation supports the claim). While Claude was saving, the rule asked the boss to delegate research over about 40 KB to `gpt-advisor` on Codex. Mean of 3 runs each, all 9/9.
 
 | Run | Claude mode | Delegated | Claude USD | Codex USD | Seconds |
 | --- | --- | --- | --- | --- | --- |
@@ -278,11 +265,8 @@ Codex), which returns one line per claim with source and date. Mean of 3 runs ea
 
 Delegated research uses about 25% less Claude at the same quality, but adds about 0.09 Codex and takes about twice as
 long. Left to choose, the boss read the docs itself in 5 of 6 runs, even with quota to spare.
-The rule is now built in. It applies to research over about 40 KB while Claude is saving, unless the worker's pool is tight.
-The claim, source and date report form still applies to `gpt-advisor` and `researcher`.
-The `codex-run --search cached|live|disabled` options still apply.
 
-### Junie Lite and GPT-6.2 (2026-11-19)
+### Junie Lite (2026-11-19)
 
 Junie CLI 26.11.2, Junie Lite (it ran Qwen/Qwen3.6-27B-FP8), `bench/run.js --host junie --arm off`, 3 runs per task, cost 0:
 
@@ -316,6 +300,8 @@ Devin cannot run shell commands in print mode, so it never ran its own tests:
 Same quality as Junie Lite and faster on small jobs, but on the two biggest tasks the CLI sometimes kept running long
 after it had written the work.
 
+### Junie Lite and GPT-6.2 (2026-11-19)
+
 `bench/effort.js` (scheduler task, 11 checks): Junie Lite 11/11 in 3 of 4 runs and 10/11 once, about 11 s.
 GPT-6.2 Sol and GPT-6.2 Astra passed 11/11 at every level in 2 runs each. Output grew from about 900 tokens at low to
 about 2,650 (Sol) and 2,150 (Astra) at xhigh without a better result; Astra stayed at about 900 tokens up to medium.
@@ -340,7 +326,7 @@ or delegated):
 | medium | 0.116, 0.101 | 0.107, 0.131, 0.103 | 131, 92, 90 |
 | large | 0.200, 0.214 | 0.234, 0.233, 0.195 | 279, 229, 202 |
 
-Boss on now costs about 5% (medium) and 7% (large) more than boss off on average, within the run-to-run spread: one
+Boss on cost about 5% (medium) and 7% (large) more than boss off on average, within the run-to-run spread: one
 large run was cheaper than both off runs. The first prompt is about 870 tokens longer than with boss off.
 
 ### Antigravity Gemini 4 Hydrogen (2026-11-28)
@@ -403,8 +389,7 @@ After the fix the boss did the chores itself on both runs, because each was one 
 Small and docs were done by the boss for the same reason.
 
 Boss on cost about 10% more on small, 3% more on docs and 15% more on mixed than boss off, from the longer rules
-prompt, with no delegation to make up for it. Junie Lite has to prove itself on jobs larger than the two-turn rule; the
-new free trial rule gives untested free routes such jobs.
+prompt, with no delegation to make up for it.
 
 Large task, same day, Claude 5-hour limit about 60% used, two runs per arm (USD from the session logs):
 
@@ -414,9 +399,8 @@ Large task, same day, Claude 5-hour limit about 60% used, two runs per arm (USD 
 | Boss on | 0.887 | 0.553 | 0.130 | 32/32 both |
 
 In run 1 the boss did the whole task itself and paid for the longer rules. In run 2 it handed the code to Codex and
-used 25% less Claude than the mean of boss off. With two runs per arm this is within noise: the earlier saving of about
-a third (Claude limit 75% used) is not confirmed at 60%. Boss mode pays off when it delegates, so the next work is on
-making delegation of large jobs reliable, not on new free offers.
+used 19% less Claude than the mean of boss off. With two runs per arm this is within noise: the earlier saving of about
+a third (Claude limit 75% used) is not confirmed at 60%.
 
 ### Claude Code: large jobs, the short start and chores (2026-11-21 and 22)
 
@@ -439,7 +423,7 @@ task to one free worker cost more Claude than leaving it out (0.439 against 0.39
 
 ### Claude Code: sizing the whole job (2026-11-23)
 
-The rules now tell the boss to size a task with all its parts, chores included: about 5 new or rewritten files or
+The rules told the boss to size a task with all its parts, chores included: about 5 new or rewritten files or
 200 changed lines makes it large. Saving mode (Claude 5h at 75%), mean Claude USD from the session logs, every hidden
 test passed in all runs.
 
@@ -468,7 +452,7 @@ to 0.548), so the Codex share was extra work rather than replaced work there, an
 
 ### Claude Code: the benchmark-built table (2026-12-19)
 
-The routing table now comes from public benchmarks (see [MODELS.md](MODELS.md)). Opus 5.5 boss at its default effort,
+This run used a routing table built from public benchmarks (see [MODELS.md](MODELS.md)). Opus 5.5 boss at its default effort,
 large task, two runs per arm. Normal simulates Claude 5h use of 10%, saving 75%. Claude USD from the session logs.
 
 | Arm | Hidden | Time (s), mean (runs) | Claude USD, mean (runs) | Codex USD, mean (runs) | Claude change |
@@ -477,7 +461,7 @@ large task, two runs per arm. Normal simulates Claude 5h use of 10%, saving 75%.
 | on, normal | 32/32 both | 262 (251, 273) | 0.655 (0.552, 0.757) | 0.143 (0.146, 0.140) | -17% |
 | on, saving | 32/32 both | 224 (251, 196) | 0.561 (0.625, 0.498) | 0.124 (0.137, 0.111) | -29% |
 
-Every boss-on run handed the build to one GPT-6.2 Sol worker at `low`, as the new table routes large normal implementation,
+Every boss-on run handed the build to one GPT-6.2 Sol worker at `low`, as the table routed large normal implementation then,
 and every worker passed. Claude use fell by 17% with quota to spare and 29% while saving, at the same hidden result. At list
 prices the total stayed level with quota to spare (0.798 against 0.786) and fell 13% while saving. The runs took about
 twice as long, as in the earlier large runs. Two runs per arm is a small sample: the normal runs spread from 0.552 to 0.757.

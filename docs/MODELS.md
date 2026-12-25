@@ -1,6 +1,6 @@
 # Model data
 
-Last checked: 2026-12-25. Everything here goes stale quickly, so check the sources before you rely on a number.
+Last checked: 2026-12-26. Everything here goes stale quickly, so check the sources before you rely on a number.
 
 `config/models.json` holds three things per model. This file says where they come from.
 
@@ -28,22 +28,22 @@ List prices, USD per million tokens at the standard rate, and the resulting `cos
 | GPT-6.2 Astra | 8.00 | 0.40 | 40.00 | 16.9 |
 | GPT-6.3 Astra | 8.00 | 0.40 | 40.00 | 8.1 (list price as GPT-6.2 Astra, see below) |
 | Claude Fable 5.2 | 8.00 | 0.20 | 40.00 | 17.1 |
-| Claude Opus 5.6 | 4.00 | 0.20 | 20.00 | 10 (price fallback) |
+| Claude Opus 5.6 | 4.00 | 0.20 | 20.00 | 1.9 (benchmark prices, see below) |
 | Claude Opus 5.5 | 4.00 | 0.20 | 20.00 | 10 |
 | GPT-6 Sol | 2.00 | 0.20 | 10.00 | 6.5 |
 | GPT-6.2 Sol | 2.00 | 0.10 | 10.00 | 5 |
 | GPT-6.1 Sol | 2.00 | 0.10 | 10.00 | 3.7 |
-| Claude Sonnet 5.6 | 2.00 | 0.10 | 10.00 | 5 (price fallback) |
+| Claude Sonnet 5.6 | 2.00 | 0.10 | 10.00 | 1.37 (benchmark prices, see below) |
 | Claude Sonnet 5.5 | 2.00 | 0.10 | 10.00 | 3.2 |
 | GPT-6.1 Terra | 1.00 | 0.05 | 5.00 | 5.7 |
 | GPT-5.6 Luna | 0.20 | 0.02 | 1.20 | 0.68 |
 | GPT-6 Luna | 0.10 | 0.01 | 0.50 | 0.55 |
 | Claude Haiku 5.5 (from) | 0.10 | 0.01 | 0.50 | 1.6 |
 
-Claude Opus 5.6 and Sonnet 5.6 (released 2026-12-21) have the same input/output prices as 5.5. The build
-requires two paired benchmark units with explicit effort to adopt a cost; the supplied evidence does not meet that
-minimum yet. Their fallback uses the original price rule: Opus 5.5 is 10 on the same token mix, so Opus 5.6 is 10
-and Sonnet 5.6 is 5. Scores still come from the evidence pipeline.
+Claude Opus 5.6 and Sonnet 5.6 (released 2026-12-21) have the same input/output prices as 5.5, but need far fewer tokens per
+benchmark task, so their `cost` comes from benchmark prices per task. When a model has fewer than two prices at a named
+effort (`policy.costReference.minPairs`), the board's default price fills in: one per benchmark family, and only while all
+estimates agree within 4x (`maxFallbackSpread`). GPT-6 Sol keeps 6.5 because its estimates disagree.
 
 Subscriptions do not publish their weights, but Codex's stated limits follow the same ratios. Local messages per five hours on
 Plus: Astra 5-45, GPT-6.1 Sol 15-160, GPT-6.1 Terra 35-285, GPT-6 Luna 350-3,000.
@@ -80,8 +80,7 @@ The 2026-12-25 build adds Opus 5.6 and Sonnet 5.6 from [Vals Terminal-Bench 4.1]
 [Epoch ECI](https://epoch.ai/models/claude-opus-5-6) (175 / 169), [Arena WebDev](https://arena.ai/leaderboard/code/webdev)
 (Opus 1853), and [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) (intelligence index 62 / 57 at xhigh).
 The evidence also retains Anthropic launch results, with the usual vendor weight. The frozen fallback scores match 5.5;
-the generated scores and confidence come from the tools. Critical work now stays with an Opus 5.6 boss in all six
-categories at default effort with spare quota; normal choices still depend on job size and quota.
+the generated scores and confidence come from the tools.
 
 Claude Code 2.1.358 maps Agent-tool aliases `opus` and `sonnet` to 5.6. The 5.5 Claude entries therefore have
 `selfOnly: true`: an exact 5.5 boss remains `self`, but no worker is offered under a misleading 5.5 name. A boss
@@ -111,16 +110,14 @@ Specialist task types, checked on 2026-11-17 (no own routing row, because the le
 No public data: Fable 5.2 for debugging and mechanical work, GPT-6.1 Terra for architecture, Grok Build apart from Grok 4.7,
 and most models for mechanical work.
 
-What follows from the 2026-12-19 table:
+The table follows these numbers and your logged results, so run `quota-boss route` for yours. On 2026-12-26 with an
+Opus 5.5 boss at default effort and spare quota it read:
 
-- **Opus 5.5** as a Claude boss at its default effort keeps critical architecture, debugging and implementation, at any job
-  size while Claude has quota to spare, and normal implementation of a medium job. **GPT-6.3 Astra** scores at or above it
-  and, with the plan discount, costs less, so it takes critical review, research and mechanical work, the second opinion,
-  and the large critical jobs once Claude is saving. It is the suggested Codex boss.
-- **GPT-6.2 Sol** takes normal debugging and the other normal implementation. **GPT-6.1 Sol** scores the same or higher on
-  most benchmarks and costs less per task, so it takes normal architecture and, with Sonnet 5.5, normal review.
-- **Sonnet 5.5** costs about a third of Opus per task at nearly its scores; a Codex boss sends normal work to it.
-- **GPT-5.6 Luna** takes trivial work: it scores about 6 at about a seventh of the cost of GPT-6.2 Sol. **GPT-6 Luna** and **Haiku 5.5** fall behind it.
+- **Critical:** the boss keeps architecture and debugging; GPT-6.2 Sol takes implementation, GPT-6.1 Sol review and
+  research (8 of 8 logged reviews passed, and it costs less than half of GPT-6.3 Astra), Opus 5.6 mechanical work.
+- **Normal:** Sonnet 5.6 debugging and review, GPT-6.3 Astra implementation, GPT-6.1 Sol architecture and research,
+  Junie Lite mechanical work.
+- **Trivial:** GPT-5.6 Luna and free routes.
 - **GPT-6.1 Terra** costs more per task than GPT-6.1 Sol on the benchmarks and scores lower, so it rarely wins.
 - **Fable 5.2** has no worker, because its usage may bill to credits instead of plan limits. It only applies when you pick it as the boss.
 
@@ -167,9 +164,8 @@ All Claude runs passed the hidden check. Four of 16 Codex runs did not: GPT-6 Lu
 and three runs failed while writing the file on Windows (a refused write, and twice a leftover patch marker in GPT-6.1 Terra's
 file at `low` and `medium`). Their token counts are still in the averages.
 
-The boss's own work is charged at its session level with the same values. An Opus 5.5 boss at `high` pays 1.35 times for its
-own work, so GPT-6.3 Astra then takes all six critical categories; at the default effort Opus keeps critical architecture,
-debugging and implementation.
+The boss's own work is charged at its session level with the same values, so a boss at `high` pays more for its own
+work and hands more of it down.
 
 ## Other providers
 
@@ -186,7 +182,7 @@ Costs for Gemini use the prices that apply from 2026-12-01 (Argon) and 2027-01-0
 
 A test account on a limited Copilot plan rejected every pinned model tried. With `auto`, `--auto-tier intelligence` selected GPT-5.6 Luna,
 and the `efficiency` tier no longer exists. So `copilot-default` is priced like GPT-5.6 Luna but rated lower, because `auto` may pick another model; logged outcomes raise it on better plans.
-Models that only some plans include ship off. For Devin and Antigravity, Quota Boss asks the CLI what your account offers, at setup, once
+Models that only some plans include ship off. For Devin, Kilo and Antigravity, Quota Boss asks the CLI what your account offers, at setup, once
 a day and after an update. Models your account lists without a price then go on and the ones it lacks go off, with no switch
 needed. A Devin model shown with a price stays off until you turn it on, because Devin reports no usage that could stop it
 before billing beyond the allowance.
