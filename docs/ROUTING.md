@@ -73,6 +73,30 @@ window with a reset time, `waste = clamp((100 - proj) / 100, 0, 1) * clamp(1 - L
 `idle = idleDiscount * waste * clamp(1 - max p_w of the shorter windows, 0, 1)^2` with `thresholds.idleDiscount`
 (default `0.8`, clamped to 0..0.95, `0` turns it off). Example: Codex at 10% of its week with one day to the reset
 costs about `0.55`; six days before the reset the discount is almost zero; a 5h window under pressure takes it back. A longest window without a reset time, or with a reset already past, gives no discount. Relay costs, the free-first `tightPrice` check and the `cap` text use the price without it.
+
+Even use: subscriptions should end their windows about equally used, so a job moves from the plan that will end fuller to
+the one that will end emptier. This is a second look: routing first picks its usual winner. Then models of an emptier
+pool compete again with their price divided by a premium, and the job moves only when one of them wins with it. Otherwise
+the usual row stays exactly as it was.
+
+`use` is the projected use of a pool's longest window (at least a day) at its own reset, as a range, so one busy day early
+in a week does not count as a trend: `high` is the higher of `proj` above and the average pace so far, extended to the
+reset; `low` extends that pace at most as far ahead as it was observed and never exceeds `proj`.
+`gap = max(0, low_winner - high_other)`, and `premium = maxPremium ^ clamp(gap / fullGap, 0, 1)` with
+`thresholds.balance` (`maxPremium` `3`, `fullGap` `50` percentage points). Example: with Claude heading for 60% and Codex
+for 30%, a Codex model's price may be `3 ^ 0.6 = 1.9` times as high and still win. Each pool is measured in percent of its
+own plan, so a small plan catches up after a few jobs and the premium fades.
+
+Limits, all against the usual winner: the job never moves within one pool, to a model whose plain job cost (cost x effort,
+before any discount) is more than `maxCostRatio` (`2`) times as high, or whose `P` is more than `maxPGap` (`0.1`) lower.
+The idle discount covers part of the same gap, so the larger of the two counts, not both. Critical work is left out. So
+are pools without live numbers: counters see only jobs Quota Boss sent, so today this evens out Claude and Codex (on a
+Codex host only while Claude's numbers are under 30 minutes old; after that Claude is a counter there). A window past its
+reset is empty (`0`) for the pool that would take the job; old numbers of the pool that would give it up are ignored. The
+gate still applies: small jobs stay with the boss, because handing them over saves nothing; so do nearly all sized jobs of
+a Codex boss, whose handovers cost more; and a handover within the boss's own plan has to pay without the premium.
+`maxPremium` `1` turns it off; `route --explain` shows `balance x<premium>` on jobs that moved.
+
 On a Claude Code host, Claude gets an extra configurable `bossFactor` (currently `1.5`) for delegated (non-self) work
 because the boss context is the scarcest resource. Caps never exclude the boss's own self work.
 

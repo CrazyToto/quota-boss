@@ -4,6 +4,18 @@ This format follows Keep a Changelog, and the project uses Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.6.4] - 2026-12-28
+
+### Added
+
+- Routing now evens out Claude and Codex. It projects how full each plan's week will be at its own reset, and work moves from the plan that will end fuller to the one that will end emptier. Work never moves for this to a model that needs more than twice the cost, and critical work is left out. Before, a nearly unused Codex week got more work only shortly before its reset. Settings: `balance` in thresholds.json (`maxPremium: 1` turns it off); `route --explain` shows it.
+
+- Video jobs take YouTube Shorts and live links, not only `watch` and `youtu.be` links.
+
+### Fixed
+
+- After a Claude limit reset, the old numbers no longer keep the emergency or saving mode on until Claude reports new ones.
+
 ## [0.6.3] - 2026-12-26
 
 ### Fixed

@@ -64,7 +64,7 @@ A project can also opt out with `quota-boss set training off --project`.
 |---|---|---|---|
 | Junie Lite | preselected in setup unless you turned it off. Needs the Junie CLI and a free JetBrains account | none published | treated as no |
 | Devin (SWE-2 Flash Medium) | off by default. Choose it in setup and sign in to the Devin CLI with a free account | none published | yes |
-| Gemini media | off by default. Choose it in setup. Needs the Gemini API CLI and a key from a project without billing | one file up to 14 MiB or one public YouTube URL per job | treated as yes |
+| Gemini media | off by default. Choose it in setup. Needs the Gemini API CLI and a key from a project without billing | one file up to 14 MiB or one public YouTube link (video, Short or live) per job | treated as yes |
 | OpenRouter free models (needs OpenCode) | choose it in the setup | 50 requests/day | treated as yes |
 | Cloudflare Workers AI (needs OpenCode) | choose it in the setup | 10,000 Neurons/day | treated as yes |
 | Cohere trial (needs OpenCode) | choose it in the setup | 1,000 calls/month and 20 chat requests/minute | treated as yes |

@@ -46,7 +46,7 @@ const PROVIDER_HELP = Object.freeze({
   'gemini-media': { group: more, name: 'Gemini media (free)', what: 'Google\'s official Gemini API program for the jobs other models cannot do: watch a video or a public YouTube link, listen to a recording, read a long PDF.',
     on: 'Video, YouTube and audio jobs go to free Gemini 3.8 Flash. It never edits files and gets only jobs that need it.',
     off: 'No route takes video or audio; Quota Boss says so instead of guessing.',
-    catch: 'One file up to 14 MB, or a public YouTube link, per job. The free tier has no Google Search. Use a key from a project without billing: with billing on, Google charges per token.',
+    catch: 'One file up to 14 MB, or a public YouTube link (video, Short or live), per job. The free tier has no Google Search. Use a key from a project without billing: with billing on, Google charges per token.',
     needs: 'A free Gemini API key from https://aistudio.google.com/apikey. Setup installs the official gemini-api program and opens its key form; GEMINI_API_KEY works too.',
     warning: 'On the free tier Google may use your prompts and files to improve its products, and people may read them, except for users in the EEA, the UK and Switzerland. Send no personal or confidential data. Quota Boss only uses it when training providers are allowed.' },
   jetbrains: { group: more, name: 'JetBrains AI (Junie)', what: 'Your JetBrains AI plan through the official Junie CLI, with models such as GPT, Claude and Gemini.',

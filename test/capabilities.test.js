@@ -481,6 +481,11 @@ test('cli-run input accepts YouTube links and regular files inside the working d
     assert.equal(run.inputArgument(url, dir), url);
     assert.equal(run.inputArgument('https://youtu.be/dQw4w9WgXcQ?si=abc', dir), url);
     assert.equal(run.inputArgument('https://m.youtube.com/watch?v=dQw4w9WgXcQ&t=30s', dir), url);
+    assert.equal(run.inputArgument('https://www.youtube.com/shorts/dQw4w9WgXcQ?feature=share', dir), url);
+    assert.equal(run.inputArgument('https://m.youtube.com/shorts/dQw4w9WgXcQ/', dir), url);
+    assert.equal(run.inputArgument('https://youtube.com/live/dQw4w9WgXcQ', dir), url);
+    for (const other of ['shorts/', 'shorts/dQw4w9WgXcQ/extra', 'shorts/tooshort', 'embed/dQw4w9WgXcQ', '@channel'])
+      assert.throws(() => run.inputArgument('https://www.youtube.com/' + other, dir), /Only YouTube links/);
     assert.throws(() => run.inputArgument(url, dir, {}, ['image']), /no video input/);
     assert.throws(() => run.inputArgument('http://www.youtube.com/watch?v=dQw4w9WgXcQ', dir), /Only YouTube links/);
     assert.throws(() => run.inputArgument('https://www.youtube.com/watch?v=short', dir), /Only YouTube links/);

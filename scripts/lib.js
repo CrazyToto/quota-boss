@@ -544,8 +544,11 @@ function updateClaudeLimits(previous, input, now = Date.now()) {
   const incoming = object(object(input).rate_limits);
   const result = {};
   for (const key of ['five_hour', 'seven_day']) {
-    result[key] = { ...windowData(old[key], 'used_percentage', now, false),
-      ...windowData(incoming[key], 'used_percentage', now, false) };
+    const kept = windowData(old[key], 'used_percentage', now, false);
+    const fresh = windowData(incoming[key], 'used_percentage', now, false);
+    // A new number belongs to a new window once the old reset is past, so it must not inherit that reset.
+    if (fresh.used_percentage !== undefined && kept.resets_at * 1000 <= now) delete kept.resets_at;
+    result[key] = { ...kept, ...fresh };
   }
   const observed = ['five_hour', 'seven_day'].some(key => percentage(incoming[key]?.used_percentage) !== undefined);
   result.updated_at = observed ? now : number(old.updated_at) ?? 0;
@@ -1392,6 +1395,11 @@ function appendUsage(id, amount, unit, config, now = Date.now()) {
   if (saved === null) throw new Error('Usage journal is busy; retry.');
   return entry;
 }
+/** Claude reports its limits only while it runs, so after a reset the last numbers are old: that window is empty again. */
+function expireClaude(claude, now) {
+  const past = ['five_hour', 'seven_day'].filter(key => number(claude?.[key]?.resets_at) * 1000 <= now && number(claude[key].used_percentage) > 0);
+  return past.length ? { ...claude, ...Object.fromEntries(past.map(key => [key, { ...claude[key], used_percentage: 0 }])) } : claude;
+}
 /** Preserve the exact live sources while adding enabled counters. No network or CLI execution. */
 /** Benchmark override, not a user setting: a simulated Claude 5h use, so modes and quota prices both follow it. */
 function benchClaude(claude, now) {
@@ -1407,7 +1415,7 @@ function readProviderLimits(config, live = {}, now = Date.now(), readOnly = fals
   const usage = counters.length ? readUsage(now, readOnly) : { entries: [], truncated: false };
   for (const [id, p] of Object.entries(config.providers)) {
     if (p.enabled === false) continue;
-    if (p.quota.source === 'claude-statusline') limits[id] = benchClaude(live[id], now);
+    if (p.quota.source === 'claude-statusline') limits[id] = benchClaude(expireClaude(live[id], now), now);
     else if (p.quota.source === 'codex-logs') limits[id] = live[id];
     else if (p.quota.source === 'counter') {
       const windows = {};

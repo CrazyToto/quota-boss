@@ -69,6 +69,13 @@
   "failWeightDecay": true,
   "bossFactor": 1.5,
   "samePoolRatio": 0.5,
+  "balance": {
+    "$comment": "Even use across subscriptions, a second look at the usual winner of a job. A model of a pool that will end its longest window emptier may cost up to maxPremium times its normal price and take the job; the full premium applies from a gap of fullGap percentage points. Never for critical work, within one pool, for a model whose plain job cost is more than maxCostRatio times the winner's, or whose P is more than maxPGap lower. maxPremium 1 turns it off.",
+    "maxPremium": 3,
+    "fullGap": 50,
+    "maxPGap": 0.1,
+    "maxCostRatio": 2
+  },
   "relayCost": {
     "critical": 0.03,
     "normal": 0.06,

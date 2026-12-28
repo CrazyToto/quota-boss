@@ -23,6 +23,7 @@ const FRESH_CLI_COST = { critical: 0.1, normal: 0.25, trivial: 0.6 };
 const EFFORTS = ['low', 'medium', 'high', 'xhigh'];
 const MIN_EFFORT = { architecture: 'medium' };
 const AVERAGE_TRUST_MINUTES = 1440;
+const LIVE_QUOTA = ['claude-statusline', 'codex-logs'];
 // A Codex model without metadata gets the three levels every Codex model supports.
 const BASIC_EFFORTS = ['low', 'medium', 'high'];
 // Relative usage per level. No vendor publishes this, so these are estimates (docs/MODELS.md).
@@ -183,14 +184,44 @@ function projectWindow(window, key, history = [], sampleKey, now = 0, minutes = 
 function poolPrice(pool, limits = {}, history = {}, thresholds = {}, now = 0, modes = computeModes(limits, thresholds, now)) {
   if (pool === 'claude' && modes.claudeMode === 'emergency'
     || pool === 'codex' && modes.codexMode === 'exhausted') return Infinity;
+  const projections = poolProjections(pool, limits, history, thresholds, now);
+  return projections.length ? (1 + 3 * Math.max(...projections.map(w => w.pressure)) ** 2)
+    * (1 - idleShare(projections, thresholds)) : 1.3;
+}
+
+/** Every known quota window of a pool, projected to its own reset. */
+function poolProjections(pool, limits = {}, history = {}, thresholds = {}, now = 0) {
   const source = limits[pool];
   const windows = pool === 'claude' ? [['five_hour', 'used_percentage', 'u5', 300], ['seven_day', 'used_percentage', 'uw', 10080]]
     : pool === 'codex' ? [['primary', 'used_percent', 'u5', 300], ['secondary', 'used_percent', 'uw', 10080]]
       : Object.entries(QUOTA_WINDOWS).map(([name, minutes]) => [name, 'used_percent', name, minutes]);
-  const projections = windows.map(([name, key, sampleKey, minutes]) =>
+  return windows.map(([name, key, sampleKey, minutes]) =>
     projectWindow((pool === 'claude' || pool === 'codex' ? source : source?.windows)?.[name], key, history?.[pool], sampleKey, now, minutes, thresholds)).filter(Boolean);
-  return projections.length ? (1 + 3 * Math.max(...projections.map(w => w.pressure)) ** 2)
-    * (1 - idleShare(projections, thresholds)) : 1.3;
+}
+const longestWindow = projections => projections.reduce((a, b) => b.minutes > a.minutes ? b : a);
+
+/** Percent of its longest window a pool will have used when that window resets, as { low, high }: early in a window
+ * one busy day says little, so low extends the average pace at most as far ahead as it was observed, high to the reset.
+ * Null while unknown or without a window of at least a day. A window already past its reset is empty again. */
+function projectedUse(pool, limits = {}, history = {}, thresholds = {}, now = 0) {
+  const projections = poolProjections(pool, limits, history, thresholds, now);
+  const longest = projections.length ? longestWindow(projections) : null;
+  if (!longest || longest.projected === null || longest.minutes < 1440) return null;
+  if (longest.expired) return { low: 0, high: 0, expired: true };
+  const elapsed = Math.max(0.02, 1 - longest.left);
+  const pace = clamp(longest.used / elapsed, longest.used, 200);
+  const observed = clamp(longest.used * (1 + Math.min(1, longest.left / elapsed)), longest.used, 200);
+  return { low: Math.min(longest.projected, observed), high: Math.max(longest.projected, pace) };
+}
+
+/** Even use: how many times its normal price an emptier pool may cost when it takes a job from a fuller one. Only the
+ * certain part of the gap counts, and maxPremium bounds it. Old numbers of the fuller pool say nothing about its new
+ * window. */
+function balancePremium(fromUse, toUse, thresholds = {}) {
+  if (!fromUse || !toUse || fromUse.expired) return 1;
+  const rule = thresholds.balance ?? {};
+  const gap = Math.max(0, fromUse.low - toUse.high);
+  return clamp(finite(rule.maxPremium, 3), 1, 10) ** clamp(gap / Math.max(1, finite(rule.fullGap, 50)), 0, 1);
 }
 
 /** Use it or lose it: quota the longest window will leave unused at its reset is nearly free, more so the closer the
@@ -198,7 +229,7 @@ function poolPrice(pool, limits = {}, history = {}, thresholds = {}, now = 0, mo
 function idleShare(projections, thresholds = {}) {
   if (!projections.length) return 0;
   // Only the longest window decides; one without a reset time, or a stale reset already past, gives no discount.
-  const longest = projections.reduce((a, b) => b.minutes > a.minutes ? b : a);
+  const longest = longestWindow(projections);
   if (longest.projected === null || longest.expired) return 0;
   // Squared closeness: six days before a weekly reset the quota can still be used later, one day before most cannot.
   const waste = clamp((100 - longest.projected) / 100, 0, 1) * clamp(1 - longest.left, 0, 1) ** 2;
@@ -277,9 +308,28 @@ function confidenceOf(model, scores) {
   return levels;
 }
 
-/** Pure, deterministic v2 routing. Callers supply the observation clock and session's previous pool. */
-function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {},
-  host = 'claude-code', allowTrainingProviders = false, history = {}, selfTests = {}, trials = {}, probes = {}, outcomes = [], runs = [], now = 0, previousPool = null, providers = BUILTIN_PROVIDERS, caps, bossModel = null, size = null, bossEffort = null, needs = [], context: contextTokens = null, findExecutable = lib.findExecutable, codexModels = null } = {}) {
+/** Pure, deterministic v2 routing. Callers supply the observation clock and session's previous pool.
+ * Even use across subscriptions is a second look at the usual result: a job moves only when a model that got the
+ * emptier pool's better price wins it. In every other case the usual row stays exactly as it was. */
+function route(params = {}) {
+  // Both passes must see the same models, also when Codex rewrites its cache in between.
+  params = { ...params, codexModels: Array.isArray(params.codexModels) ? params.codexModels : lib.readCodexModels(true).map(item => item.slug) };
+  const shared = { fingerprints: new Map() };
+  const usual = routeOnce(params, shared);
+  if (!shared.uneven) return usual;
+  const balanced = routeOnce(params, { ...shared, usualRows: usual.rows });
+  const key = item => item.tier + ' ' + item.category;
+  const moved = new Map(balanced.rows.filter(row => row.balance).map(row => [key(row), row]));
+  if (!moved.size) return usual;
+  // A moved job brings its own candidates, so the explanation always belongs to the row it explains.
+  return { ...usual, rows: usual.rows.map(row => moved.get(key(row)) ?? row),
+    candidates: [...new Set(usual.candidates.map(key))].flatMap(job => (moved.has(job) ? balanced : usual).candidates.filter(c => key(c) === job)) };
+}
+
+/** One pass. `usualRows` are the winners without even use: models of emptier pools then get a better price for those jobs.
+ * `shared` also keeps the CLI fingerprints, so a second pass reads no file again, and tells whether one is needed. */
+function routeOnce({ models = {}, thresholds = {}, profile = 'balanced', limits = {},
+  host = 'claude-code', allowTrainingProviders = false, history = {}, selfTests = {}, trials = {}, probes = {}, outcomes = [], runs = [], now = 0, previousPool = null, providers = BUILTIN_PROVIDERS, caps, bossModel = null, size = null, bossEffort = null, needs = [], context: contextTokens = null, findExecutable = lib.findExecutable, codexModels = null } = {}, shared = {}) {
   if (!['small', 'medium', 'large'].includes(size)) size = null;
   // Run times are compared per medium job, with the same work units the handover gate scales them by.
   // A missing, zero or negative unit falls back to the default for that size.
@@ -295,7 +345,8 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
   const bossPool = settings.host === 'codex' ? 'codex' : settings.host === 'claude-code' ? 'claude' : null;
   const hostSaving = bossPool === 'claude' ? modes.claudeMode !== 'normal' : bossPool === 'codex' && modes.codexMode !== 'normal';
   const learned = recentOutcomes(outcomes, now, thresholds);
-  const fingerprints = new Map();
+  const fingerprints = shared.fingerprints ?? new Map();
+  const usualRows = shared.usualRows ?? null;
   const fingerprint = pool => {
     if (!fingerprints.has(pool)) fingerprints.set(pool, lib.cliFingerprint(providers.providers[pool].cli?.command, findExecutable));
     return fingerprints.get(pool);
@@ -323,12 +374,27 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
   const samePoolRatio = clamp(finite(thresholds.samePoolRatio, 0.5), 0, 1);
   // Relays use the boss's context, which idle weekly quota does not make cheaper.
   const relayPrice = poolPrice('claude', limits, history, { ...thresholds, idleDiscount: 0 }, now, modes) * positive(thresholds.bossFactor, 1.2);
+  // Only pools whose real use is known: a counter sees Quota Boss jobs only and would look empty.
+  const uses = new Map();
+  const useOf = pool => {
+    if (!uses.has(pool)) uses.set(pool, LIVE_QUOTA.includes(providers.providers[pool]?.quota?.source) ? projectedUse(pool, limits, history, thresholds, now) : null);
+    return uses.get(pool);
+  };
+  // The idle discount already covers part of the same gap, so the larger of the two counts, not both.
+  const premiumOf = (from, to) => Math.max(1, balancePremium(useOf(from), useOf(to), thresholds) * (1 - poolIdle(to, limits, history, thresholds, now, modes)));
+  if (!usualRows) {
+    const live = Object.keys(providers.providers).filter(pool => useOf(pool));
+    shared.uneven = live.some(from => live.some(to => balancePremium(useOf(from), useOf(to), thresholds) > 1));
+  }
+  const balanceGap = clamp(finite(thresholds.balance?.maxPGap, 0.1), 0, 1);
+  const balanceRatio = clamp(finite(thresholds.balance?.maxCostRatio, 2), 0, 10);
   for (const tier of TIERS) {
     const relayCost = Number.isFinite(relayPrice) ? positive(thresholds.relayCost?.[tier], RELAY_COST[tier]) * relayPrice : 0;
     const freshCli = 1 + positive(thresholds.freshCliCost?.[tier], FRESH_CLI_COST[tier]);
     const minimum = clamp(finite(thresholds.minP?.[tier], MIN_P[tier]), 0, 1);
     const alpha = positive(thresholds.alpha?.[tier]?.[settings.profile], ALPHA[tier][settings.profile]);
     for (const category of categories) {
+      const usual = tier === 'critical' ? null : usualRows?.find(row => row.tier === tier && row.category === category && row.model) ?? null;
       // Retired worker aliases remain available only to an exact boss session on that model.
       const evaluated = registry.filter(model => model.selfOnly !== true || model.id === boss).map(model => {
         const provider = providers.providers[model.pool];
@@ -337,10 +403,15 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
         const capped = context.usage[model.pool]?.capped;
         const self = model.pool === bossPool && method === 'self';
         const P = successProbability(model, category, tier, learned, thresholds, now, effort);
+        const jobCost = Math.max(model.cost, 0.2) * effortCost(model, self ? bossEffort : effort, thresholds) * (method === 'claude-worker' ? freshCli : 1);
+        // Even use: a model of an emptier pool gets a better price for the job of the usual winner, unless it costs far
+        // more or is clearly weaker than that winner. Plain job costs, so no other discount can hide a dear model.
+        const manual = model.manual === true || provider.kind === 'manual';
+        const premium = usual && !manual && model.pool !== usual.pool && jobCost <= balanceRatio * usual.jobCost && P >= usual.P - balanceGap
+          ? premiumOf(usual.pool, model.pool) : 1;
         const price = capped && !self ? Infinity : poolPrice(model.pool, limits, history, thresholds, now,
           self ? { ...modes, [bossPool === 'codex' ? 'codexMode' : 'claudeMode']: bossPool === 'codex' ? rawModes.codexMode : rawModes.claudeMode } : modes)
-          * (settings.host === 'claude-code' && model.pool === 'claude' && method !== 'self' ? positive(thresholds.bossFactor, 1.2) : 1);
-        const manual = model.manual === true || provider.kind === 'manual';
+          * (settings.host === 'claude-code' && model.pool === 'claude' && method !== 'self' ? positive(thresholds.bossFactor, 1.2) : 1) / premium;
         const inputs = supportedInputs(model, method, provider);
         const missing = needs.find(input => !inputs.includes(input));
         const capabilityReason = missing ? 'lacks ' + missing
@@ -400,9 +471,8 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
         }
         const thinEvidence = !['claude', 'codex'].includes(model.pool) && model.passes < normalProbation;
         const seconds = medianSeconds(runs, model.id, category, tier, sizeUnits);
-        const jobCost = Math.max(model.cost, 0.2) * effortCost(model, self ? bossEffort : effort, thresholds) * (method === 'claude-worker' ? freshCli : 1);
         return { tier, category, model: model.id, cliModel: model.cliModel || null, label: sanitizeLabel(model.label), pool: model.pool, via: method,
-          inputs, capabilityReason, effort, confidence: model.confidence[category] || null, ...(self ? { chargedEffort: bossEffort } : {}), P, prior: successProbability(model, category, tier, [], thresholds, now, effort), price, thinEvidence, jobCost,
+          inputs, capabilityReason, effort, confidence: model.confidence[category] || null, ...(self ? { chargedEffort: bossEffort } : {}), P, ...(premium > 1 ? { balance: premium } : {}), prior: successProbability(model, category, tier, [], thresholds, now, effort), price, thinEvidence, jobCost,
           tried: learned.filter(e => e.model === model.id && e.category === category && (e.result === 'pass' || lib.failedHere(e))),
           ledger: (v => v && typeof v === 'object' && !Array.isArray(v) ? v : {})(trials && typeof trials === 'object' && Object.hasOwn(trials, model.id + '|' + category) ? trials[model.id + '|' + category] : null),
           free: model.cost === 0 && ['free', 'local'].includes(provider.kind) && !manual && model.pool !== bossPool,
@@ -460,9 +530,12 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
         own.gate = { size, selfCost };
         for (const c of evaluated) {
           if (c === own || c.reason || !Number.isFinite(c.price)) continue;
-          const rework = (1 - c.P) * s * B;
-          const worker = (s + reread) * c.jobCost * c.price;
-          const bossSide = (fixed + perSize * s) * B + rework
+          // A handover within the boss's pool spends that one quota, so it has to pay without the even use premium.
+          const plain = c.pool === bossPool ? own.balance ?? 1 : 1;
+          const b = B * plain, self = selfCost * plain;
+          const rework = (1 - c.P) * s * b;
+          const worker = (s + reread) * c.jobCost * c.price * (c.pool === bossPool ? c.balance ?? 1 : 1);
+          const bossSide = (fixed + perSize * s) * b + rework
             + (usesRelay(c.via, settings.host) ? relayCost : 0) + (c.pool === bossPool ? worker : 0);
           const total = bossSide + (c.pool === bossPool ? 0 : worker);
           // Time and limit are rounded to a microsecond so floating-point noise cannot cross the limit.
@@ -470,8 +543,8 @@ function route({ models = {}, thresholds = {}, profile = 'balanced', limits = {}
           const r = relief(c);
           const cMargin = margin + (idleMargin - margin) * r;
           const cSeconds = micro(maxExtraSeconds + (savingSeconds - maxExtraSeconds) * Math.min(1, 2 * r));
-          c.gate = { size, bossSide, total, selfCost, extraSeconds, ...(r ? { idle: r } : {}) };
-          if (bossSide > cMargin * selfCost || total > (c.pool === bossPool ? cMargin : maxTotalRatio) * selfCost)
+          c.gate = { size, bossSide, total, selfCost: self, extraSeconds, ...(r ? { idle: r } : {}) };
+          if (bossSide > cMargin * self || total > (c.pool === bossPool ? cMargin : maxTotalRatio) * self)
             c.reason = 'lost: handover costs more than it saves (' + size + ')';
           else if (extraSeconds > cSeconds)
             c.reason = 'lost: handover too slow (' + size + ')';
@@ -696,9 +769,10 @@ function formatExplain(result) {
   return (result.note ? result.note + '\n' : '') + result.candidates.map(c => c.tier + ' ' + c.category + ' ' + sanitizeLabel(c.label)
     + ' P=' + metric(c.P) + ' price=' + metric(c.price) + ' utility=' + metric(c.utility) + ' | latency=' + (c.seconds === null ? '?' : Math.round(c.seconds) + 's') + ' | ' + c.reason + (c.thinEvidence ? ' | thin evidence' : '') + (c.confidence ? ' | confidence ' + c.confidence : '')
     + ' | inputs=' + c.inputs.join(',')
+    + (c.balance ? ' | balance x' + c.balance.toFixed(2) : '')
     + (c.chargedEffort ? ' | boss effort ' + c.chargedEffort : '')
     + (c.gate ? ' | gate ' + c.gate.size + ': ' + (c.via === 'self' ? 'self=' + c.gate.selfCost.toFixed(3)
       : 'boss=' + c.gate.bossSide.toFixed(3) + ' total=' + c.gate.total.toFixed(3) + ' self=' + c.gate.selfCost.toFixed(3) + ' extra=' + Math.round(c.gate.extraSeconds) + 's' + (c.gate.idle ? ' idle=' + c.gate.idle.toFixed(2) : '')) : '')).join('\n');
 }
 
-module.exports = { CAPABILITIES, bossModelId, bossModelNote, newerFirst, familyKey, effortCost, route, routeTable, formatTable, formatExplain, successProbability, projectWindow, poolPrice, poolIdle, inheritScores, confidenceOf };
+module.exports = { CAPABILITIES, bossModelId, bossModelNote, newerFirst, familyKey, effortCost, route, routeTable, formatTable, formatExplain, successProbability, projectWindow, projectedUse, balancePremium, poolPrice, poolIdle, inheritScores, confidenceOf };

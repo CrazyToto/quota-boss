@@ -465,3 +465,22 @@ Every boss-on run handed the build to one GPT-6.2 Sol worker at `low`, as the ta
 and every worker passed. Claude use fell by 17% with quota to spare and 29% while saving, at the same hidden result. At list
 prices the total stayed level with quota to spare (0.798 against 0.786) and fell 13% while saving. The runs took about
 twice as long, as in the earlier large runs. Two runs per arm is a small sample: the normal runs spread from 0.552 to 0.757.
+
+### Claude Code: Opus 5.6 as the boss (2026-12-28)
+
+The first runs with Opus 5.6, at xhigh effort, on the large task. Normal simulates Claude 5h use of 10%, saving 75%. Claude
+USD from the session logs. The runs used 0.6.4 before its release.
+
+| Arm | Hidden | Time (s), mean (runs) | Claude USD, mean (runs) | Codex USD, mean (runs) | Claude change |
+|---|---|---|---|---|---|
+| off | 32/32 both | 171 (184, 158) | 0.916 (1.010, 0.821) | 0 | |
+| on, normal | 32/32 all three | 199 (241, 159, 196) | 1.051 (1.256, 0.878, 1.018) | 0 | +15% |
+| on, saving | 32/32 both | 287 (310, 264) | 0.645 (0.669, 0.621) | 0.125 (0.137, 0.113) | -30% |
+
+While saving, both runs handed the build to one GPT-6.2 Sol worker, and it passed. Claude use fell by 30% at the same hidden
+result, and the total at list prices by 16% (0.770 against 0.916). The runs took about two minutes longer.
+
+With quota to spare, the table left the build with Opus 5.6, which is cheap for its strength, so nothing was handed over and
+nothing was saved. The 1.256 run stands out because Claude Code refused one long shell command and Opus wrote the same files
+a second time. The other two runs lie within or just above the range of the runs without Quota Boss (mean 0.948, +4%). Two or
+three runs per arm is a small sample.

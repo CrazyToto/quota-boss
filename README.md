@@ -144,7 +144,8 @@ utility = P(success) ^ alpha(tier, profile) / (job cost × quota price + relay c
 - **P(success)** starts from a quality score per model and category, and is updated from the results the boss
   verifies. A failure counts up to twice while evidence is thin; that extra weight fades as outcomes pile up.
 - **Quota price** rises when a subscription would run dry before its reset, and falls when plenty of quota is about
-  to reset unused.
+  to reset unused. It also evens out your plans: the one that will end its week emptier gets more of the work, unless
+  that would cost far more.
 - **Alpha** sets how much quality matters. Quality weighs more for critical work and cost weighs more for trivial work.
   The profile (`quality`, `balanced` or `frugal`) shifts it.
 - **When a result fails its check**, the boss follows the escalation ladder. It tries more effort first when available.

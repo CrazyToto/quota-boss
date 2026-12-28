@@ -438,3 +438,179 @@ test('workSeconds and bossSeconds act on their own side, and a measured boss win
   const bossRuns = Array.from({ length: 3 }, () => ({ model: 'boss', category: 'implementation', tier: 'normal', seconds: 40 }));
   assert.equal(worker(run({ runs: bossRuns, thresholds: { ...thresholds, gate } })).gate.extraSeconds, 310);
 });
+
+test('even use hands large normal work to the emptier subscription, within the cost and quality bounds', () => {
+  const week = (used, days = 3.5) => ({ resets_at: now / 1000 + days * 86400, used });
+  const pick = (claudeWeek, codexWeek, extra = {}) => {
+    const result = route({ ...savingParams, bossModel: 'claude-opus-5-6', bossEffort: 'medium', size: 'large', limits: {
+      claude: { five_hour: { used_percentage: 10, resets_at: now / 1000 + 9000 }, seven_day: { used_percentage: claudeWeek.used, resets_at: claudeWeek.resets_at } },
+      codex: { primary: { used_percent: 5, window_minutes: 300, resets_at: now / 1000 + 9000 },
+        secondary: { used_percent: codexWeek.used, window_minutes: 10080, resets_at: codexWeek.resets_at } } }, ...extra });
+    const row = tier => result.rows.find(c => c.tier === tier && c.category === 'implementation');
+    return { row: row('normal'), critical: result.candidates.filter(c => c.tier === 'critical'), sol: normal(result).find(c => c.model === 'gpt-6.2-sol') };
+  };
+  const off = { thresholds: { ...thresholds, balance: { ...thresholds.balance, maxPremium: 1 } } };
+  const uneven = pick(week(30), week(0));
+  assert.equal(uneven.row.pool, 'codex');
+  assert.ok(uneven.sol.balance > 2 && uneven.sol.balance < 3, String(uneven.sol.balance));
+  assert.ok(uneven.critical.every(c => !Object.hasOwn(c, 'balance')));
+  assert.equal(pick(week(30), week(0), off).row.via, 'self');
+  // Level use and a Codex that is ahead both leave the work with the boss.
+  assert.equal(pick(week(30), week(30)).row.via, 'self');
+  const ahead = pick(week(10), week(40));
+  assert.equal(ahead.row.via, 'self');
+  assert.equal(ahead.sol.balance, undefined);
+  // A worker that costs far more stays out even when its pool is empty and about to reset, whatever the discounts.
+  for (const factor of [2, 5, 10, 20]) {
+    const dear = structuredClone(registry);
+    for (const entry of Object.values(dear.models)) if (entry.pool === 'codex') entry.cost *= factor;
+    const result = pick(week(30), week(0), { models: dear });
+    assert.equal(result.row.via, 'self');
+    assert.equal(result.sol.balance, undefined);
+  }
+  const astra = structuredClone(registry);
+  for (const id of Object.keys(astra.models)) if (!['claude-opus-5-6', 'gpt-6.2-astra'].includes(id)) delete astra.models[id];
+  assert.equal(pick(week(30), week(0, 0.5), { models: astra }).row.via, 'self');
+  // The idle discount near the reset is not multiplied with the premium: the worker's price falls to a third at most, or as far as idle alone.
+  const raw = { thresholds: { ...off.thresholds, idleDiscount: 0 } };
+  const [plain, idle, both] = [raw, off, {}].map(extra => pick(week(30), week(0, 2), extra).sol.price);
+  assert.ok(both < idle && Math.abs(both - plain / 3) < 1e-9, `${both} ${idle} ${plain}`);
+  // Old numbers of the boss's own week say nothing; a worker's week past its reset is empty.
+  assert.equal(pick(week(90, -0.1), week(40)).row.via, 'self');
+  assert.ok(pick(week(30), week(90, -0.1)).sol.balance > 2);
+  // Clearly weaker workers get no discount.
+  const fail = { t: now - 1000, model: 'gpt-6.2-sol', category: 'implementation', tier: 'normal', result: 'fail', kind: 'check-fail' };
+  assert.equal(pick(week(30), week(0), { outcomes: [fail, fail, fail] }).sol.balance, undefined);
+  assert.notEqual(pick(week(30), week(0), { outcomes: [fail, fail, fail] }).row.model, 'gpt-6.2-sol');
+});
+
+test('even use covers a Codex boss, but no pool whose real use is unknown', () => {
+  const at = days => now / 1000 + days * 86400;
+  // The Claude CLI must exist, or a Codex boss has no Claude worker at all.
+  const params = { models: registry, now, host: 'codex', bossModel: 'gpt-6.3-astra', bossEffort: 'medium', findExecutable: () => process.execPath };
+  const codexWeek = { claude: { five_hour: { used_percentage: 50, resets_at: at(0.1) }, seven_day: { used_percentage: 0, resets_at: at(3.5) } },
+    codex: { primary: { used_percent: 20, window_minutes: 300, resets_at: at(0.1) }, secondary: { used_percent: 10, window_minutes: 10080, resets_at: at(0.3) } } };
+  const job = extra => route({ ...params, limits: codexWeek, thresholds: { ...thresholds, balance: { ...thresholds.balance, ...extra } } }).rows
+    .find(row => row.tier === 'normal' && row.category === 'implementation');
+  assert.equal(job({ maxPremium: 1 }).pool, 'codex');
+  assert.equal(job({}).via, 'claude-worker');
+  assert.ok(job({}).balance > 1);
+  // A counter sees only the jobs Quota Boss sent, so an empty one proves nothing.
+  const providers = structuredClone(lib.BUILTIN_PROVIDERS);
+  providers.providers.claude.quota = { source: 'counter', windows: { weekly: { budget: 100, unit: 'calls' } } };
+  const counter = { ...params, providers, limits: { ...codexWeek, claude: { windows: { weekly: { used_percent: 0, window_minutes: 10080, resets_at: at(3.5) } } } } };
+  assert.deepEqual(route({ ...counter, thresholds }).rows, route({ ...counter, thresholds: { ...thresholds, balance: { maxPremium: 1 } } }).rows);
+});
+
+test('a Claude window past its reset ends emergency and saving mode before Claude reports again', () => {
+  const at = minutes => now / 1000 + minutes * 60;
+  const read = claude => lib.readProviderLimits(lib.BUILTIN_PROVIDERS, { claude }, now, true);
+  const mode = claude => lib.computeModes(read(claude), thresholds, now, lib.BUILTIN_PROVIDERS).claudeMode;
+  assert.equal(mode({ five_hour: { used_percentage: 90, resets_at: at(10) }, seven_day: { used_percentage: 50, resets_at: at(900) } }), 'emergency');
+  assert.equal(mode({ five_hour: { used_percentage: 90, resets_at: at(-1) }, seven_day: { used_percentage: 50, resets_at: at(900) } }), 'normal');
+  assert.equal(mode({ five_hour: { used_percentage: 5, resets_at: at(10) }, seven_day: { used_percentage: 100, resets_at: at(-1) } }), 'normal');
+  assert.equal(mode({ five_hour: { used_percentage: 90 } }), 'emergency');
+  assert.equal(read(undefined).claude, undefined);
+  // Malformed numbers are left alone, not computed with.
+  assert.doesNotThrow(() => read({ five_hour: { used_percentage: { toString: null }, resets_at: at(-1) } }));
+});
+
+test('even use moves a job only to another plan, at most maxCostRatio dearer than the usual winner', () => {
+  const at = days => now / 1000 + days * 86400;
+  const table = ({ claude: [cu, cd], codex: [xu, xd], balance = {}, size = 'medium', bossModel = 'claude-opus-5-6' }) => route({ models: registry,
+    thresholds: { ...thresholds, balance: { ...thresholds.balance, ...balance } }, now, host: 'claude-code', bossModel, bossEffort: 'medium', size, findExecutable: () => 'x', limits: {
+      claude: { five_hour: { used_percentage: 20, resets_at: at(0.1) }, seven_day: { used_percentage: cu, resets_at: at(cd) } },
+      codex: { primary: { used_percent: 5, window_minutes: 300, resets_at: at(0.1) }, secondary: { used_percent: xu, window_minutes: 10080, resets_at: at(xd) } } } });
+  const row = (params, tier, category) => table(params).rows.find(r => r.tier === tier && r.category === category);
+  const both = (params, tier, category) => [row({ ...params, balance: { maxPremium: 1 } }, tier, category), row(params, tier, category)];
+  // Codex is ahead, but the boss would cost far more than cheap Luna: the job stays.
+  const luna = { claude: [0, 3.5], codex: [30, 3.5] };
+  let [usual, even] = both(luna, 'trivial', 'mechanical');
+  assert.equal(usual.model, 'gpt-5.6-luna');
+  assert.deepEqual(even, usual);
+  assert.equal(row({ ...luna, balance: { maxCostRatio: 10 } }, 'trivial', 'mechanical').via, 'self');
+  // An empty Codex must not turn a cheap Luna job into a five times dearer Sol job of the same plan.
+  [usual, even] = both({ claude: [55, 5], codex: [0, 4], size: 'large' }, 'trivial', 'architecture');
+  assert.equal(usual.model, 'gpt-5.6-luna');
+  assert.deepEqual(even, usual);
+  // Nor replace a cheap Claude worker with a model 2.7 times dearer.
+  [usual, even] = both({ claude: [30, 3.5], codex: [0, 3.5], size: 'large', bossModel: 'claude-opus-5-5' }, 'normal', 'architecture');
+  assert.ok(even.jobCost <= 2 * usual.jobCost, `${usual.model} ${even.model}`);
+  // Nor open a handover inside the boss's own plan that would not pay without the premium: Haiku for an Opus boss.
+  [usual, even] = both({ claude: [0, 5], codex: [25, 3.5], size: 'large' }, 'trivial', 'mechanical');
+  assert.equal(usual.model, 'gpt-5.6-luna');
+  assert.deepEqual(even, usual);
+});
+
+test('even use keeps every explanation: jobs without a winner, and options outside the routing', () => {
+  const at = days => now / 1000 + days * 86400;
+  const limits = { claude: { five_hour: { used_percentage: 10, resets_at: at(0.1) }, seven_day: { used_percentage: 30, resets_at: at(3.5) } },
+    codex: { primary: { used_percent: 5, window_minutes: 300, resets_at: at(0.1) }, secondary: { used_percent: 0, window_minutes: 10080, resets_at: at(3.5) } } };
+  const both = params => [{ maxPremium: 1 }, thresholds.balance].map(balance => route({ models: registry, now, limits, host: 'claude-code', size: 'large', findExecutable: () => 'x', ...params, thresholds: { ...thresholds, balance } }));
+  const jobs = result => [...new Set(result.candidates.map(c => c.tier + ' ' + c.category))];
+  // Two provisional models and no known boss: critical work has no winner, but its reasons stay in the explanation.
+  const provisional = structuredClone(registry);
+  for (const id of Object.keys(provisional.models)) {
+    if (!['claude-opus-5-6', 'gpt-6.2-sol'].includes(id)) delete provisional.models[id];
+    else provisional.models[id].provisional = true;
+  }
+  const [plain, even] = both({ models: provisional, limits: { ...limits, claude: { seven_day: { used_percentage: 20, resets_at: at(3.5) } } } });
+  assert.ok(!plain.rows.some(row => row.tier === 'critical' && row.model));
+  assert.ok(even.rows.some(row => row.balance));
+  assert.deepEqual(jobs(even), jobs(plain));
+  // A manual option never gets a premium, so the option and its explanation show the same price.
+  const manual = structuredClone(registry);
+  manual.models['gpt-6.1-sol'].manual = true;
+  const result = both({ models: manual, bossModel: 'claude-opus-5-6', bossEffort: 'medium' })[1];
+  assert.ok(result.rows.some(row => row.balance));
+  assert.ok(result.options.length > 0);
+  for (const option of result.options) assert.equal(result.candidates.find(c => c.tier === option.tier && c.category === option.category && c.model === option.model).price, option.price);
+});
+
+test('even use reads the Codex model list once, so a cache rewritten in between cannot mix two lists', t => {
+  const at = days => now / 1000 + days * 86400;
+  let reads = 0;
+  t.mock.method(lib, 'readCodexModels', () => reads++ ? [{ slug: 'gpt-6.2-sol' }] : []);
+  const result = route({ models: registry, thresholds, now, host: 'claude-code', bossModel: 'claude-opus-5-6', bossEffort: 'medium', size: 'large', findExecutable: () => 'x', limits: {
+    claude: { five_hour: { used_percentage: 20, resets_at: at(0.1) }, seven_day: { used_percentage: 30, resets_at: at(3.5) } },
+    codex: { primary: { used_percent: 5, window_minutes: 300, resets_at: at(0.1) }, secondary: { used_percent: 0, window_minutes: 10080, resets_at: at(3.5) } } } });
+  assert.equal(reads, 1);
+  assert.ok(result.rows.some(row => row.balance));
+  assert.ok(result.candidates.every(Boolean));
+  assert.match(require('../scripts/route').formatExplain(result), /balance x\d/);
+});
+
+test('even use holds its rules against the usual winner across many quota situations', () => {
+  const at = days => now / 1000 + days * 86400;
+  const { projectedUse } = require('../scripts/route');
+  const moved = { 'claude-code': 0, codex: 0 };
+  for (const [host, bossModel] of [['claude-code', 'claude-opus-5-6'], ['claude-code', 'claude-sonnet-5-6'], ['codex', 'gpt-6.3-astra'], ['codex', 'gpt-6.2-sol']])
+    for (const size of host === 'codex' ? [null, 'large'] : ['medium', 'large']) for (const cu of [0, 30, 70]) for (const xu of [0, 30, 70]) for (const cd of [0.5, 3.5, 6]) for (const xd of [0.5, 3.5, 6]) {
+      const limits = { claude: { five_hour: { used_percentage: 10, resets_at: at(0.1) }, seven_day: { used_percentage: cu, resets_at: at(cd) } },
+        codex: { primary: { used_percent: 10, window_minutes: 300, resets_at: at(0.1) }, secondary: { used_percent: xu, window_minutes: 10080, resets_at: at(xd) } } };
+      const params = { models: registry, now, host, bossModel, bossEffort: 'high', size, limits, findExecutable: () => process.execPath };
+      const plain = route({ ...params, thresholds: { ...thresholds, balance: { maxPremium: 1 } } });
+      const result = route({ ...params, thresholds });
+      const usual = plain.rows, even = result.rows;
+      assert.equal(even.length, usual.length);
+      const names = list => list.map(c => [c.tier, c.category, c.model].join(' '));
+      assert.deepEqual(names(result.candidates), names(plain.candidates));
+      usual.forEach((before, i) => {
+        const after = even[i], bossPool = host === 'codex' ? 'codex' : 'claude';
+        const cell = list => list.filter(c => c.tier === before.tier && c.category === before.category);
+        const where = JSON.stringify([host, bossModel, size, cu, xu, cd, xd, before.tier, before.category, before.model, after.model]);
+        // The explanation always belongs to the row it explains.
+        const won = cell(result.candidates).filter(c => c.won);
+        assert.deepEqual(won.map(c => [c.model, c.price, c.gate, c.balance]), [[after.model, after.price, after.gate, after.balance]], where);
+        if (before.model === after.model) { assert.deepEqual(after, before, where); return; }
+        moved[host]++;
+        // A worker of the boss's own plan has to pay for its handover at normal prices.
+        if (after.pool === bossPool && after.via !== 'self') assert.doesNotMatch(cell(plain.candidates).find(c => c.model === after.model).reason, /^lost: (handover|same pool)/, where);
+        assert.notEqual(before.tier, 'critical', where);
+        assert.notEqual(after.pool, before.pool, where);
+        assert.ok(after.jobCost <= 2 * before.jobCost + 1e-9 && after.P >= before.P - 0.1 - 1e-9, where);
+        assert.ok(projectedUse(before.pool, limits, {}, thresholds, now).low > projectedUse(after.pool, limits, {}, thresholds, now).high, where);
+      });
+    }
+  assert.ok(moved['claude-code'] > 50 && moved.codex > 0, JSON.stringify(moved));
+});

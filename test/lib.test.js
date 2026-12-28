@@ -366,8 +366,8 @@ test('mode thresholds use each explicit weekly threshold and inclusive boundarie
 
 test('benchmark Claude 5h override drives both mode and limits, invalid values are ignored', () => {
   const providers = lib.loadProviders({});
-  const real = { five_hour: { used_percentage: 4, resets_at: 1 }, seven_day: { used_percentage: 49 } };
   const now = 1800000000000;
+  const real = { five_hour: { used_percentage: 4, resets_at: now / 1000 + 600 }, seven_day: { used_percentage: 49 } };
   for (const [value, mode] of [['10', 'normal'], ['75', 'save'], ['90', 'emergency'], ['0', 'normal'], ['100', 'emergency']]) {
     process.env.QUOTA_BOSS_CLAUDE_5H = value;
     const limits = lib.readProviderLimits(providers, { claude: real }, now, true);
@@ -388,6 +388,9 @@ test('Claude updates retain absent fields and reject non-numeric injected values
   const previous = { five_hour: { used_percentage: 4, resets_at: 100 }, seven_day: { used_percentage: 49 } };
   const updated = lib.updateClaudeLimits(previous, { rate_limits: { five_hour: { used_percentage: 12 }, seven_day: { used_percentage: 'INJECT' } } }, 1234);
   assert.deepEqual(updated, { five_hour: { used_percentage: 12, resets_at: 100 }, seven_day: { used_percentage: 49 }, updated_at: 1234 });
+  // The old reset at 100 s is past here: the new number starts a new window, and without one the old window stays.
+  assert.deepEqual(lib.updateClaudeLimits(previous, { rate_limits: { five_hour: { used_percentage: 90 } } }, 200000).five_hour, { used_percentage: 90 });
+  assert.deepEqual(lib.updateClaudeLimits(previous, {}, 200000).five_hour, previous.five_hour);
   assert.equal(lib.sanitizeLabel('<script>\nBad:label!_ (ok)/-.'), 'scriptBadlabel_ (ok)/-.');
   assert.equal(lib.sanitizeLabel('a'.repeat(100)).length, 40);
   assert.equal(lib.sanitizeLabel(null), '');

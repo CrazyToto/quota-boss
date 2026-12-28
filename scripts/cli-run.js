@@ -36,12 +36,13 @@ const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 const INPUT_TYPES = { image: ['png', 'jpg', 'jpeg', 'webp', 'heic', 'heif'], pdf: ['pdf'],
   video: ['mp4', 'mpeg', 'mpg', 'mov', 'avi', 'flv', 'webm', 'wmv', '3gp'], audio: ['wav', 'mp3', 'aiff', 'aac', 'ogg', 'flac', 'm4a'] };
 
-/** A public YouTube watch or short link, as the plain watch URL; extra parameters such as &t= are dropped. */
+/** A public YouTube link (watch, youtu.be, Shorts or live), as the plain watch URL; extra parameters such as &t= are dropped. */
 function youtube(input) {
   let url;
   try { url = new URL(input); } catch { return null; }
   if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
-  const id = ['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(url.hostname) && url.pathname === '/watch' ? url.searchParams.get('v')
+  const id = ['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(url.hostname)
+    ? url.pathname === '/watch' ? url.searchParams.get('v') : /^\/(?:shorts|live)\/([^/]+)\/?$/.exec(url.pathname)?.[1]
     : url.hostname === 'youtu.be' ? url.pathname.slice(1) : null;
   return id && VIDEO_ID.test(id) ? 'https://www.youtube.com/watch?v=' + id : null;
 }

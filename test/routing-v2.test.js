@@ -308,3 +308,39 @@ test('an inherited score is a guess: low confidence, even when the predecessor i
   // A hand-scored model without any confidence keeps the old behaviour.
   assert.equal(pick('strong', 'critical').confidence, null);
 });
+
+test('even use: the premium follows the projected gap, is bounded and can be turned off', () => {
+  const { balancePremium, projectedUse } = require('../scripts/route');
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+  const at = (low, high = low) => ({ low, high });
+  near(balancePremium(at(30), at(30)), 1);
+  near(balancePremium(at(50), at(0)), 3);
+  near(balancePremium(at(200), at(0)), 3);
+  near(balancePremium(at(0), at(50)), 1);
+  near(balancePremium(at(25), at(0)), Math.sqrt(3));
+  // Only the certain part of the gap counts, and only toward the emptier pool.
+  near(balancePremium(at(40, 90), at(10, 60)), 1);
+  near(balancePremium(at(85, 90), at(10, 60)), Math.sqrt(3));
+  near(balancePremium(at(80), at(0), { balance: { maxPremium: 1 } }), 1);
+  near(balancePremium(at(80), at(0), { balance: { maxPremium: 'x', fullGap: 0 } }), 3);
+  near(balancePremium(null, at(0)), 1);
+  near(balancePremium(at(80), null), 1);
+  near(balancePremium({ ...at(0), expired: true }, at(60)), 1);
+  const clock = Date.UTC(2026, 10, 10), week = (used, days) => ({ codex: { secondary: { used_percent: used, window_minutes: 10080, resets_at: clock / 1000 + days * 86400 } } });
+  // The same 30% is on its way to 60% halfway through the week, and to about 33% shortly before the reset.
+  const half = projectedUse('codex', week(30, 3.5), {}, {}, clock);
+  near(half.low, 60); near(half.high, 60);
+  assert.ok(projectedUse('codex', week(30, 0.6), {}, {}, clock).high < 35);
+  // One busy day does not make a week: the certain part looks one more day ahead, no further.
+  const day = projectedUse('codex', week(5, 6), {}, {}, clock);
+  near(day.low, 10); near(day.high, 35);
+  // An hour into the week 1% says little: the range is wide.
+  const young = projectedUse('codex', week(1, 7 - 1 / 24), {}, {}, clock);
+  assert.ok(young.low < 15 && young.high >= 50, JSON.stringify(young));
+  // A window past its reset is empty again; without a reset time or any data the use is unknown.
+  assert.deepEqual(projectedUse('codex', week(90, -1), {}, {}, clock), { low: 0, high: 0, expired: true });
+  // A 5h window alone says nothing about the week.
+  assert.equal(projectedUse('codex', { codex: { primary: { used_percent: 80, window_minutes: 300, resets_at: clock / 1000 + 9000 } } }, {}, {}, clock), null);
+  assert.equal(projectedUse('codex', { codex: { secondary: { used_percent: 30 } } }, {}, {}, clock), null);
+  assert.equal(projectedUse('codex', {}, {}, {}, clock), null);
+});
