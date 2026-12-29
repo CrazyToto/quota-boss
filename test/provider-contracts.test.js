@@ -82,7 +82,10 @@ test('every shipped CLI template against local executables', { concurrency: true
       if (scenario === 'timeout') {
         assert.match(result.report, /FAILED \(timeout: 10-minute timeout\)/);
         assert.equal(journals.feedback[0].kind, 'timeout');
-        assert.equal(killed, true); assert.ok(spawned.exitCode !== null || spawned.signalCode !== null);
+        assert.equal(killed, true);
+        // The run ends a moment after the kill; under load Windows reports the exit later than that.
+        for (let waited = 0; spawned.exitCode === null && spawned.signalCode === null && waited < 10000; waited += 50) await new Promise(done => setTimeout(done, 50));
+        assert.ok(spawned.exitCode !== null || spawned.signalCode !== null);
         assert.throws(() => process.kill(spawned.pid, 0), /ESRCH|no such process/i);
       }
       assert.doesNotMatch(JSON.stringify(journals), /literal|unauthorized|CLI failed/);

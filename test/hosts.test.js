@@ -325,3 +325,9 @@ test('codex rules keep the work with the boss when route cannot run', () => {
   assert.match(text, /Never spawn a subagent on your own model at the same or a higher effort/);
   assert.doesNotMatch(hosts.rules('generic'), /If route still cannot run|another shell/);
 });
+
+test('the Codex block keeps its own route instruction: only Claude Code sessions get the routing line', () => {
+  const { managedBlock } = require('../scripts/hosts');
+  assert.doesNotMatch(managedBlock(), /Routing now/);
+  assert.match(managedBlock(), /makes it large, so check the rules for its route\./);
+});

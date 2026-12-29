@@ -154,7 +154,7 @@
         ]
       },
       "tos": "official-cli",
-      "trainsOnData": false
+      "trainsOnData": true
     },
     "gemini-media": {
       "evidence": "docs",

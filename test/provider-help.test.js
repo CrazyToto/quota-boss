@@ -54,9 +54,11 @@ test('switching a provider says what that means', () => {
   assert.equal(help.switchEffect('acme', true), '');
 });
 
-test('Antigravity carries an account warning everywhere it is offered', () => {
-  assert.match(help.guide(config({ ...defaults.providers })), /Warning: Account risk/);
-  assert.match(help.switchEffect('antigravity', true), /Warning: Account risk/);
+test('Antigravity carries its data warning everywhere it is offered and needs training consent', () => {
+  assert.match(help.guide(config({ ...defaults.providers })), /Warning: Google uses your prompts and code to improve its products unless you turn that off/);
+  assert.match(help.switchEffect('antigravity', true), /Warning: Google uses your prompts and code/);
+  assert.doesNotMatch(JSON.stringify(help.PROVIDER_HELP.antigravity), /Account risk/);
+  assert.equal(defaults.providers.antigravity.trainsOnData, true);
   assert.doesNotMatch(help.switchEffect('antigravity', false), /Warning/);
   assert.equal(defaults.providers.antigravity.enabled, false);
 });

@@ -37,7 +37,7 @@ its own results decide after that.
   29% less Claude and cost 13% less in total, with the same hidden test results ([numbers](#does-it-pay-off)).
 - **It picks the model for each job.** Every pick weighs how important the task is, how good each model is at that
   kind of work, and how much quota you have left.
-- **It knows your limits live.** On Claude Code the 5-hour and weekly limits are on screen with every prompt; Codex
+- **It knows your limits live.** On Claude Code the 5-hour and weekly limits are always on screen; Codex
   gets the routing table and quota at session start. A subscription that is running low gets less work.
 - **It uses only the providers' official programs, signed in as you.** It never reads your keys or tokens, shares
   accounts or automates websites.
@@ -112,8 +112,10 @@ In your terminal:
 | `quota-boss update` | Install the newest version and set up only what is new |
 | `quota-boss uninstall` | Remove Quota Boss again |
 
-The installer puts `quota-boss` in a folder of your home that is already on PATH (`%APPDATA%\npm` on Windows,
-`~/.local/bin` or `~/bin` elsewhere). If there is none, it prints the `node "…/quota-boss.js"` form to use instead.
+The installer puts `quota-boss` in a folder of your home that is already on PATH: `%APPDATA%\npm`, `~/.local/bin`,
+`~/bin` or `WindowsApps` on Windows, `~/.local/bin`, `~/bin`, `~/.npm-global/bin` or your Node version's own folder
+elsewhere. It keeps working when nvm switches Node versions. If no such folder is on PATH, the installer says so and prints
+the `node "…/quota-boss.js"` form to use instead.
 An older `npm install -g quota-boss` copy is removed on update, so only one version exists. All settings are explained in
 [docs/SETTINGS.md](docs/SETTINGS.md).
 
@@ -121,7 +123,7 @@ An older `npm install -g quota-boss` copy is removed on update, so only one vers
 
 ```
 You ─► Claude Code (Opus = boss: plan, classify, delegate, verify)
-        │  every prompt: "Claude 5h 41% wk 49% | Codex 5h 3% wk 12% | profile balanced | mode normal"
+        │  when limits move: "Claude 5h 41% wk 49% | Codex 5h 3% wk 12% | profile balanced | mode normal"
         ├─► codex-worker  ─► Codex ─► implements and runs tests
         ├─► gpt-advisor   ─► Codex read-only ─► independent second opinion
         ├─► sonnet-worker ─► Sonnet, larger implementation
@@ -165,7 +167,8 @@ would cost more than it saves. The numbers so far:
 |---|---|
 | Benchmark, large task with the Claude 5-hour limit 75% used (Opus boss) | **29% less Claude usage** than without boss mode and 13% less in total at list prices, with the same hidden test results. Codex did the build; the run took about twice as long. |
 | Benchmark, medium task with the Claude 5-hour limit 75% used | Handing it to Codex saved no Claude, so the boss now keeps jobs of this size. |
-| Benchmark, large task with quota to spare (Opus boss, routing table built from public benchmarks) | **17% less Claude usage** than without boss mode, with the same hidden test results and about the same total cost. A GPT-6.2 Sol worker did the build; the run took about twice as long. |
+| Benchmark, large task with quota to spare (Opus 5.5 boss, routing table built from public benchmarks) | **17% less Claude usage** than without boss mode, with the same hidden test results and about the same total cost. A GPT-6.2 Sol worker did the build; the run took about twice as long. |
+| Benchmark, large task with an Opus 5.6 boss | With the Claude 5-hour limit 45% used, Codex did the build: **19% less Claude usage**, 3% less in total, about twice the time. At 10% used the boss keeps the work at about the same cost as without boss mode (+3%, within the spread). Same hidden test results. |
 | Benchmark, small and medium tasks and a read-heavy change with quota to spare (Opus boss) | The boss keeps the work: about the same cost as without boss mode (-2% to +3%), same results. |
 | Benchmark, nine questions over an 80 KB manual with quota to spare | **10% less Claude usage** with the same answers, about 20 s slower: the boss reads the sections it needs instead of the whole saved output. |
 | Benchmark, Codex as the boss, small to large tasks | No extra cost at any size, same results. |
@@ -188,7 +191,7 @@ in [bench/](https://github.com/CrazyToto/quota-boss/blob/main/bench/README.md), 
 
 Claude, ChatGPT / Codex, Junie Lite and Devin are tested end to end. Copilot, Grok, Antigravity and JetBrains AI are
 built from their official documentation and stay off until you turn them on; Grok has not been run by the maintainer
-yet, and Antigravity carries an account warning because of Google's terms. A paid one gets work only after its self-test
+yet, and Antigravity gets no work until you allow training providers. A paid one gets work only after its self-test
 passes on your machine (setup runs it for you); a free one starts with small jobs and earns more with each verified pass.
 
 Free offers can take simple work instead of your paid quota. Some of them train on what you send, so those stay off
@@ -216,9 +219,10 @@ No. Each tool runs through its own official CLI as you, on your machine. Quota B
 decides who does what.
 
 **What does the boss cost?**
-A session starts with about 300 tokens of short rules. The full rules and the routing table, roughly 2,000 to 3,000
-tokens, load the first time the boss delegates or reviews, and right at the start while your Claude limit runs low.
-The status line costs about 40 tokens per prompt. In the benchmarks a boss session that kept the work cost about the
+A session starts with about 800 tokens: short rules and one line that names the jobs to hand over right now. While the boss
+keeps the work, nothing else loads. The full rules and the routing table, roughly 3,000 tokens, load the first time the
+boss delegates or reviews, and right at the start while your Claude limit runs low. The limits, about 60 tokens, are
+repeated only when they move by 5 points. In the benchmarks a boss session that kept the work cost about the
 same as no boss mode; see [Does it pay off?](#does-it-pay-off)
 
 **Does it work in the VS Code extension and the desktop app?**

@@ -92,7 +92,8 @@ test('default tiny startup quotes paths with spaces and uses full rules while sa
   assert.equal(Object.hasOwn(lib.readProjects()[lib.projectKey(project)], 'rules'), false);
   lib.writeState({ claude: limits(4).claude });
   const normal = invoke(session.main, input());
-  assert.equal(normal.stdout, hosts.boot() + '\n');
+  const line = require('../scripts/session-routing').handoverLine(lib.findProjectConfig(), lib.loadConfig(lib.findProjectConfig(), { tolerant: true }));
+  assert.equal(normal.stdout, hosts.boot() + '\n' + line + '\n');
   assert.ok(normal.stdout.includes('node "' + lib.trustedHomeText() + '/scripts/quota-boss.js" rules --host claude-code'));
   assert.equal(normal.status, 0);
   lib.writeState({ claude: limits(80).claude });
@@ -103,7 +104,7 @@ test('default tiny startup quotes paths with spaces and uses full rules while sa
   assert.equal(saving.status, 0);
 });
 
-test('tiny startup has only the eight boot lines, graph, warning and existing notes', t => {
+test('tiny startup has only the eight boot lines, the routing line, graph, warning and existing notes', t => {
   enable({ rules: 'tiny', terse: true });
   const graph = require('../scripts/graph'), context = require('../scripts/context');
   const load = lib.loadConfig;
@@ -112,11 +113,14 @@ test('tiny startup has only the eight boot lines, graph, warning and existing no
   t.mock.method(context, 'sessionStartText', () => 'previous-session notes');
   t.mock.method(require('../scripts/session-routing'), 'build', () => { throw new Error('Tiny startup must not build routing'); });
   t.mock.method(context, 'deferTable', () => { throw new Error('Tiny startup must not defer routing'); });
+  const line = t.mock.method(require('../scripts/session-routing'), 'handoverLine', () => 'routing line');
   const boot = fs.readFileSync(path.join(__dirname, '../templates/BOOT.md'), 'utf8').trim();
   assert.equal(boot.split('\n').length, 8);
   assert.ok(boot.includes('"{{QUOTA_BOSS_HOME}}/scripts/quota-boss.js" rules --host claude-code'));
   const result = invoke(session.main, input());
-  assert.equal(result.stdout, [lib.substituteHome(boot), 'graph context', 'config warning', 'previous-session notes'].join('\n') + '\n');
+  assert.equal(result.stdout, [lib.substituteHome(boot), 'routing line', 'graph context', 'config warning', 'previous-session notes'].join('\n') + '\n');
+  line.mock.mockImplementation(() => { throw new Error('no routing'); });
+  assert.match(invoke(session.main, input()).stdout, /\n\[quota-boss\] Routing now: unknown\. Load the rules before a large job\.\ngraph context\n/);
   assert.doesNotMatch(result.stdout, /critical: architecture=|Claude 5h|Boss rules loaded|Keep answers terse/);
   assert.equal(result.status, 0);
 });
@@ -259,8 +263,9 @@ test('read guard turns a whole read of a large saved output into a targeted one'
   }
 });
 
-test('large-job hint fires once per prompt when the boss writes 200+ lines itself, never after a worker or route call', () => {
+test('large-job hint fires once per prompt when the boss writes 200+ lines itself, never after a worker or route call', t => {
   enable();
+  const worker = t.mock.method(require('../scripts/session-routing'), 'largeWorker', () => ({ label: 'GPT-6.2-Sol', via: 'codex-worker', effort: 'low', model: 'gpt-6.2-sol' }));
   const now = new Date().toISOString();
   const edit = (id, lines) => ({ type: 'assistant', timestamp: now, message: { content: [{ type: 'tool_use', id, name: 'Edit',
     input: { file_path: path.join(project, id + '.js'), new_string: Array(lines).fill('x').join('\n') } }] } });
@@ -275,9 +280,15 @@ test('large-job hint fires once per prompt when the boss writes 200+ lines itsel
   const hint = JSON.parse(call(big)).hookSpecificOutput;
   assert.equal(hint.hookEventName, 'PreToolUse');
   assert.equal(hint.permissionDecision, undefined);
-  assert.match(hint.additionalContext, /^\[quota-boss\] Large job: .*210 lines.*route --size large/);
+  assert.match(hint.additionalContext, /^\[quota-boss\] Large job: .*210 lines.*Large normal builds go to GPT-6\.2-Sol \(codex-worker, low\) right now/);
   assert.equal(call(big), '', 'only once per prompt');
   assert.notEqual(call(big, 20, 's2'), '', 'another session gets its own hint');
+  const checks = worker.mock.callCount();
+  worker.mock.mockImplementation(() => null);
+  assert.equal(call(big, 20, 'own'), '', 'no hint while a large build is the boss\'s own job');
+  assert.equal(call(big, 20, 'own'), '');
+  assert.equal(worker.mock.callCount(), checks + 1, 'routing is asked once per prompt');
+  worker.mock.mockImplementation(() => ({ label: 'GPT-6.2-Sol', via: 'codex-worker', effort: 'low', model: 'gpt-6.2-sol' }));
   const routed = 'node "' + lib.substituteHome('{{QUOTA_BOSS_HOME}}') + '/scripts/quota-boss.js" route --size large implementation normal';
   for (const done of [bash('r', routed), { type: 'assistant', timestamp: now, message: { content: [{ type: 'tool_use', id: 'w', name: 'Agent', input: {} }] } }]) {
     assert.equal(call(transcript([ask('task', 'p3'), done, edit('a', 250)]), 20, 's3'), '');
@@ -475,6 +486,79 @@ test('prompt prints one line initially and routing only on a subsequent mode cha
   assert.equal(lib.readState().sessions['session-1'].mode, 'save');
   const stable = invoke(prompt.main, input());
   assert.equal(stable.stdout.trim().split('\n').length, 1);
+});
+
+test('the limits line returns only when a number moved by 5 points, the words changed or the context was compacted', () => {
+  enable();
+  codexLog();
+  lib.writeState({ claude: limits(4).claude });
+  const set = percent => { const state = lib.readState(); state.claude.five_hour.used_percentage = percent; lib.writeState(state); };
+  const say = () => invoke(prompt.main, input()).stdout;
+  assert.match(say(), /^\[quota-boss\] Claude 5h 4%/);
+  assert.equal(say(), '', 'nothing new');
+  set(8);
+  assert.equal(say(), '', 'less than 5 points');
+  set(9);
+  assert.match(say(), /Claude 5h 9%/, 'counted from the last line shown');
+  set(3);
+  assert.match(say(), /Claude 5h 3%/, 'a reset shows too');
+  enable({ profile: 'frugal' });
+  assert.match(say(), /profile frugal/);
+  assert.equal(say(), '');
+  invoke(session.main, JSON.stringify({ cwd: project, session_id: 'session-1', source: 'compact' }));
+  assert.match(say(), /Claude 5h 3%/, 'shown again after a compaction');
+  const { newLimits } = prompt;
+  assert.equal(newLimits('Codex 5h 0% | last Codex run 27h ago', 'Codex 5h 0% | last Codex run 26h ago'), false);
+  assert.equal(newLimits('Codex 5h 0% | last Codex run 7h ago', 'Codex 5h 0%'), true);
+  assert.equal(newLimits('Codex 5h ?', 'Codex 5h 3%'), true);
+});
+
+test('the prompt names the jobs to hand over again only when the limits moved them', t => {
+  enable();
+  codexLog();
+  lib.writeState({ claude: limits(4).claude });
+  const routing = require('../scripts/session-routing');
+  let line = 'routing A';
+  const asked = t.mock.method(routing, 'handoverLine', () => line);
+  const set = percent => { const state = lib.readState(); state.claude.five_hour.used_percentage = percent; lib.writeState(state); };
+  const say = () => invoke(prompt.main, input()).stdout;
+  assert.match(invoke(session.main, input()).stdout, /routing A/);
+  assert.doesNotMatch(say(), /routing A/, 'the session start said it');
+  line = 'routing B';
+  assert.equal(say(), '');
+  assert.equal(asked.mock.callCount(), 1, 'unchanged limits cost no routing run');
+  set(12);
+  assert.match(say(), /Claude 5h 12%.*\nrouting B\n$/);
+  set(20);
+  assert.doesNotMatch(say(), /routing/);
+  set(60);
+  assert.match(say(), /mode changed -> claude-save/);
+  line = 'routing C';
+  set(70);
+  assert.doesNotMatch(say(), /routing C/, 'the full table replaced the line');
+});
+
+test('the routing line names jobs for workers by size and leaves the rest to the boss', t => {
+  enable();
+  const route = require('../scripts/route');
+  const project = lib.findProjectConfig(), config = lib.loadConfig(project, { tolerant: true });
+  const { handoverLine, largeWorker } = require('../scripts/session-routing');
+  codexLog(0, 2, 7 * 86400);
+  lib.writeState({ claude: limits(4).claude, bossModel: 'claude-opus-5-5' });
+  const line = handoverLine(project, config);
+  const table = route.formatTable(route.routeTable({ ...config, ...project, bossModel: 'claude-opus-5-5', size: 'medium', limits: require('../scripts/session-routing').readLimits(config).limits, now: Date.now() }), { ladder: false });
+  assert.match(line, /^\[quota-boss\] Routing now: .*NORMAL and TRIVIAL work is yours at any size\.$/);
+  assert.doesNotMatch(line, /critical/);
+  for (const row of table.split('\n').filter(text => /^(normal|trivial):/.test(text))) for (const cell of row.split(/ (?=[a-z]+=)/).slice(1)) {
+    const name = cell.split('=')[0], tier = row.split(':')[0];
+    const part = line.split('. All other')[0], [any, large = ''] = part.split('only when large: ');
+    const named = text => new RegExp(tier + ' [a-z, ]*\\b' + name + '\\b').test(text);
+    if (!/\(self\)/.test(cell)) assert.ok(named(any), tier + ' ' + cell);
+    else if (cell.includes('[large:')) assert.ok(named(large) && !named(any), tier + ' ' + cell);
+    else assert.ok(!named(any) && !named(large), tier + ' ' + cell);
+  }
+  const row = largeWorker(project, config);
+  assert.equal(!!row, /normal [a-z, ]*implementation/.test(line));
 });
 
 test('the prompt offers to continue in Codex once, when Claude turns scarce while Codex has room', () => {

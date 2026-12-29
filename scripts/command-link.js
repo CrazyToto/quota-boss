@@ -21,19 +21,30 @@ function pathDirs(env, platform) {
   return String(key ? env[key] : '').split(platform === 'win32' ? ';' : ':')
     .map(item => item.replace(/^"|"$/g, '')).filter(dir => dir && api(platform).isAbsolute(dir));
 }
-/** Folders in the user's own home where a launcher may go, best first. Never a system folder. */
-function candidates(env, platform, home = os.homedir()) {
+function inside(dir, parent, platform) {
+  const relative = api(platform).relative(parent, dir);
+  return !!relative && !relative.startsWith('..') && !api(platform).isAbsolute(relative);
+}
+/**
+ * Folders in the user's own home where a launcher may go, best first. Never a system folder. Version managers
+ * such as nvm keep npm's usual folder off PATH, so each platform ends with a folder that is on PATH there too:
+ * WindowsApps on Windows, the running Node's own folder elsewhere.
+ */
+function candidates(env, platform, home = os.homedir(), node = process.execPath) {
   const p = api(platform);
+  const own = [p.join(home, '.local', 'bin'), p.join(home, 'bin')];
   if (platform === 'win32') {
-    const appData = lib.envValue(env, 'APPDATA', platform);
-    return appData && p.isAbsolute(appData) ? [p.join(appData, 'npm')] : [];
+    const base = name => { const value = lib.envValue(env, name, platform); return value && p.isAbsolute(value) ? value : null; };
+    const appData = base('APPDATA'), localAppData = base('LOCALAPPDATA');
+    return [...(appData ? [p.join(appData, 'npm')] : []), ...own, ...(localAppData ? [p.join(localAppData, 'Microsoft', 'WindowsApps')] : [])];
   }
-  return [p.join(home, '.local', 'bin'), p.join(home, 'bin')];
+  const nodeDir = p.dirname(node);
+  return [...own, p.join(home, '.npm-global', 'bin'), ...(inside(nodeDir, home, platform) ? [nodeDir] : [])];
 }
 /** The first candidate that is on PATH, or null. */
-function target(env, platform, home) {
+function target(env, platform, home, node) {
   const dirs = pathDirs(env, platform);
-  return candidates(env, platform, home).find(dir => dirs.some(entry => same(entry, dir, platform))) || null;
+  return candidates(env, platform, home, node).find(dir => dirs.some(entry => same(entry, dir, platform))) || null;
 }
 function files(dir, platform) {
   const p = api(platform);
@@ -43,6 +54,8 @@ function read(file) {
   try { const stat = fs.lstatSync(file); return stat.isFile() ? lib.readBounded(file, 65536) : null; } catch { return null; }
 }
 const ours = file => (read(file) || '').includes(MARK);
+/** A launcher the user wrote by hand for the installed copy: the command already works, so it stays as it is. */
+const handMade = file => { const text = read(file) || ''; return !text.includes(MARK) && /[\\/]quota-boss[\\/]scripts[\\/]quota-boss\.js/i.test(text); };
 /** True for a launcher npm wrote for a global quota-boss package (a link or a shim into it). */
 function npmShim(file) {
   let real;
@@ -71,16 +84,18 @@ function cmdPath(value, env) {
   return /[^\x20-\x7e]/.test(text) ? null : text;
 }
 /**
- * Launcher text, or null when it cannot be written safely. The .cmd runs on one line, so cmd.exe never
- * reads on in a launcher that an update rewrote, and `call exit /b` keeps the exit code.
+ * Launcher text, or null when it cannot be written safely. The .cmd ends on the line that runs the command, so
+ * cmd.exe never reads on in a launcher that an update rewrote, and `call exit /b` keeps the exit code. A version
+ * manager may delete the Node that installed Quota Boss; then the launcher uses the `node` on PATH.
  */
 function contents(file, node, script, platform = process.platform, env = process.env) {
   if (/\.cmd$/i.test(file)) {
     const n = cmdPath(node, env), s = cmdPath(script, env);
-    return n && s ? '@echo off\r\nrem ' + MARK + '\r\n"' + n + '" "' + s + '" %* & call exit /b %%errorlevel%%\r\n' : null;
+    return n && s ? ['@echo off', 'rem ' + MARK, 'setlocal', 'set "QB_NODE=' + n + '"', 'if not exist "%QB_NODE%" set "QB_NODE=node"',
+      '"%QB_NODE%" "' + s + '" %* & call exit /b %%errorlevel%%', ''].join('\r\n') : null;
   }
   const quote = value => "'" + (platform === 'win32' ? value.replace(/\\/g, '/') : value).replace(/'/g, "'\\''") + "'";
-  return '#!/bin/sh\n# ' + MARK + '\nexec ' + quote(node) + ' ' + quote(script) + ' "$@"\n';
+  return '#!/bin/sh\n# ' + MARK + '\nnode=' + quote(node) + '\n[ -x "$node" ] || node=node\nexec "$node" ' + quote(script) + ' "$@"\n';
 }
 
 /**
@@ -89,14 +104,19 @@ function contents(file, node, script, platform = process.platform, env = process
  * while the old global copy it belongs to is still there (`npmCopy`).
  */
 function ensure({ quotaBossHome, env = process.env, platform = process.platform, home = os.homedir(), node = process.execPath, npmCopy = false, dry = false, say = () => {} } = {}) {
-  const dir = target(env, platform, home);
-  if (!dir) return null;
+  const dir = target(env, platform, home, node);
+  if (!dir) {
+    say('The quota-boss command was not added: none of the folders it may use is on your PATH. Add '
+      + api(platform).join(home, '.local', 'bin') + ' to your PATH, open a new terminal and run the installer again.');
+    return null;
+  }
   const script = api(platform).join(quotaBossHome, 'scripts', 'quota-boss.js');
   try { lib.trustedHomeText(node); lib.trustedHomeText(script); lib.trustedHomeText(dir); } catch { return null; }
   const list = files(dir, platform);
   const texts = list.map(file => contents(file, node, script, platform, env));
   if (texts.some(text => text === null)) { say('The quota-boss command was not added: the install path cannot be written into a Windows launcher.'); return null; }
   const present = file => { try { fs.lstatSync(file); return true; } catch { return false; } };
+  if (list.some(handMade)) return dir;
   const blocked = list.find(file => present(file) && !ours(file) && !(npmCopy && npmShim(file)));
   if (blocked) { say('Kept ' + blocked + ': it is not from Quota Boss, so the quota-boss command was not added there.'); return null; }
   let wrote = false;
@@ -115,9 +135,13 @@ function ensure({ quotaBossHome, env = process.env, platform = process.platform,
   return dir;
 }
 
-/** Remove our launchers from every candidate folder. */
-function remove({ env = process.env, platform = process.platform, home = os.homedir(), dry = false, say = () => {} } = {}) {
-  for (const dir of candidates(env, platform, home)) for (const file of files(dir, platform)) {
+/** Remove our launchers from every candidate folder, and from PATH folders in the home (another Node version's, for example). */
+function remove({ env = process.env, platform = process.platform, home = os.homedir(), node = process.execPath, dry = false, say = () => {} } = {}) {
+  const dirs = [];
+  for (const dir of [...candidates(env, platform, home, node), ...pathDirs(env, platform).filter(entry => inside(entry, home, platform))]) {
+    if (!dirs.some(known => same(known, dir, platform))) dirs.push(dir);
+  }
+  for (const dir of dirs) for (const file of files(dir, platform)) {
     if (!ours(file)) continue;
     say((dry ? '[dry-run] ' : '') + 'Remove ' + file);
     if (!dry) fs.unlinkSync(file);

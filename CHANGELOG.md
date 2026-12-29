@@ -4,6 +4,18 @@ This format follows Keep a Changelog, and the project uses Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.6.5] - 2026-12-30
+
+### Changed
+
+- The boss costs less when it keeps the work. The session start now names the jobs to hand over in one line, so a large job no longer loads 9 KB of rules only to learn that it stays with the boss. The large-job reminder appears only while such jobs go to a worker, and names it. The limits are repeated only when they move by 5 points.
+- Google now allows calling Antigravity from another tool, so the account warning is gone. Google uses Antigravity prompts and code to improve its products by default, so it now counts as a training provider and needs `quota-boss set training on`.
+- "codex numbers 36d old" now reads "last Codex run 36d ago", and it goes away once both Codex limits have reset since that run.
+
+### Fixed
+
+- The `quota-boss` command was missing on Windows with nvm and on other setups where npm's usual folder is not on PATH. The installer now tries more folders of your home, says so when none fits, and `doctor` reports a missing command. The command also keeps working after the Node version that installed it was removed.
+
 ## [0.6.4] - 2026-12-28
 
 ### Added

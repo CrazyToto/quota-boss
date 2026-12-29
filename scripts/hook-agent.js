@@ -123,8 +123,8 @@ function sincePrompt(file, deadline) {
     return { entries: entries.reverse(), prompt: 'start' };
   } finally { fs.closeSync(fd); }
 }
-/** One hint per user prompt once the boss's own writes reach a large job without a worker or a route call. */
-function largeWorkHint(input, deadline, paths = lib.getPaths()) {
+/** One hint per user prompt once the boss's own writes reach a large job that a worker should have, without a worker or a route call. */
+function largeWorkHint(input, deadline, project, paths = lib.getPaths()) {
   const savings = require('./savings');
   if (!savings.EDIT_TOOLS.has(input?.tool_name) || typeof input.transcript_path !== 'string') return null;
   const found = sincePrompt(input.transcript_path, deadline);
@@ -136,9 +136,12 @@ function largeWorkHint(input, deadline, paths = lib.getPaths()) {
   const state = path.join(paths.quotaBossHome, 'large-hint.json'), key = String(input.session_id || '') + '|' + found.prompt;
   if (lib.readJson(state, {})?.key === key) return null;
   lib.writeJson(state, { key });
-  return NUDGE + ' since the last prompt you wrote ' + work.lines + ' lines in ' + Math.max(work.files, 1) + '+ files yourself, with no worker and no route call.'
-    + ' Unless this is CRITICAL, run node "' + lib.substituteHome('{{QUOTA_BOSS_HOME}}') + '/scripts/quota-boss.js" route --size large <category> <tier>'
-    + ' and hand the remaining work, bundled with related medium jobs, to that worker in one handover; that saves your quota.';
+  // While a large build is the boss's own job there is nothing to hand over, so the hint would only cost a turn.
+  const row = require('./session-routing').largeWorker(project, lib.loadConfig(project, { tolerant: true }), now);
+  if (!row) return null;
+  return NUDGE + ' since the last prompt you wrote ' + work.lines + ' lines in ' + Math.max(work.files, 1) + '+ files yourself. Large normal builds go to '
+    + lib.sanitizeLabel(row.label) + ' (' + row.via + (row.effort ? ', ' + row.effort : '') + ') right now. Unless this is CRITICAL or nearly done, load the boss rules and'
+    + ' hand the remaining work, bundled with related medium jobs, to that worker in one handover; that saves your quota.';
 }
 function main() {
   try {
@@ -157,7 +160,7 @@ function main() {
     }
     const project = lib.findProjectConfig(input?.cwd);
     if (require('./savings').EDIT_TOOLS.has(input?.tool_name)) {
-      const hint = project.enabled && project.host === 'claude-code' && largeWorkHint(input, deadline);
+      const hint = project.enabled && project.host === 'claude-code' && largeWorkHint(input, deadline, project);
       if (hint) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: hint } }));
       return;
     }

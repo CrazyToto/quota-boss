@@ -81,7 +81,7 @@ function formatStatus(limits, project, thresholds, now = Date.now(), providers, 
     if (bossOn) line += gap + rgb(PALETTE.levels[0]) + '●' + RESET + sub(' boss' + (profile === 'balanced' ? '' : ' ' + profile));
     if (ctx) line += '  ' + (ctx.warn ? rgb(PALETTE.levels[1]) : rgb(PALETTE.sub)) + contextMark(ctx) + ' ' + ctx.tokens + RESET;
     if (modes.codexUnknown) line += '  ' + sub('codex data unknown');
-    if (modes.codexStale) line += '  ' + sub('codex numbers ' + modes.codexAge + ' old');
+    if (modes.codexStale) line += '  ' + sub('last Codex run ' + modes.codexAge + ' ago');
     return line;
   }
   let line = label('claude', look, false) + ' 5h ' + colored(value.c5h, 'claude', thresholds) + (reset ? ' ↻' + reset : '')
@@ -89,7 +89,7 @@ function formatStatus(limits, project, thresholds, now = Date.now(), providers, 
     + ' │ ' + label('codex', look, false) + ' 5h ' + colored(value.x5h, 'codex', thresholds) + ' · wk ' + colored(value.xWeek, 'codexWeekly', thresholds);
   if (bossOn) line += ' │ boss on:' + profile;
   if (modes.codexUnknown) line += ' │ codex data unknown';
-  if (modes.codexStale) line += ' │ codex numbers ' + modes.codexAge + ' old';
+  if (modes.codexStale) line += ' │ last Codex run ' + modes.codexAge + ' ago';
   if (!bossOn) return line;
   const extra = providers && lib.formatProvidersCompact(providers, limits);
   if (extra) line += ' │ ' + extra;

@@ -45,9 +45,18 @@ function main() {
     const tiny = !codexHost && project.rules === 'tiny';
     const saving = tiny && routing.claudeSaving(config, now);
     if (tiny && !saving) {
-      const fixed = [hosts.boot(), graph.sessionText(project.directory), config.warning];
+      let line;
+      try { line = routing.handoverLine(project, config, input, now); }
+      catch { line = '[quota-boss] Routing now: unknown. Load the rules before a large job.'; }
+      const fixed = [hosts.boot(), line, graph.sessionText(project.directory), config.warning];
       const notes = context.sessionStartText(project, input?.source, input?.cwd, now, context.HOOK_BUDGET - size(fixed) - 1, input?.session_id);
       process.stdout.write([...fixed, notes, tips([...fixed, notes])].filter(Boolean).join('\n') + '\n');
+      // The prompt hook repeats the line only when it changes, and shows the limits again after a compaction.
+      if (context.validSession(input?.session_id)) lib.updateState(current => {
+        const entries = lib.object(current.sessions), previous = Object.hasOwn(entries, input.session_id) ? lib.object(entries[input.session_id]) : {};
+        return { sessions: Object.fromEntries([...Object.entries(entries).filter(([id]) => id !== input.session_id),
+          [input.session_id, { ...(previous.mode ? { mode: previous.mode } : {}), jobs: line, updated_at: now }]]) };
+      });
       return;
     }
     let { table, limits } = routing.build(project, config, input, codexHost, now);

@@ -809,9 +809,11 @@ function computeModes(limits = {}, thresholds = {}, now = Date.now(), providers)
   if (context) for (const [id, usage] of Object.entries(context.usage)) if (usage.capped) parts.push('capped:' + id);
   const observed = Date.parse(limits.codex?.observed_at);
   const staleMinutes = number(thresholds.staleCodexMinutes) ?? 360;
+  // Once both windows have reset since the last run, 0% is right again and its age says nothing.
+  const codexReset = [limits.codex?.primary, limits.codex?.secondary].every(window => number(window?.resets_at) !== undefined && window.resets_at * 1000 <= now);
   return { claudeMode, codexMode, mode: parts.join('+') || 'normal',
     codexUnknown: (!context || !!context.usage.codex) && (x5h === undefined || xWeek === undefined),
-    codexStale: (!context || !!context.usage.codex) && Number.isFinite(observed) && now - observed > staleMinutes * 60000,
+    codexStale: (!context || !!context.usage.codex) && Number.isFinite(observed) && now - observed > staleMinutes * 60000 && !codexReset,
     // Codex only reports its limits while it runs, so the numbers age until the next Codex call.
     codexAge: Number.isFinite(observed) && now >= observed ? (now - observed < 48 * 3600000 ? Math.round((now - observed) / 3600000) + 'h' : Math.round((now - observed) / 86400000) + 'd') : '' };
 }
@@ -834,7 +836,7 @@ function formatLimits(limits, profile, thresholds, now = Date.now(), providers) 
     + ' | Codex 5h ' + percent(value.x5h) + ' wk ' + percent(value.xWeek)
     + ' | profile ' + (PROFILES.includes(profile) ? profile : 'balanced') + ' | mode ' + formatMode(modes.mode);
   if (modes.codexUnknown) line += ' | codex data unknown';
-  if (modes.codexStale) line += ' | codex numbers ' + modes.codexAge + ' old (refresh on the next Codex run)';
+  if (modes.codexStale) line += ' | last Codex run ' + modes.codexAge + ' ago';
   const extra = providers && formatProvidersCompact(providers, limits);
   if (extra) line += ' | ' + extra;
   return line;
@@ -1575,9 +1577,17 @@ function nativeLauncher(name, env = process.env, platform = process.platform, cw
     return { file: real, env: Object.fromEntries(Object.entries(spec.env).map(([key, value]) => [key, values[value]])) };
   } catch { return null; }
 }
-/** The Quota Boss command that works here: the short global one when npm installed it, else node with the full path. */
+/** The lasting quota-boss command on PATH. npx puts its temporary copy there too, which is gone after the run. */
+function ownCommand(env = process.env, platform = process.platform) {
+  const key = Object.keys(env).find(name => platform === 'win32' ? name.toLowerCase() === 'path' : name === 'PATH');
+  if (!key) return null;
+  const separator = platform === 'win32' ? ';' : ':';
+  const dirs = String(env[key]).split(separator).filter(dir => !/[\\/]node_modules[\\/]\.bin[\\/]?"?$/.test(dir));
+  return findExecutable('quota-boss', { ...env, [key]: dirs.join(separator) }, platform);
+}
+/** The Quota Boss command that works here: the short one when it is on PATH, else node with the full path. */
 function selfCommand(args, env = process.env, platform = process.platform) {
-  if (findExecutable('quota-boss', env, platform)) return 'quota-boss ' + args;
+  if (ownCommand(env, platform)) return 'quota-boss ' + args;
   return 'node "' + path.join(getPaths().quotaBossHome, 'scripts', 'quota-boss.js').replace(/\\/g, '/') + '" ' + args;
 }
 /** Resolve only absolute PATH directories, excluding cwd and aliases of cwd. */
@@ -1761,7 +1771,7 @@ function clipMiddle(text, limit = OUTPUT_CAP) {
   return text.slice(0, head) + '\n[... ' + (text.length - limit) + ' characters cut]\n' + text.slice(-tail);
 }
 
-module.exports = { DEFAULT_FIELDS, readDefaults, saveDefaults, defaultsFile, dropInput, savePrompt, takePrompt, promptsDir, OUTPUT_CAP, clipMiddle, NATIVE_LAUNCHERS, nativeLauncher, childEnv, envValue, mergeEnv, cliFingerprint, shimTarget, systemLink, normalizeUse, projectUse, readUse, useFile, validUseModelId, planModelsFile, readPlanModels, applyPlanModels, delegationBoss, revisionFingerprint, verifyCommand, shellCommand, projectHash, recordBossModel, EFFORT_ORDER, CONTEXT_SUGGEST_MIN, CONTEXT_SUGGEST_MAX, askLine, runInNewWindow, childProcessOptions, findExecutable, npmCommand, selfCommand, executableInvocation, runExecutable, systemCmd, trustedHomeText, substituteHome, checkParents, regularStat, openRegular, appendRegular, withLock, projectKey, readProjects, updateProjects, saveProject, ignoredProjectFiles, MAX_PROJECT_BYTES, tightenCaps, detectCodeIntel, HOSTS, newestLogs, updateState, BUILTIN_PROVIDERS, PROVIDER_ID, QUOTA_WINDOWS, USAGE_UNITS, validProviderId, validCliModel, cliArgsForModel, validateCaps, validateProviders, mergeProviders, mergeCaps, readProviderConfig, loadProviders, retiredProviders, counterWindow, validUsage, readUsage, appendUsage, readProviderLimits, providerWindows, providerContext, providerWarnings, formatProvidersCompact, TIERS, SIZES, RESULTS, FAILURE_KINDS, qualityFailure, failedHere, historySettings, recordUsageHistory, validOutcome, recentOutcomes, readOutcomes, TRIAL_OFFER_MS, markTrials, appendOutcome, unavailableModels, rateLimitedModels, transientOutcome, resetHint, cooldowns, activeProbe, claimProbe, releaseProbe, PROBE_LEASE_MS, CATEGORIES, PROFILES, MAX_LOG_BYTES, getPaths, readJson, readBounded,
+module.exports = { object, ownCommand, DEFAULT_FIELDS, readDefaults, saveDefaults, defaultsFile, dropInput, savePrompt, takePrompt, promptsDir, OUTPUT_CAP, clipMiddle, NATIVE_LAUNCHERS, nativeLauncher, childEnv, envValue, mergeEnv, cliFingerprint, shimTarget, systemLink, normalizeUse, projectUse, readUse, useFile, validUseModelId, planModelsFile, readPlanModels, applyPlanModels, delegationBoss, revisionFingerprint, verifyCommand, shellCommand, projectHash, recordBossModel, EFFORT_ORDER, CONTEXT_SUGGEST_MIN, CONTEXT_SUGGEST_MAX, askLine, runInNewWindow, childProcessOptions, findExecutable, npmCommand, selfCommand, executableInvocation, runExecutable, systemCmd, trustedHomeText, substituteHome, checkParents, regularStat, openRegular, appendRegular, withLock, projectKey, readProjects, updateProjects, saveProject, ignoredProjectFiles, MAX_PROJECT_BYTES, tightenCaps, detectCodeIntel, HOSTS, newestLogs, updateState, BUILTIN_PROVIDERS, PROVIDER_ID, QUOTA_WINDOWS, USAGE_UNITS, validProviderId, validCliModel, cliArgsForModel, validateCaps, validateProviders, mergeProviders, mergeCaps, readProviderConfig, loadProviders, retiredProviders, counterWindow, validUsage, readUsage, appendUsage, readProviderLimits, providerWindows, providerContext, providerWarnings, formatProvidersCompact, TIERS, SIZES, RESULTS, FAILURE_KINDS, qualityFailure, failedHere, historySettings, recordUsageHistory, validOutcome, recentOutcomes, readOutcomes, TRIAL_OFFER_MS, markTrials, appendOutcome, unavailableModels, rateLimitedModels, transientOutcome, resetHint, cooldowns, activeProbe, claimProbe, releaseProbe, PROBE_LEASE_MS, CATEGORIES, PROFILES, MAX_LOG_BYTES, getPaths, readJson, readBounded,
   atomicWrite, writeJson, loadConfig, shippedModels, statuslineFile, showsWithoutBoss, statuslineLook, saveStatusline, STATUSLINE_STYLES, normalizeProject, findProjectConfig, readState, writeState, logTail,
   sanitizeLabel, updateClaudeLimits, readCodexLimits, readCodexModels, readCodexBossModel, currentBossModel, currentBossEffort, cleanModelId, bossScore, pickBoss, newerFirst, familyKey, limitValues,
   computeModes, formatMode, formatReset, formatLimits, readStdin, readInput };

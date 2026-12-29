@@ -176,7 +176,7 @@ test.describe('provider self-tests', () => {
     config.providers.providers.antigravity = config.providers.providers.trial;
     config.models.models.tiny.pool = 'antigravity';
     const text = selfTest('antigravity', options());
-    assert.ok(text.startsWith('Warning: Account risk.'));
+    assert.ok(text.startsWith('Warning: Google uses your prompts and code'));
     assert.ok(text.indexOf('Each test is a real call') > text.indexOf('Warning:'));
   });
   for (const extension of ['cmd', 'ps1']) test('Windows ' + extension + ' shims preserve the isolated cwd and closed stdin', t => {

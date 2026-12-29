@@ -102,6 +102,7 @@ function scanAgents(directory, maxDepth = 6, maxEntries = 5000) {
 function codexBoot() {
   const home = lib.trustedHomeText();
   let text = boot().replace('rules --host claude-code', 'rules --host codex')
+    .replace('makes it large. The `Routing now` line below names the jobs to hand over; do the rest yourself, the small chores of your own jobs included, without loading the rules.', 'makes it large, so check the rules for its route.')
     .replace('it has the routing table, the handover form and the checks', 'it has the worker steps, the handover form and the checks')
     .replace(/ For discovery that needs several searches, `scout` or Explore[^\n]*/, '')
     + '\nThe routing table is attached at session start. If a command launch is refused (for example CreateProcessAsUserW failed: 5), run it once more with another shell, on Windows C:\\Windows\\System32\\cmd.exe, and keep using that shell.';

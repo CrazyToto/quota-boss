@@ -47,9 +47,8 @@ Your own login through the provider's official CLI.
 | Gemini | Google account | [Antigravity CLI guide](https://antigravity.google/docs/install) | `agy` |
 | JetBrains AI | JetBrains AI plan | automatic | `junie` |
 
-**Antigravity is an account risk:** Google's terms call using third-party software to reach the service a breach and
-allow suspending your account. Whether starting Google's own program from Quota Boss counts is unclear. See
-[Provider terms](PROVIDERS.md#provider-terms).
+**Antigravity and your data:** Google may use your prompts and code to improve its products unless you turn that off in the
+Antigravity settings, so it gets no work until you run `quota-boss set training on`. See [Provider terms](PROVIDERS.md#provider-terms).
 
 ### Free offers
 

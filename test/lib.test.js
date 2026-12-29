@@ -361,7 +361,12 @@ test('mode thresholds use each explicit weekly threshold and inclusive boundarie
   old.codex.observed_at = '2000-01-01T00:00:00Z';
   assert.equal(lib.computeModes(old, thresholds).codexStale, true);
   assert.match(lib.computeModes(old, thresholds).codexAge, /^\d+[hd]$/);
-  assert.match(lib.formatLimits(old, 'balanced', thresholds), /codex numbers \d+[hd] old \(refresh on the next Codex run\)/);
+  assert.match(lib.formatLimits(old, 'balanced', thresholds), /last Codex run \d+[hd] ago/);
+  // Both windows have reset since that run: 0% is right again, so its age is not shown. One open window still counts.
+  old.codex.primary.resets_at = old.codex.secondary.resets_at = 1000;
+  assert.equal(lib.computeModes(old, thresholds).codexStale, false);
+  old.codex.secondary.resets_at = Date.now() / 1000 + 3600;
+  assert.equal(lib.computeModes(old, thresholds).codexStale, true);
 });
 
 test('benchmark Claude 5h override drives both mode and limits, invalid values are ignored', () => {
@@ -730,5 +735,11 @@ test('selfCommand names the short command only when it is on PATH', () => {
     const file = path.join(bin, process.platform === 'win32' ? 'quota-boss.cmd' : 'quota-boss');
     fs.writeFileSync(file, ''); fs.chmodSync(file, 0o755);
     assert.equal(lib.selfCommand('config', { PATH: bin, PATHEXT: '.CMD' }, process.platform), 'quota-boss config');
+    // npx puts its own temporary copy on PATH, which is gone after the run.
+    const npx = path.join(root, '_npx', 'abc', 'node_modules', '.bin'); fs.mkdirSync(npx, { recursive: true });
+    fs.copyFileSync(file, path.join(npx, path.basename(file))); fs.chmodSync(path.join(npx, path.basename(file)), 0o755);
+    const separator = process.platform === 'win32' ? ';' : ':';
+    assert.match(lib.selfCommand('config', { PATH: npx, PATHEXT: '.CMD' }), /^node "/);
+    assert.equal(lib.selfCommand('config', { PATH: npx + separator + bin, PATHEXT: '.CMD' }), 'quota-boss config');
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });

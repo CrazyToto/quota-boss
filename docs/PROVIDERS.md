@@ -218,9 +218,16 @@ a session and the web dashboard), so the status line has no Devin numbers.
 
 ## Antigravity
 
-Antigravity stays off by default and shows an account warning, because Google's terms treat third-party access to the
-service as a breach and it is unclear whether starting Google's own program from another tool counts. Once you turn it
-on, its models follow `agy models` the same way: a model in the list goes on and one your account lacks goes off.
+Google's [terms](https://antigravity.google/terms) allow "calling it as a tool or subagent from another harness" and "using the
+Antigravity CLI in headless mode", which is how Quota Boss runs it (`agy -p`). It does not need `agy acp`, the interface for
+editors.
+
+- Data: Google uses your prompts and code to improve its products unless you change that in the Antigravity settings, so the
+  preset says it trains on data and Antigravity gets no work until you allow that (`quota-boss set training on`). If you
+  turned it off at Google, set `"antigravity": { "trainsOnData": false }` in `~/.claude/quota-boss/config/providers.json`.
+- It stays off until you turn it on.
+
+Once you turn it on, its models follow `agy models` the same way: a model in the list goes on and one your account lacks goes off.
 
 ## Security
 
@@ -264,7 +271,7 @@ Shipped: Claude and Codex workers read images (Claude also PDFs); Codex workers 
 ## Provider terms
 
 You use your own accounts under each provider's own terms, and you are responsible for following them. A breach can
-get an account suspended. This is a summary from November 2026, not legal advice, so check the current terms yourself.
+get an account suspended. This is a summary from December 2026, not legal advice, so check the current terms yourself.
 
 - **Your own accounts only.** One account per person. Do not share accounts or create extra ones to stretch limits.
 - **Claude Code as the boss** uses the unmodified program signed in with your own plan, which Anthropic's
@@ -272,9 +279,11 @@ get an account suspended. This is a summary from November 2026, not legal advice
 - **Claude as a helper under Codex** runs `claude -p` as a script. Anthropic's
   [consumer terms](https://www.anthropic.com/legal/consumer-terms) allow scripted access only with an API key or where
   Anthropic explicitly permits it. Set `ANTHROPIC_API_KEY` for the helper, or run `quota-boss use claude off`.
-- **Google Antigravity is an account risk.** Its [terms](https://antigravity.google/terms) call using third-party
-  software to reach the service a breach and allow suspending your account. Quota Boss only starts Google's own
-  program, but whether that is allowed is unclear. It is off unless you turn it on.
+- **Google Antigravity** may be called from another tool: its [terms](https://antigravity.google/terms) and
+  [FAQ](https://antigravity.google/docs/faq) allow the unmodified program in headless mode, also "as a tool or subagent from
+  another harness" (checked 2026-12-30). Not allowed: using its login outside Google's program, turning it into a model
+  proxy, or sharing accounts. A breach can suspend Antigravity access, not your Google account. By default Google uses your
+  prompts and code to improve its products, and people may read them.
 - **GitHub Copilot** uses AI credits. Each worker run gets its own session id. Quota Boss reads the credits from
   `~/.copilot/session-state/<id>/events.jsonl`. Copilot used outside Quota Boss is not counted.
   The preset passes `--max-ai-credits 30` and `--disable-builtin-mcps`.

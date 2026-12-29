@@ -484,3 +484,26 @@ With quota to spare, the table left the build with Opus 5.6, which is cheap for 
 nothing was saved. The 1.256 run stands out because Claude Code refused one long shell command and Opus wrote the same files
 a second time. The other two runs lie within or just above the range of the runs without Quota Boss (mean 0.948, +4%). Two or
 three runs per arm is a small sample.
+
+### Claude Code: a boss that keeps the work (2026-12-30)
+
+In the runs above, an Opus 5.6 boss that kept a large job first loaded 9 KB of rules, only to read there that the job was its
+own. Since 0.6.5 one line at the session start says so. Same boss and effort, Claude 5h use simulated at 10%, so the boss
+kept every job. Three or four runs at a time, so times are less clean.
+
+| Task | Arm | Hidden | Time (s), mean (runs) | Claude USD, mean (runs) | Change |
+|---|---|---|---|---|---|
+| small | off | 5/5 both | 20 (20, 19) | 0.258 (0.259, 0.256) | |
+| small | on | 5/5 all | 18 (16, 18, 20) | 0.249 (0.225, 0.259, 0.261) | -3% |
+| medium | off | 18/18 both | 64 (65, 62) | 0.441 (0.435, 0.447) | |
+| medium | on | 18/18 both | 57 (72, 41) | 0.411 (0.498, 0.325) | -7% |
+| large | off | 32/32 all | 169 (152, 157, 197) | 0.931 (0.910, 0.844, 1.040) | |
+| large | on | 32/32 all | 179 (165, 179, 167, 166, 216) | 0.957 (0.963, 1.039, 0.869, 0.817, 1.096) | +3% |
+| large | on, Claude at 45% | 32/32 both | 334 (324, 343) | 0.751 (0.618, 0.883) | -19% |
+
+While the boss keeps the work, the cost with and without Quota Boss is the same within the spread of the runs. The fixed part is
+about 860 tokens at the session start. In the first three large runs one boss still loaded the rules, for the small chores
+in the task; the line now says that chores of an own job stay with it, and the last two runs did not load them.
+
+At 45% Claude use the line named large builds for a worker. Both runs then loaded the rules and handed the build to one
+GPT-6.2 Sol worker (0.151 Codex USD on average): 19% less Claude, 3% less in total, about twice the time.

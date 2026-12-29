@@ -107,7 +107,7 @@ function startupLines(project, paths, settings, listed) {
     try { const stat = fs.lstatSync(file); if (stat.isFile()) bytes += stat.size; } catch {}
   }
   parts.push('CLAUDE.md files about ' + (bytes / 4000).toFixed(1) + 'k tokens');
-  lines.push('Loaded at start: ' + parts.join(', ') + '. Quota Boss itself adds about 3k to 4k.');
+  lines.push('Loaded at start: ' + parts.join(', ') + '. Quota Boss itself adds about 1k to 2k, and about 3k more while your Claude limit runs low.');
   if (plugins?.['codex@openai-codex'] === true) lines.push('OpenAI Codex plugin: works next to Quota Boss and uses the same Codex quota shown in status. Its review gate, when turned on, runs Codex after every reply and can use that quota up fast.');
   if (median >= 30000) lines.push('Tip: type /context in Claude Code to see what fills the start, and turn off what you do not use with /mcp and /plugin.');
   return lines;
@@ -169,6 +169,7 @@ function doctor(probe = false, options = {}) {
       problem('Quota Boss managed block is malformed in ' + path.join(project.directory, 'AGENTS.md'), 'repair the quota-boss markers in AGENTS.md, then run quota-boss on --host codex');
     }
   }
+  if (!(options.findExecutable ? find('quota-boss') : lib.ownCommand(env, platform))) lines.push('Info: the quota-boss command is not on your PATH. Until then use: ' + lib.selfCommand('<command>', env, platform));
   const required = new Set(host === 'claude-code' ? ['claude'] : host === 'codex' ? ['codex'] : []);
   for (const [id, provider] of Object.entries(initialConfig?.providers.providers || {})) {
     if (provider.enabled === false || provider.kind === 'manual' || provider.tos === 'avoid') continue;

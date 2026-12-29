@@ -10,9 +10,10 @@ function isolateCommand(env, sandbox) {
   const names = ['quota-boss', 'quota-boss.cmd', 'quota-boss.ps1'];
   const keep = String(env[key] || '').split(delimiter)
     .filter(dir => dir && !names.some(name => { try { fs.lstatSync(path.join(dir.replace(/^"|"$/g, ''), name)); return true; } catch { return false; } }));
-  for (const name of Object.keys(env)) if (name.toLowerCase() === 'path' || name.toUpperCase() === 'APPDATA') delete env[name];
+  for (const name of Object.keys(env)) if (name.toLowerCase() === 'path' || ['APPDATA', 'LOCALAPPDATA'].includes(name.toUpperCase())) delete env[name];
   env[key] = keep.join(delimiter);
   env.APPDATA = path.join(sandbox, 'appdata');
+  env.LOCALAPPDATA = path.join(sandbox, 'localappdata');
   // `npm root -g` then points into the sandbox, so a real global copy is never uninstalled.
   for (const name of Object.keys(env)) if (name.toLowerCase() === 'npm_config_prefix') delete env[name];
   env.npm_config_prefix = path.join(sandbox, 'npm-prefix');

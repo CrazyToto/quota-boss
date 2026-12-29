@@ -32,7 +32,48 @@ test('a folder of the home is used only when it is on PATH', t => {
   assert.equal(link.target(env, process.platform, home), dir);
   assert.equal(link.target({ ...env, PATH: path.dirname(process.execPath) }, process.platform, home), null);
   assert.equal(link.ensure({ quotaBossHome: 'x', env: { ...env, PATH: '' }, home, platform: process.platform }), null);
-  assert.deepEqual(link.candidates({ APPDATA: 'relative' }, 'win32'), []);
+  assert.deepEqual(link.candidates({ APPDATA: 'relative' }, 'win32', 'C:\\Users\\a'), ['C:\\Users\\a\\.local\\bin', 'C:\\Users\\a\\bin']);
+});
+
+test('with a version manager such as nvm the command goes to another folder that is on PATH', () => {
+  const env = { APPDATA: 'C:\\Users\\a\\AppData\\Roaming', LOCALAPPDATA: 'C:\\Users\\a\\AppData\\Local' };
+  const home = 'C:\\Users\\a', apps = 'C:\\Users\\a\\AppData\\Local\\Microsoft\\WindowsApps';
+  const on = (...dirs) => link.target({ ...env, Path: ['D:\\nvm\\installs\\v24.22.1', ...dirs].join(';') }, 'win32', home);
+  assert.equal(on(apps, 'c:\\users\\a\\.local\\bin\\'), 'C:\\Users\\a\\.local\\bin');
+  assert.equal(on(apps), apps);
+  assert.equal(on(apps, 'C:\\Users\\a\\AppData\\Roaming\\npm'), 'C:\\Users\\a\\AppData\\Roaming\\npm', 'the usual folder stays first');
+  assert.equal(on(), null);
+  const node = '/home/a/.nvm/versions/node/v22.1.0/bin/node', unix = (...dirs) => link.target({ PATH: dirs.join(':') }, 'linux', '/home/a', node);
+  assert.equal(unix('/usr/bin', '/home/a/.nvm/versions/node/v22.1.0/bin'), '/home/a/.nvm/versions/node/v22.1.0/bin');
+  assert.equal(unix('/home/a/.nvm/versions/node/v22.1.0/bin', '/home/a/.local/bin'), '/home/a/.local/bin');
+  assert.equal(link.target({ PATH: '/usr/bin' }, 'linux', '/home/a', '/usr/bin/node'), null, 'never a system folder');
+});
+
+test('without a folder on PATH the installer says why and what to do', t => {
+  const { opts, env, home } = sandbox(t), said = [];
+  assert.equal(link.ensure({ ...opts, env: { ...env, PATH: '' }, say: line => said.push(line) }), null);
+  assert.equal(said.length, 1);
+  assert.ok(said[0].includes('was not added') && said[0].includes(path.join(home, '.local', 'bin')), said[0]);
+});
+
+test('a launcher the user wrote for the installed copy stays, and the command counts as present', t => {
+  const { dir, opts } = sandbox(t), said = [];
+  const own = win ? '@node "%USERPROFILE%\\.claude\\quota-boss\\scripts\\quota-boss.js" %*\r\n' : 'exec node "$HOME/.claude/quota-boss/scripts/quota-boss.js" "$@"\n';
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(launcher(dir), own);
+  assert.equal(link.ensure({ ...opts, say: line => said.push(line) }), dir);
+  assert.deepEqual(said, []);
+  assert.equal(fs.readFileSync(launcher(dir), 'utf8'), own);
+  link.remove(opts);
+  assert.equal(fs.existsSync(launcher(dir)), true);
+});
+
+test('the launcher still works after its Node version was removed', t => {
+  const { dir, opts, root } = sandbox(t);
+  link.ensure({ ...opts, node: path.join(root, 'nvm', 'v24.22.1', win ? 'node.exe' : 'node') });
+  const result = runLauncher(launcher(dir), ['status']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /ARGS:\["status"\]/);
 });
 
 test('the launcher runs the installed copy with every argument, and a repeat install writes nothing', t => {
@@ -89,7 +130,12 @@ test('uninstall removes only launchers Quota Boss wrote', t => {
   link.ensure(opts);
   const foreign = path.join(dir, win ? 'quota-boss.ps1' : 'other');
   fs.writeFileSync(foreign, 'x');
-  link.remove(opts);
+  // A launcher in another PATH folder of the home, from an earlier Node version.
+  const older = path.join(opts.home, 'nvm', 'v20', 'bin');
+  fs.mkdirSync(older, { recursive: true });
+  fs.copyFileSync(launcher(dir), launcher(older));
+  link.remove({ ...opts, env: { ...opts.env, PATH: opts.env.PATH + delimiter + older } });
+  assert.equal(fs.existsSync(launcher(older)), false);
   assert.equal(fs.existsSync(launcher(dir)), false);
   assert.equal(fs.existsSync(foreign), true);
 });
@@ -116,14 +162,14 @@ test('the old global npm copy is the one in npm root -g, never an npx copy, and 
   assert.match(link.removeNpmGlobal(copy, { run: () => ({ status: 1 }) }), /Run: npm uninstall -g quota-boss/);
 });
 
-test('the Windows launcher runs on one line and keeps the exit code; a % in a path stays literal', () => {
+test('the Windows launcher ends on the line that runs the command and keeps the exit code; a % in a path stays literal', () => {
   const text = link.contents('C:\\x\\quota-boss.cmd', 'C:/Program Files/nodejs/node.exe', 'C:/Users/a/.claude/quota-boss/scripts/quota-boss.js', 'win32', {});
-  assert.equal(text, '@echo off\r\nrem managed-by: quota-boss\r\n"C:\\Program Files\\nodejs\\node.exe" "C:\\Users\\a\\.claude\\quota-boss\\scripts\\quota-boss.js" %* & call exit /b %%errorlevel%%\r\n');
+  assert.equal(text, '@echo off\r\nrem managed-by: quota-boss\r\nsetlocal\r\nset "QB_NODE=C:\\Program Files\\nodejs\\node.exe"\r\nif not exist "%QB_NODE%" set "QB_NODE=node"\r\n"%QB_NODE%" "C:\\Users\\a\\.claude\\quota-boss\\scripts\\quota-boss.js" %* & call exit /b %%errorlevel%%\r\n');
   assert.equal(link.cmdPath('C:\\Users\\a%b\\x.js', {}), 'C:\\Users\\a%%b\\x.js');
   assert.equal(link.cmdPath('C:\\Users\\J\u00fcrgen\\x.js', { USERPROFILE: 'C:\\Users\\J\u00fcrgen' }), '%USERPROFILE%\\x.js');
   assert.equal(link.cmdPath('C:\\Daten\\J\u00fcrgen\\x.js', { USERPROFILE: 'C:\\Users\\a' }), null);
-  assert.equal(link.contents('/b/quota-boss', "/o'k/node", '/h/qb.js', 'linux'), "#!/bin/sh\n# managed-by: quota-boss\nexec '/o'\\''k/node' '/h/qb.js' \"$@\"\n");
-  assert.equal(link.contents('/b/quota-boss', '/a\\b/node', '/h/qb.js', 'linux'), "#!/bin/sh\n# managed-by: quota-boss\nexec '/a\\b/node' '/h/qb.js' \"$@\"\n");
+  assert.equal(link.contents('/b/quota-boss', "/o'k/node", '/h/qb.js', 'linux'), "#!/bin/sh\n# managed-by: quota-boss\nnode='/o'\\''k/node'\n[ -x \"$node\" ] || node=node\nexec \"$node\" '/h/qb.js' \"$@\"\n");
+  assert.equal(link.contents('/b/quota-boss', '/a\\b/node', '/h/qb.js', 'linux'), "#!/bin/sh\n# managed-by: quota-boss\nnode='/a\\b/node'\n[ -x \"$node\" ] || node=node\nexec \"$node\" '/h/qb.js' \"$@\"\n");
 });
 
 test('the launcher passes the exit code of the command back', { skip: !win && 'cmd.exe only' }, t => {

@@ -22,6 +22,14 @@ function fixture(t, host, enabled = true) {
     spawnSync: (cmd, args) => { calls.push([cmd, args]); return { status: missing ? 1 : 0, stdout: '1.2.3' }; } });
   return { root, run, calls };
 }
+test('doctor reports a missing quota-boss command without counting it as a problem', t => {
+  const f = fixture(t, 'codex');
+  const look = missing => doctor(false, { platform: 'linux', findExecutable: name => missing && name === 'quota-boss' ? null : '/trusted/' + name,
+    spawnSync: () => ({ status: 0, stdout: '1.2.3' }) });
+  assert.match(look(true), /Info: the quota-boss command is not on your PATH\. Until then use: .*quota-boss.* <command>/);
+  assert.doesNotMatch(look(false), /command is not on your PATH/);
+  assert.ok(f.root);
+});
 function checkCount(output) {
   const problems = output.split('\n').filter(line => line.startsWith('Problem: '));
   for (const line of problems) assert.match(line, /^Problem: .+\. Fix: .+\.$/);
@@ -132,7 +140,7 @@ test('Claude doctor reports measured startup inventory without extra calls or wr
     } });
   assert.equal(lists, 1);
   assert.match(output, /Session start: about 45k tokens \(median of 18 sessions in this project\). Every message reads them again\./);
-  assert.match(output, /Loaded at start: 2 MCP servers, 2 skills, 2 plugins, CLAUDE.md files about 0.4k tokens. Quota Boss itself adds about 3k to 4k\./);
+  assert.match(output, /Loaded at start: 2 MCP servers, 2 skills, 2 plugins, CLAUDE.md files about 0.4k tokens. Quota Boss itself adds about 1k to 2k, and about 3k more while your Claude limit runs low\./);
   assert.match(output, /OpenAI Codex plugin: works next to Quota Boss/);
   assert.match(output, /Tip: type \/context/);
   assert.deepEqual(snapshot(f.root), before);
