@@ -1452,11 +1452,17 @@ function appendUsage(id, amount, unit, config, now = Date.now()) {
   const file = getPaths().usageFile;
   const saved = withLock(file, verify => {
     verify(); appendRegular(file, JSON.stringify(entry) + '\n');
-    if (regularStat(file).size > USAGE_COMPACT_BYTES) compactUsage(file, now, verify);
+    // The entry is saved. An error from here on would make the caller book it again.
+    try { if (regularStat(file).size > USAGE_COMPACT_BYTES) compactUsage(file, now, verify); } catch { /* the next entry tries again */ }
     return true;
   });
   if (saved === null) throw new Error('Usage journal is busy; retry.');
   return entry;
+}
+/** Whether a run could book its spending right now. */
+function usageReady() {
+  const file = getPaths().usageFile;
+  try { return withLock(file, () => { appendRegular(file, ''); return true; }) === true; } catch { return false; }
 }
 /** Claude reports its limits only while it runs, so after a reset the last numbers are old: that window is empty again. */
 function expireClaude(claude, now) {
@@ -1840,7 +1846,7 @@ function clipMiddle(text, limit = OUTPUT_CAP) {
   return text.slice(0, head) + '\n[... ' + (text.length - limit) + ' characters cut]\n' + text.slice(-tail);
 }
 
-module.exports = { NEW_IDS_MAX, planCredits, applyPlanCredits, counterWindow, object, ownCommand, DEFAULT_FIELDS, readDefaults, saveDefaults, defaultsFile, dropInput, savePrompt, takePrompt, promptsDir, OUTPUT_CAP, clipMiddle, NATIVE_LAUNCHERS, nativeLauncher, childEnv, envValue, mergeEnv, cliFingerprint, shimTarget, systemLink, normalizeUse, projectUse, readUse, useFile, validUseModelId, planModelsFile, readPlanModels, applyPlanModels, delegationBoss, revisionFingerprint, verifyCommand, shellCommand, projectHash, recordBossModel, EFFORT_ORDER, CONTEXT_SUGGEST_MIN, CONTEXT_SUGGEST_MAX, askLine, runInNewWindow, childProcessOptions, findExecutable, npmCommand, selfCommand, executableInvocation, runExecutable, systemCmd, trustedHomeText, substituteHome, checkParents, regularStat, openRegular, appendRegular, withLock, projectKey, readProjects, updateProjects, saveProject, ignoredProjectFiles, MAX_PROJECT_BYTES, tightenCaps, detectCodeIntel, HOSTS, newestLogs, updateState, BUILTIN_PROVIDERS, PROVIDER_ID, QUOTA_WINDOWS, USAGE_UNITS, validProviderId, validCliModel, cliArgsForModel, validateCaps, validateProviders, mergeProviders, mergeCaps, readProviderConfig, loadProviders, retiredProviders, counterWindow, validUsage, readUsage, appendUsage, readProviderLimits, providerWindows, providerContext, providerWarnings, formatProvidersCompact, TIERS, SIZES, RESULTS, FAILURE_KINDS, qualityFailure, failedHere, historySettings, recordUsageHistory, validOutcome, recentOutcomes, readOutcomes, TRIAL_OFFER_MS, markTrials, appendOutcome, unavailableModels, rateLimitedModels, transientOutcome, resetHint, cooldowns, activeProbe, claimProbe, releaseProbe, PROBE_LEASE_MS, CATEGORIES, PROFILES, MAX_LOG_BYTES, getPaths, readJson, readBounded,
+module.exports = { NEW_IDS_MAX, planCredits, applyPlanCredits, counterWindow, object, ownCommand, DEFAULT_FIELDS, readDefaults, saveDefaults, defaultsFile, dropInput, savePrompt, takePrompt, promptsDir, OUTPUT_CAP, clipMiddle, NATIVE_LAUNCHERS, nativeLauncher, childEnv, envValue, mergeEnv, cliFingerprint, shimTarget, systemLink, normalizeUse, projectUse, readUse, useFile, validUseModelId, planModelsFile, readPlanModels, applyPlanModels, delegationBoss, revisionFingerprint, verifyCommand, shellCommand, projectHash, recordBossModel, EFFORT_ORDER, CONTEXT_SUGGEST_MIN, CONTEXT_SUGGEST_MAX, askLine, runInNewWindow, childProcessOptions, findExecutable, npmCommand, selfCommand, executableInvocation, runExecutable, systemCmd, trustedHomeText, substituteHome, checkParents, regularStat, openRegular, appendRegular, withLock, projectKey, readProjects, updateProjects, saveProject, ignoredProjectFiles, MAX_PROJECT_BYTES, tightenCaps, detectCodeIntel, HOSTS, newestLogs, updateState, BUILTIN_PROVIDERS, PROVIDER_ID, QUOTA_WINDOWS, USAGE_UNITS, validProviderId, validCliModel, cliArgsForModel, validateCaps, validateProviders, mergeProviders, mergeCaps, readProviderConfig, loadProviders, retiredProviders, counterWindow, validUsage, readUsage, appendUsage, usageReady, readProviderLimits, providerWindows, providerContext, providerWarnings, formatProvidersCompact, TIERS, SIZES, RESULTS, FAILURE_KINDS, qualityFailure, failedHere, historySettings, recordUsageHistory, validOutcome, recentOutcomes, readOutcomes, TRIAL_OFFER_MS, markTrials, appendOutcome, unavailableModels, rateLimitedModels, transientOutcome, resetHint, cooldowns, activeProbe, claimProbe, releaseProbe, PROBE_LEASE_MS, CATEGORIES, PROFILES, MAX_LOG_BYTES, getPaths, readJson, readBounded,
   atomicWrite, writeJson, loadConfig, shippedModels, statuslineFile, showsWithoutBoss, statuslineLook, saveStatusline, STATUSLINE_STYLES, normalizeProject, findProjectConfig, readState, writeState, logTail,
   sanitizeLabel, updateClaudeLimits, readCodexLimits, readCodexModels, readCodexBossModel, currentBossModel, currentBossEffort, cleanModelId, bossScore, pickBoss, newerFirst, familyKey, limitValues,
   computeModes, formatMode, formatReset, formatLimits, readStdin, readInput };

@@ -82,14 +82,29 @@ test('a killed runner whose CLI still works keeps its slot until that CLI is gon
   h.children[1].emit('close', 0); assert.equal((await next).code, 0);
 });
 
+test('a busy slot guard only delays noting the CLI', async t => {
+  const h = harness(t, 'trial', 1), spawn = h.deps.spawn;
+  const guard = path.join(h.folder, 'guard.lock');
+  h.deps.spawn = () => {
+    fs.writeFileSync(guard, JSON.stringify({ pid: process.pid, nonce: 'other' }));
+    require('node:child_process').spawn(process.execPath, ['-e', 'setTimeout(() => require("fs").unlinkSync(process.argv[1]), 400)', guard], { stdio: 'ignore' }).unref();
+    return spawn();
+  };
+  const running = h.run(); await tick();
+  assert.equal(JSON.parse(fs.readFileSync(path.join(h.folder, '0.json'), 'utf8')).child, process.pid);
+  h.children[0].emit('close', 0); await running;
+});
+
 test('a runner told to stop takes its CLI along', async t => {
   const h = harness(t, 'trial', 1), host = new EventEmitter(), killed = [], exits = [];
   Object.assign(h.deps, { host, platform: 'linux', kill: (pid, signal) => killed.push([pid, signal]) });
   host.exit = code => exits.push(code);
   const running = h.run(); await tick();
   host.emit('SIGTERM');
-  assert.deepEqual([killed, exits], [[[-process.pid, 'SIGKILL']], [1]]);
+  assert.deepEqual([killed, exits], [[[-process.pid, 'SIGKILL']], []], 'it waits until the CLI is gone');
   h.children[0].emit('close', null); await running;
+  assert.deepEqual(exits, [1]);
+  assert.deepEqual(fs.readdirSync(h.folder), [], 'the slot is free again');
   assert.deepEqual(host.eventNames(), [], 'no listener stays behind');
 });
 

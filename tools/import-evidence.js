@@ -429,7 +429,10 @@ function importEvidence({ input, previous, epoch, openrouter, modelsDev, aa, tod
   const aaAliases = indexNames(catalog.models, ['artificial-analysis', 'openrouter'], router.routerNames);
   const fromEpoch = epochRows(tables, catalog, benchmarks.benchmarks, epochAliases, today, unmatched);
   const fromAA = apiRows(aa, benchmarks.benchmarks, aaAliases, today, unmatched);
-  const candidates = [...fromEpoch, ...fromAA, ...router.rows];
+  // OpenRouter repeats Artificial Analysis, sometimes with an older value. The site's own number wins.
+  const direct = new Set(fromAA.map(row => row.model + ' ' + row.benchmark));
+  const mirrored = router.rows.filter(row => row.source !== 'artificial-analysis' || !direct.has(row.model + ' ' + row.benchmark));
+  const candidates = [...fromEpoch, ...fromAA, ...mirrored];
   const ordered = newestOf(candidates).sort((a, b) => a.date.localeCompare(b.date));
   const result = appendRows(base.evidenceText, ordered, today);
   const invalid = validate({ ...base, evidenceText: result.evidenceText }, { today }).errors;

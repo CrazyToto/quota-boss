@@ -139,6 +139,8 @@ test('a site that corrects a value back to an earlier one is followed', () => {
     return out.rows.filter(row => row.model === 'example-new' && row.benchmark === 'aa-intelligence-index').map(row => row.value);
   });
   assert.deepEqual(values, [[45], [50], [45]]);
+  // OpenRouter shows 41 all the time: only the site's own number counts while there is one.
+  assert.ok(!previous.rows.some(row => row.model === 'example-new' && row.value === 41 && row.benchmark === 'aa-intelligence-index'));
 });
 
 test('ambiguous display names remain unmatched while direct AA aliases and ids resolve', () => {

@@ -188,6 +188,8 @@ function copilotCredits(cost, provider) {
 
 // Booked for a step, or a whole run, that OpenCode billed without saying how much.
 const UNKNOWN_USD = 0.25;
+// Ten steps of 0.10 add up to 0.9999999999999999.
+const USD_DUST = 1e-9;
 
 /** Streams complete JSON lines so earlier billed steps survive long output and failed runs. onStep gets each step's cost
  *  at once, so a runner that dies later has already booked it. */
@@ -218,7 +220,7 @@ function openCodeReader(price, limit = Infinity, onStep = () => {}) {
     usd += cost; steps++;
     // Another step would cost more than the user allowed. The last step of a run is paid for already, so it may end by itself.
     // Without a cost nobody can tell when the budget is used up, so a limited run does not go on blind either.
-    if (part?.reason !== 'stop' && !over) over = usd >= limit ? 'budget' : !known && limit < Infinity ? 'unmeasured' : false;
+    if (part?.reason !== 'stop' && !over) over = usd >= limit - USD_DUST ? 'budget' : !known && limit < Infinity ? 'unmeasured' : false;
     onStep(cost);
   };
   return {
@@ -330,7 +332,8 @@ function execute(plan, deps = {}) {
       resolve(result);
     };
     // The CLI runs in its own process group: when this runner is told to stop, it would go on working and spending alone.
-    const interrupted = () => { kill(); host.exit(1); };
+    // The run ends like a timeout (the kill is checked and bounded there), books its spending and exits. A second signal ends it at once.
+    const interrupted = () => { result.interrupted = true; kill(); };
     const collect = (stream, data) => {
       const text = String(data);
       if (deps.reader && stream === 'stdout') {
@@ -485,11 +488,13 @@ async function takeSlot(id, provider, deps) {
         const own = action => lib.withLock(guard, () => { if (JSON.stringify(lib.readJson(file)) === encoded) action(); });
         return {
           started(child) {
-            own(() => {
+            const save = () => {
               const entry = { ...JSON.parse(encoded), child };
               lib.writeJson(file, entry);
               encoded = JSON.stringify(entry);
-            });
+            };
+            // null: another runner holds the guard, for milliseconds.
+            for (let i = 0; i < 10 && own(save) === null; i++);
           },
           release() { own(() => fs.unlinkSync(file)); },
         };
@@ -589,7 +594,11 @@ async function run(argv, deps = {}) {
         (deps.appendUsage || lib.appendUsage)(options.provider, Math.min(1e9, unbooked), 'usd', billingConfig, now());
         unbooked = 0;
       };
-      openCode.allow(current.provider.quota.windows.monthly.budget - (limits[options.provider]?.windows?.monthly?.counted ?? 0));
+      const left = current.provider.quota.windows.monthly.budget - (limits[options.provider]?.windows?.monthly?.counted ?? 0);
+      if (left <= USD_DUST) throw new Error('Monthly OpenCode budget exhausted.');
+      // A journal that cannot be written would hide this run's spending from the next one.
+      if (!(deps.usageReady || (deps.appendUsage ? () => true : lib.usageReady))()) throw new Error('The usage journal is busy, so the budget cannot be kept. Try again.');
+      openCode.allow(left);
     }
     result = slot.timeout ? { timedOut: true, status: null, stdout: '', stderr: '' }
       : await execute(spawnPlan(target, args, lib.childEnv(selected.cli.command, env, native, platform), platform, cwd, selected.stdin ? fullPrompt : undefined), { ...deps, platform, claude: selected.claude, reader, started: pid => { try { slot.started(pid); } catch { /* the runner's own pid still holds the slot */ } },
@@ -605,6 +614,10 @@ async function run(argv, deps = {}) {
       }
       if (metered && ran) {
         usd = log.usd;
+        const sleep = deps.sleep || (ms => new Promise(resolve => setTimeout(resolve, ms)));
+        for (let i = 0; i < 20 && unbooked > 0; i++) {
+          try { book(); } catch { await sleep(500); }
+        }
         if (usd > 0) record('usage', book);
       }
     }
@@ -612,6 +625,7 @@ async function run(argv, deps = {}) {
     releaseProbe();
     throw error;
   } finally { slot.release(); }
+  if (result.interrupted) { releaseProbe(); (deps.host || process).exit(1); }
   const seconds = Math.max(0, Math.round((now() - started) / 1000));
   const after = options['expect-changes'] ? status() : null;
   if (junieReport) {

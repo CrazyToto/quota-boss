@@ -81,6 +81,21 @@ test.describe('providers', () => {
     assert.equal(lib.readProviderLimits(p, {}, boundary).meter.windows.fiveHour.counted, 0);
   });
 
+  test('spending is saved once even when the journal cannot be compacted, and a run can ask whether it is writable', () => {
+    const file = lib.getPaths().usageFile, now = Date.now();
+    const config = { providers: { metered: { ...lib.loadConfig().providers.providers.copilot, enabled: true, quota: { source: 'counter', windows: { monthly: { budget: 5, unit: 'usd' } } } } } };
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, (JSON.stringify({ t: now - 1000, provider: 'metered', amount: 0.001, unit: 'usd' }) + '\n').repeat(4000));
+    const rename = fs.renameSync;
+    fs.renameSync = () => { throw Object.assign(new Error('disk'), { code: 'EIO' }); };
+    try { assert.equal(lib.appendUsage('metered', 0.75, 'usd', config, now).amount, 0.75); } finally { fs.renameSync = rename; }
+    const saved = fs.readFileSync(file, 'utf8').trim().split('\n').map(line => JSON.parse(line)).filter(entry => entry.amount === 0.75);
+    assert.equal(saved.length, 1);
+    assert.equal(lib.usageReady(), true);
+    fs.writeFileSync(file + '.lock', JSON.stringify({ pid: process.pid, nonce: 'other' }));
+    assert.equal(lib.usageReady(), false);
+    fs.unlinkSync(file + '.lock'); fs.unlinkSync(file);
+  });
   test('expired oversized journals compact and never invent exhaustion', () => {
     const p = config();
     lib.atomicWrite(lib.getPaths().usageFile, 'x'.repeat(lib.MAX_LOG_BYTES + 1) + '\n');

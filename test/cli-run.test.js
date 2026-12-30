@@ -1316,6 +1316,29 @@ test('each metered step is booked while the run goes on, and a busy journal gets
   assert.deepEqual(booked, [0.125, 0.375], 'nothing twice');
 });
 
+test('a journal that is busy at the end of a metered run gets the spending a little later, and a run needs a journal', async t => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'quota-boss-opencode-late-'));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const setup = counted => {
+    const { deps } = harness({ stdout: openCodeLine('step_finish', { cost: 0.75, reason: 'stop' }) + '\n', status: 0 }, openCodeConfig());
+    deps.getPaths = () => ({ quotaBossHome: home });
+    deps.readProviderLimits = () => ({ trial: { windows: { monthly: { used_percent: counted * 100, counted } } } });
+    return deps;
+  };
+  const args = ['--provider', 'trial', '--model', 'tiny', '--effort', 'high'];
+  const late = setup(0), booked = [], waits = []; let fails = 4;
+  late.appendUsage = (id, usd) => { if (fails-- > 0) throw new Error('Usage journal is busy; retry.'); booked.push(usd); };
+  late.sleep = async ms => { waits.push(ms); };
+  assert.equal((await runner.run(args, late)).code, 0);
+  assert.deepEqual([booked, waits], [[0.75], [500, 500, 500]]);
+  const blocked = setup(0); blocked.usageReady = () => false;
+  await assert.rejects(runner.run(args, blocked), /journal is busy/);
+  await assert.rejects(runner.run(args, setup(0.9999999999999999)), /budget exhausted/);
+  const dust = runner.openCodeReader(null, 1);
+  dust.push((openCodeLine('step_finish', { cost: 0.1, reason: 'tool-calls' }) + '\n').repeat(10));
+  assert.equal(dust.over(), 'budget');
+});
+
 test('Copilot gets a credit limit that fits the model, at most a fifth of the month', () => {
   const plan = budget => ({ quota: { windows: { monthly: { budget, unit: 'credits' } } } });
   assert.equal(runner.copilotCredits(0.68, plan(200)), 30);
