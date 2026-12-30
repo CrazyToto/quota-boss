@@ -537,6 +537,44 @@ test('publish rejects a file sequence at or above the computed minute and invali
   assert.equal(fs.readFileSync(blocker, 'utf8'), 'keep');
 });
 
+test('publish signs ratings in its own domain and refreshes the previous ratings for fewer than 60 days', () => {
+  const root = path.join(temporary, 'root');
+  lib.writeJson(path.join(root, 'data', 'provisional.json'), payload({ sequence: 0 }));
+  const catalogOut = path.join(temporary, 'catalog.json');
+  const ratingsOut = path.join(temporary, 'ratings.json');
+  const oldOut = path.join(temporary, 'previous-ratings.json');
+  const file = path.join(temporary, 'ratings-payload.json');
+  const rating = {
+    format: 1, sequence: 1, issued: '2026-01-01', expires: '2026-02-05',
+    models: { example: { names: ['example'], scores: SCORES,
+      confidence: Object.fromEntries(Object.keys(SCORES).map(key => [key, 'medium'])), price: { input: 1, output: 2 }, cost: 3 } },
+    routes: {}
+  };
+  lib.writeJson(file, rating);
+  const settings = { root, now: NOW, publicKey: PUB, log: () => {},
+    env: { CATALOG_SIGNING_KEY: KEYS.privateKey.export({ type: 'pkcs8', format: 'pem' }) } };
+  assert.equal(tool.main(['publish', catalogOut], settings), 0);
+  const catalogBytes = fs.readFileSync(catalogOut, 'utf8');
+  assert.equal(tool.main(['publish', catalogOut, '--ratings', file, '--ratings-out', oldOut], settings), 0);
+  assert.equal(fs.readFileSync(catalogOut, 'utf8'), catalogBytes);
+  const old = JSON.parse(fs.readFileSync(oldOut, 'utf8'));
+  const opened = tool.openRatings(old, PUB);
+  assert.deepEqual(opened.models, rating.models);
+  assert.equal(opened.issued, '2026-12-20');
+  assert.equal(opened.expires, '2027-01-24');
+  assert.equal(opened.sequence, Math.floor(NOW / 60000));
+  assert.match(reason(JSON.stringify(old)), /signature/);
+  assert.throws(() => tool.openRatings(JSON.parse(catalogBytes), PUB), /Invalid ratings signature/);
+  const fallback = ['publish', catalogOut, '--keep-ratings', oldOut, '--ratings-since', opened.issued, '--ratings-out', ratingsOut];
+  assert.equal(tool.main(fallback, { ...settings, now: NOW + 59 * DAY }), 0);
+  const refreshed = tool.openRatings(JSON.parse(fs.readFileSync(ratingsOut, 'utf8')), PUB);
+  assert.deepEqual(refreshed.models, opened.models);
+  assert.equal(refreshed.sequence, Math.floor((NOW + 59 * DAY) / 60000));
+  assert.equal(Date.parse(refreshed.expires) - Date.parse(refreshed.issued), 35 * DAY);
+  assert.equal(tool.main(fallback, { ...settings, now: NOW + 60 * DAY }), 0);
+  assert.deepEqual(JSON.parse(fs.readFileSync(ratingsOut, 'utf8')), old);
+});
+
 test('owner tool: keygen refuses the repo, build, sign and verify round-trip', () => {
   const repo = path.join(__dirname, '..');
   const logs = [];

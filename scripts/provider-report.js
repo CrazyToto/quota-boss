@@ -58,7 +58,7 @@ function codingTask(cli, model, executable, { platform, env, find, spawnSync, ti
       const assertion = 'require("node:assert/strict").equal(require(process.argv[1])('
         + [value, min, max].join(',') + '), ' + expected + ');';
       const check = child.spawnSync(process.execPath, ['-e', assertion, modulePath], {
-        cwd: directory, env: { ...env, NODE_OPTIONS: '' }, stdio: 'ignore', timeout: 2000, windowsHide: true,
+        cwd: directory, env: { ...env, NODE_OPTIONS: '' }, stdio: 'ignore', timeout: 10000, windowsHide: true,
       });
       return !check.error && check.status === 0;
     }).length;

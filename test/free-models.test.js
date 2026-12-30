@@ -58,7 +58,7 @@ test('new routing models filter by table coverage, date, capabilities, name and 
       timestamp: recent('2026-11-28T00:00:00Z'), deprecated: { ...model, status: 'deprecated' },
       noTools: { ...model, tool_call: false }, malformed: null,
       ...Object.fromEntries('LATEST healthcare preview image video audio tts embedding realtime search'.split(' ').map(suffix => ['new-' + suffix, model])) } },
-    xai: { models: { 'grok-build-0-1': model } },
+    xai: { models: { 'grok-4-6': model } },
     deepseek: { models: { 'swe.2.1': model, 'swe-2-1-medium': model, 'swe-2-flash': model, fresh: recent('2026-08-01') } },
     other: { models: { ignored: model } }
   };

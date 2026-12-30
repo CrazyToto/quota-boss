@@ -24,7 +24,7 @@
         "architecture": 10,
         "debugging": 10,
         "implementation": 10,
-        "review": 9.8,
+        "review": 9.7,
         "research": 8.6,
         "mechanical": 8.9
       },
@@ -61,9 +61,9 @@
       "scores": {
         "architecture": 10,
         "debugging": 10,
-        "implementation": 9.9,
-        "review": 9.7,
-        "research": 8.6,
+        "implementation": 10,
+        "review": 10,
+        "research": 8.8,
         "mechanical": 8.9
       },
       "confidence": {
@@ -72,7 +72,7 @@
         "implementation": "high",
         "review": "high",
         "research": "high",
-        "mechanical": "medium"
+        "mechanical": "high"
       },
       "inputs": [
         "text",
@@ -99,11 +99,11 @@
         "xhigh"
       ],
       "scores": {
-        "architecture": 9.2,
-        "debugging": 9.3,
-        "implementation": 9.3,
-        "review": 8.9,
-        "research": 8.1,
+        "architecture": 9.6,
+        "debugging": 9.9,
+        "implementation": 9.7,
+        "review": 9.4,
+        "research": 8.3,
         "mechanical": 8.8
       },
       "confidence": {
@@ -112,7 +112,7 @@
         "implementation": "high",
         "review": "high",
         "research": "high",
-        "mechanical": "medium"
+        "mechanical": "high"
       },
       "inputs": [
         "text",
@@ -139,16 +139,16 @@
         "xhigh"
       ],
       "scores": {
-        "architecture": 9.6,
-        "debugging": 9.7,
+        "architecture": 9.5,
+        "debugging": 9.8,
         "implementation": 9.7,
-        "review": 9.4,
+        "review": 9.3,
         "research": 8.4,
         "mechanical": 8.8
       },
       "confidence": {
         "architecture": "high",
-        "debugging": "high",
+        "debugging": "medium",
         "implementation": "high",
         "review": "high",
         "research": "high",
@@ -178,11 +178,11 @@
         "xhigh"
       ],
       "scores": {
-        "architecture": 9,
-        "debugging": 9.1,
-        "implementation": 9.1,
-        "review": 8.8,
-        "research": 8.1,
+        "architecture": 8.9,
+        "debugging": 9,
+        "implementation": 9,
+        "review": 8.7,
+        "research": 8,
         "mechanical": 8.8
       },
       "confidence": {
@@ -218,7 +218,7 @@
       ],
       "scores": {
         "architecture": 5.2,
-        "debugging": 5.5,
+        "debugging": 5.6,
         "implementation": 6.3,
         "review": 5.1,
         "research": 6,
@@ -226,9 +226,9 @@
       },
       "confidence": {
         "architecture": "medium",
-        "debugging": "high",
-        "implementation": "high",
-        "review": "high",
+        "debugging": "medium",
+        "implementation": "medium",
+        "review": "medium",
         "research": "high",
         "mechanical": "high"
       },
@@ -255,11 +255,11 @@
         "xhigh"
       ],
       "scores": {
-        "architecture": 9.9,
+        "architecture": 9.8,
         "debugging": 10,
         "implementation": 10,
-        "review": 9.6,
-        "research": 8.5,
+        "review": 9.5,
+        "research": 8.4,
         "mechanical": 8.9
       },
       "confidence": {
@@ -293,11 +293,11 @@
         "xhigh"
       ],
       "scores": {
-        "architecture": 9.1,
+        "architecture": 9,
         "debugging": 9.4,
-        "implementation": 9.3,
-        "review": 8.9,
-        "research": 8.1,
+        "implementation": 9.2,
+        "review": 8.8,
+        "research": 8,
         "mechanical": 8.8
       },
       "confidence": {
@@ -360,7 +360,7 @@
     "gpt-6-astra": {
       "pool": "codex",
       "label": "GPT-6-Astra",
-      "cost": 33.62,
+      "cost": 28.14,
       "efforts": [
         "low",
         "medium",
@@ -368,11 +368,11 @@
         "xhigh"
       ],
       "scores": {
-        "architecture": 8.9,
-        "debugging": 9.3,
-        "implementation": 9.3,
-        "review": 8.7,
-        "research": 8,
+        "architecture": 8.6,
+        "debugging": 8.9,
+        "implementation": 9,
+        "review": 8.3,
+        "research": 7.8,
         "mechanical": 8.7
       },
       "confidence": {
@@ -404,11 +404,11 @@
         "xhigh"
       ],
       "scores": {
-        "architecture": 8.7,
-        "debugging": 8.7,
-        "implementation": 8.7,
-        "review": 8.5,
-        "research": 7.9,
+        "architecture": 8.5,
+        "debugging": 8.6,
+        "implementation": 8.6,
+        "review": 8.4,
+        "research": 7.8,
         "mechanical": 8.7
       },
       "confidence": {
@@ -443,7 +443,7 @@
       "scores": {
         "architecture": 8,
         "debugging": 8.1,
-        "implementation": 8.3,
+        "implementation": 8.2,
         "review": 7.8,
         "research": 7.5,
         "mechanical": 8.6
@@ -477,12 +477,12 @@
         "xhigh"
       ],
       "scores": {
-        "architecture": 7.4,
-        "debugging": 7.5,
-        "implementation": 7.7,
-        "review": 7.3,
-        "research": 7.2,
-        "mechanical": 8.6
+        "architecture": 7,
+        "debugging": 7.3,
+        "implementation": 7.5,
+        "review": 7,
+        "research": 7.1,
+        "mechanical": 8.5
       },
       "confidence": {
         "architecture": "high",
@@ -514,18 +514,18 @@
         "xhigh"
       ],
       "scores": {
-        "architecture": 4.2,
+        "architecture": 4.1,
         "debugging": 4.2,
         "implementation": 5.2,
-        "review": 4.2,
-        "research": 5.5,
+        "review": 4.1,
+        "research": 5.4,
         "mechanical": 8.1
       },
       "confidence": {
         "architecture": "high",
-        "debugging": "medium",
+        "debugging": "high",
         "implementation": "high",
-        "review": "medium",
+        "review": "high",
         "research": "high",
         "mechanical": "high"
       },
@@ -550,18 +550,18 @@
         "xhigh"
       ],
       "scores": {
-        "architecture": 6,
-        "debugging": 6.1,
-        "implementation": 6.6,
-        "review": 6,
-        "research": 6.5,
-        "mechanical": 8.4
+        "architecture": 4.3,
+        "debugging": 4.4,
+        "implementation": 5.2,
+        "review": 4.3,
+        "research": 5.6,
+        "mechanical": 8.2
       },
       "confidence": {
-        "architecture": "medium",
-        "debugging": "medium",
+        "architecture": "low",
+        "debugging": "low",
         "implementation": "medium",
-        "review": "medium",
+        "review": "low",
         "research": "medium",
         "mechanical": "medium"
       },
@@ -601,9 +601,9 @@
         "xhigh"
       ],
       "scores": {
-        "architecture": 6.9,
+        "architecture": 6.8,
         "debugging": 6.7,
-        "implementation": 7.1,
+        "implementation": 7,
         "review": 6.9,
         "research": 7,
         "mechanical": 8.5
@@ -619,35 +619,39 @@
       "contextTokens": 500000,
       "capabilitySource": "context: docs.x.ai/developers/grok-4-7"
     },
-    "grok-build": {
+    "grok-4.6": {
+      "$comment": "Listed by the Grok CLI next to Grok 4.7 (2026-12-30); Grok Build 0.1 is gone from it. Same token price as Grok 4.7, about a fifth of its measured cost per task on other boards, so 5 is a cautious value.",
       "pool": "grok",
-      "label": "Grok Build",
-      "cost": 4.2,
-      "cliModel": "grok-build-0.1",
+      "label": "Grok 4.6",
+      "cost": 5,
+      "cliModel": "grok-4.6",
       "efforts": [
         "low",
         "medium",
-        "high"
+        "high",
+        "xhigh"
       ],
       "scores": {
-        "architecture": 5,
-        "debugging": 5,
-        "implementation": 6,
-        "review": 5,
-        "research": 5,
-        "mechanical": 7.9
+        "architecture": 5.9,
+        "debugging": 6.2,
+        "implementation": 6.6,
+        "review": 6,
+        "research": 6.5,
+        "mechanical": 8.4
       },
       "confidence": {
-        "architecture": "low",
-        "debugging": "low",
-        "implementation": "low",
-        "review": "low",
-        "research": "low",
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "review": "medium",
+        "research": "medium",
         "mechanical": "medium"
-      }
+      },
+      "contextTokens": 500000,
+      "capabilitySource": "grok models, Grok CLI 1.0.122, 2026-12-30; context and efforts: openrouter.ai/x-ai/grok-4.6"
     },
     "devin-swe-2-flash": {
-      "$comment": "The only free Devin model (devin models list, 2026-11-25). Solo bench 2026-11-25: all hidden checks on small to refactor tasks, 95/96 on large and 130/132 on xlarge, the same level as Junie Lite, so implementation and mechanical match it; the rest stays provisional.",
+      "$comment": "Free on every Devin plan (docs.devin.ai, 2026-12-30). Solo bench 2026-11-25: all hidden checks on small to refactor tasks, 95/96 on large and 130/132 on xlarge, the same level as Junie Lite, so implementation and mechanical match it; the rest stays provisional.",
       "pool": "devin",
       "label": "Devin SWE-2 Flash",
       "cost": 0,
@@ -671,11 +675,11 @@
       "capabilitySource": "context: devin models list (\"262K context, Free\"), 2026-11-25"
     },
     "devin-swe-2-1": {
-      "$comment": "Devin's own model on paid plans, billed from the plan's quota at the listed token price. Scores from Cognition's numbers only (Terminal-Bench 4.1 50.0%, level with GPT-6 Sol), research and architecture set lower because no independent result exists.",
+      "$comment": "Free on paid Devin plans with no end date (docs.devin.ai, 2026-12-30). Scores from Cognition's numbers only (Terminal-Bench 4.1 50.0%, level with GPT-6 Sol), research and architecture set lower because no independent result exists.",
       "pool": "devin",
       "label": "Devin SWE-2.1",
       "enabled": false,
-      "cost": 3.5,
+      "cost": 0,
       "cliModel": "swe-2-1-medium",
       "scores": {
         "architecture": 6,
@@ -692,17 +696,20 @@
         "review": "low",
         "research": "low",
         "mechanical": "low"
-      }
+      },
+      "plans": [
+        "paid"
+      ]
     },
     "devin-swe-2": {
-      "$comment": "Paid plans only: a free account gets 'Upgrade to Pro' (2026-11-28), although devin models list shows it without a price. Cognition: Terminal-Bench 4.1 24.2%, a little above SWE-2 Flash.",
+      "$comment": "Free on paid Devin plans with no end date (docs.devin.ai, 2026-12-30). A free account gets 'Upgrade to Pro', although devin models list shows it without a price. Cognition: Terminal-Bench 4.1 24.2%, a little above SWE-2 Flash.",
       "plans": [
         "paid"
       ],
       "pool": "devin",
       "label": "Devin SWE-2",
       "enabled": false,
-      "cost": 1.5,
+      "cost": 0,
       "cliModel": "swe-2-medium",
       "scores": {
         "architecture": 3,
@@ -728,16 +735,16 @@
       "cost": 10,
       "cliModel": "claude-opus-5-5-medium",
       "scores": {
-        "architecture": 9.6,
-        "debugging": 9.7,
+        "architecture": 9.5,
+        "debugging": 9.8,
         "implementation": 9.7,
-        "review": 9.4,
+        "review": 9.3,
         "research": 8.4,
         "mechanical": 8.8
       },
       "confidence": {
         "architecture": "high",
-        "debugging": "high",
+        "debugging": "medium",
         "implementation": "high",
         "review": "high",
         "research": "high",
@@ -752,11 +759,11 @@
       "cost": 5,
       "cliModel": "claude-sonnet-5-5-medium",
       "scores": {
-        "architecture": 9,
-        "debugging": 9.1,
-        "implementation": 9.1,
-        "review": 8.8,
-        "research": 8.1,
+        "architecture": 8.9,
+        "debugging": 9,
+        "implementation": 9,
+        "review": 8.7,
+        "research": 8,
         "mechanical": 8.8
       },
       "confidence": {
@@ -831,16 +838,16 @@
       "efforts": [],
       "cost": 10,
       "scores": {
-        "architecture": 9.6,
-        "debugging": 9.7,
+        "architecture": 9.5,
+        "debugging": 9.8,
         "implementation": 9.7,
-        "review": 9.4,
+        "review": 9.3,
         "research": 8.4,
         "mechanical": 8.8
       },
       "confidence": {
         "architecture": "high",
-        "debugging": "high",
+        "debugging": "medium",
         "implementation": "high",
         "review": "high",
         "research": "high",
@@ -861,11 +868,11 @@
       "efforts": [],
       "cost": 1.78,
       "scores": {
-        "architecture": 9.2,
-        "debugging": 9.3,
-        "implementation": 9.3,
-        "review": 8.9,
-        "research": 8.1,
+        "architecture": 9.6,
+        "debugging": 9.9,
+        "implementation": 9.7,
+        "review": 9.4,
+        "research": 8.3,
         "mechanical": 8.8
       },
       "confidence": {
@@ -874,7 +881,7 @@
         "implementation": "high",
         "review": "high",
         "research": "high",
-        "mechanical": "medium"
+        "mechanical": "high"
       },
       "contextTokens": 1000000,
       "capabilitySource": "kiro.dev/docs/models, 2026-12-24; scores of the same model on its own CLI"
@@ -896,11 +903,11 @@
       ],
       "cost": 4.2,
       "scores": {
-        "architecture": 9,
-        "debugging": 9.1,
-        "implementation": 9.1,
-        "review": 8.8,
-        "research": 8.1,
+        "architecture": 8.9,
+        "debugging": 9,
+        "implementation": 9,
+        "review": 8.7,
+        "research": 8,
         "mechanical": 8.8
       },
       "confidence": {
@@ -930,19 +937,19 @@
       ],
       "cost": 6.96,
       "scores": {
-        "architecture": 7,
-        "debugging": 8,
-        "implementation": 8,
-        "review": 7,
-        "research": 6.1,
-        "mechanical": 8.3
+        "architecture": 2.8,
+        "debugging": 2.8,
+        "implementation": 4,
+        "review": 3,
+        "research": 4.8,
+        "mechanical": 8
       },
       "confidence": {
         "architecture": "low",
         "debugging": "low",
         "implementation": "low",
         "review": "low",
-        "research": "medium",
+        "research": "low",
         "mechanical": "medium"
       },
       "contextTokens": 1000000,
@@ -961,7 +968,7 @@
       "cost": 1.91,
       "scores": {
         "architecture": 5.2,
-        "debugging": 5.5,
+        "debugging": 5.6,
         "implementation": 6.3,
         "review": 5.1,
         "research": 6,
@@ -969,9 +976,9 @@
       },
       "confidence": {
         "architecture": "medium",
-        "debugging": "high",
-        "implementation": "high",
-        "review": "high",
+        "debugging": "medium",
+        "implementation": "medium",
+        "review": "medium",
         "research": "high",
         "mechanical": "high"
       },
@@ -990,9 +997,9 @@
       "efforts": [],
       "cost": 13.5,
       "scores": {
-        "architecture": 6.9,
+        "architecture": 6.8,
         "debugging": 6.7,
-        "implementation": 7.1,
+        "implementation": 7,
         "review": 6.9,
         "research": 7,
         "mechanical": 8.5
@@ -1025,18 +1032,18 @@
       ],
       "cost": 3.71,
       "scores": {
-        "architecture": 6,
-        "debugging": 6.1,
-        "implementation": 6.6,
-        "review": 6,
-        "research": 6.5,
-        "mechanical": 8.4
+        "architecture": 4.3,
+        "debugging": 4.4,
+        "implementation": 5.2,
+        "review": 4.3,
+        "research": 5.6,
+        "mechanical": 8.2
       },
       "confidence": {
-        "architecture": "medium",
-        "debugging": "medium",
+        "architecture": "low",
+        "debugging": "low",
         "implementation": "medium",
-        "review": "medium",
+        "review": "low",
         "research": "medium",
         "mechanical": "medium"
       },
@@ -1055,18 +1062,18 @@
       "efforts": [],
       "cost": 2.2,
       "scores": {
-        "architecture": 4.2,
+        "architecture": 4.1,
         "debugging": 4.2,
         "implementation": 5.2,
-        "review": 4.2,
-        "research": 5.5,
+        "review": 4.1,
+        "research": 5.4,
         "mechanical": 8.1
       },
       "confidence": {
         "architecture": "high",
-        "debugging": "medium",
+        "debugging": "high",
         "implementation": "high",
-        "review": "medium",
+        "review": "high",
         "research": "high",
         "mechanical": "high"
       },
@@ -1085,11 +1092,11 @@
       "efforts": [],
       "cost": 30.38,
       "scores": {
-        "architecture": 9.1,
+        "architecture": 9,
         "debugging": 9.4,
-        "implementation": 9.3,
-        "review": 8.9,
-        "research": 8.1,
+        "implementation": 9.2,
+        "review": 8.8,
+        "research": 8,
         "mechanical": 8.8
       },
       "confidence": {
@@ -1118,7 +1125,7 @@
         "architecture": 10,
         "debugging": 10,
         "implementation": 10,
-        "review": 9.8,
+        "review": 9.7,
         "research": 8.6,
         "mechanical": 8.9
       },
@@ -1159,11 +1166,11 @@
         "xhigh"
       ],
       "scores": {
-        "architecture": 8.7,
-        "debugging": 8.7,
-        "implementation": 8.7,
-        "review": 8.5,
-        "research": 7.9,
+        "architecture": 8.5,
+        "debugging": 8.6,
+        "implementation": 8.6,
+        "review": 8.4,
+        "research": 7.8,
         "mechanical": 8.7
       },
       "confidence": {
@@ -1189,18 +1196,18 @@
       ],
       "minEffort": "high",
       "scores": {
-        "architecture": 4.2,
+        "architecture": 4.1,
         "debugging": 4.2,
         "implementation": 5.2,
-        "review": 4.2,
-        "research": 5.5,
+        "review": 4.1,
+        "research": 5.4,
         "mechanical": 8.1
       },
       "confidence": {
         "architecture": "high",
-        "debugging": "medium",
+        "debugging": "high",
         "implementation": "high",
-        "review": "medium",
+        "review": "high",
         "research": "high",
         "mechanical": "high"
       }
@@ -1215,32 +1222,33 @@
         "high"
       ],
       "scores": {
-        "architecture": 9,
-        "debugging": 9,
-        "implementation": 9,
-        "review": 8,
-        "research": 7.8,
+        "architecture": 8.1,
+        "debugging": 8.5,
+        "implementation": 8.7,
+        "review": 8.2,
+        "research": 7.7,
         "mechanical": 9
       },
       "confidence": {
-        "architecture": "low",
-        "debugging": "low",
-        "implementation": "low",
-        "review": "low",
-        "research": "medium",
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "review": "medium",
+        "research": "high",
         "mechanical": "high"
       },
       "contextTokens": 1000000,
       "tools": [
         "web-search"
       ],
-      "capabilitySource": "agy -p search_web tool (antigravity.google/docs/hooks); context: antigravity.google/docs/models"
+      "capabilitySource": "agy -p search_web tool (antigravity.google/docs/hooks); context: antigravity.google/docs/models",
+      "enabled": false,
+      "$comment": "Enterprise plans only in Antigravity (antigravity.google/docs/models, 2026-12-30). Turns on once agy models lists it for the account."
     },
     "gemini-4-hydrogen": {
-      "$comment": "Rolling out to Google AI Pro and Ultra (antigravity.google/blog/gemini-4-hydrogen-in-google-antigravity, 2026-11-12). Google: Terminal-Bench 4.1 57%; one press report: 54% on 4.0. Level with Argon, debugging and implementation from the same range. Own bench 2026-11-28: every hidden check in 24 runs (docs/BENCHMARKS.md).",
+      "$comment": "On every Antigravity plan, also free (antigravity.google/docs/models, 2026-12-30). Own bench 2026-11-28: every hidden check in 24 runs (docs/BENCHMARKS.md).",
       "pool": "antigravity",
       "label": "Gemini 4 Hydrogen",
-      "enabled": false,
       "cost": 1.38,
       "cliModel": "gemini-4-hydrogen",
       "efforts": [
@@ -1253,7 +1261,7 @@
         "architecture": 8.4,
         "debugging": 8.6,
         "implementation": 8.6,
-        "review": 8.3,
+        "review": 8.2,
         "research": 7.7,
         "mechanical": 8.7
       },
@@ -1270,8 +1278,41 @@
       ],
       "capabilitySource": "agy models, 2026-11-27; agy -p search_web tool (antigravity.google/docs/hooks)"
     },
+    "gemini-helium": {
+      "$comment": "On every Antigravity plan, also free, with the xhigh level (antigravity.google/docs/models, 2026-12-30).",
+      "pool": "antigravity",
+      "label": "Gemini Helium",
+      "cost": 0.99,
+      "cliModel": "gemini-helium",
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "scores": {
+        "architecture": 8,
+        "debugging": 8.4,
+        "implementation": 8.4,
+        "review": 7.9,
+        "research": 7.5,
+        "mechanical": 8.7
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "review": "high",
+        "research": "high",
+        "mechanical": "high"
+      },
+      "tools": [
+        "web-search"
+      ],
+      "capabilitySource": "antigravity.google/docs/models, 2026-12-30; agy -p search_web tool (antigravity.google/docs/hooks)"
+    },
     "gemini-4-neon": {
-      "$comment": "Rolling out to paid Google AI Pro and Ultra in Antigravity (antigravity.google/blog/gemini-4-neon-in-google-antigravity, 2026-11-18). Google: Terminal-Bench 4.1 65.2% (Opus 5.5 65.8%), first on the Artificial Analysis Coding Agent Index (58.6). Above Hydrogen, level with Argon. Turns on once agy models lists it for the account.",
+      "$comment": "Paid Google AI Pro and Ultra in Antigravity (antigravity.google/docs/models, 2026-12-30). Turns on once agy models lists it for the account.",
       "pool": "antigravity",
       "label": "Gemini 4 Neon",
       "enabled": false,
@@ -1280,7 +1321,8 @@
       "efforts": [
         "low",
         "medium",
-        "high"
+        "high",
+        "xhigh"
       ],
       "scores": {
         "architecture": 9.6,
@@ -1304,7 +1346,7 @@
       "capabilitySource": "Google announcement and models.dev, 2026-11-28; agy -p search_web tool (antigravity.google/docs/hooks)"
     },
     "gemini-4-carbon": {
-      "$comment": "Google AI Ultra and Enterprise only in Antigravity (2026-11-10). Terminal-Bench 4.0 65.2% (Artificial Analysis run in Google's table), 63.1% on Vals; FrontierSWE 2 61.2% (Opus 5.5 62.3%). Level with Argon. Turns on once agy models lists it for the account.",
+      "$comment": "Paid Google AI Pro and Ultra in Antigravity (antigravity.google/docs/models, 2026-12-30). Turns on once agy models lists it for the account.",
       "pool": "antigravity",
       "label": "Gemini 4 Carbon",
       "enabled": false,
@@ -1316,7 +1358,7 @@
         "high"
       ],
       "scores": {
-        "architecture": 9.4,
+        "architecture": 9.3,
         "debugging": 9.5,
         "implementation": 9.2,
         "review": 9.3,
@@ -1347,10 +1389,10 @@
         "high"
       ],
       "scores": {
-        "architecture": 6.1,
+        "architecture": 5.9,
         "debugging": 6.3,
-        "implementation": 6.6,
-        "review": 6.3,
+        "implementation": 6.5,
+        "review": 6.1,
         "research": 6.6,
         "mechanical": 8.4
       },
@@ -1365,35 +1407,38 @@
       "tools": [
         "web-search"
       ],
-      "capabilitySource": "agy -p search_web tool (antigravity.google/docs/hooks)"
+      "capabilitySource": "agy -p search_web tool (antigravity.google/docs/hooks)",
+      "enabled": false,
+      "$comment": "Enterprise plans only in Antigravity (antigravity.google/docs/models, 2026-12-30); Gemini 4 Hydrogen took its place. Turns on once agy models lists it for the account."
     },
     "antigravity-claude-sonnet-4-6": {
-      "$comment": "Claude and GPT-OSS models in Antigravity share one third-party quota, separate from Gemini (\"Third-party quota reached\"). Own bench 2026-11-28: every hidden check on 7 tasks, 43/44 on xlarge when the quota ran out (docs/BENCHMARKS.md). GPT-OSS 120B stays out: it skipped the work on large tasks.",
+      "$comment": "Enterprise plans only in Antigravity since Claude 5.5 (antigravity.google/docs/models, 2026-12-30); newer Claude models join by themselves on plans that list them. Claude and GPT-OSS models share one third-party quota there, separate from Gemini. Kept as the cost source of kiro-claude-sonnet-4-6.",
       "pool": "antigravity",
       "label": "Claude Sonnet 4.6 (Antigravity)",
       "cost": 8,
       "cliModel": "claude-sonnet-4-6",
       "efforts": [],
       "scores": {
-        "architecture": 7,
-        "debugging": 8,
-        "implementation": 8,
-        "review": 7,
-        "research": 6.1,
-        "mechanical": 8.3
+        "architecture": 2.8,
+        "debugging": 2.8,
+        "implementation": 4,
+        "review": 3,
+        "research": 4.8,
+        "mechanical": 8
       },
       "confidence": {
         "architecture": "low",
         "debugging": "low",
         "implementation": "low",
         "review": "low",
-        "research": "medium",
+        "research": "low",
         "mechanical": "medium"
       },
       "tools": [
         "web-search"
       ],
-      "capabilitySource": "agy models, 2026-11-28; agy -p search_web tool (antigravity.google/docs/hooks)"
+      "capabilitySource": "agy models, 2026-11-28; agy -p search_web tool (antigravity.google/docs/hooks)",
+      "enabled": false
     },
     "gemini-media-3.8-flash": {
       "pool": "gemini-media",
@@ -1403,10 +1448,10 @@
       "specialist": true,
       "scores": {
         "research": 6.6,
-        "architecture": 6.1,
+        "architecture": 5.9,
         "debugging": 6.3,
-        "implementation": 6.6,
-        "review": 6.3,
+        "implementation": 6.5,
+        "review": 6.1,
         "mechanical": 8.4
       },
       "confidence": {
@@ -1454,18 +1499,18 @@
       ],
       "minEffort": "high",
       "scores": {
-        "architecture": 4.2,
+        "architecture": 4.1,
         "debugging": 4.2,
         "implementation": 5.2,
-        "review": 4.2,
-        "research": 5.5,
+        "review": 4.1,
+        "research": 5.4,
         "mechanical": 8.1
       },
       "confidence": {
         "architecture": "high",
-        "debugging": "medium",
+        "debugging": "high",
         "implementation": "high",
-        "review": "medium",
+        "review": "high",
         "research": "high",
         "mechanical": "high"
       }
@@ -1512,11 +1557,11 @@
         "xhigh"
       ],
       "scores": {
-        "architecture": 9,
-        "debugging": 9.1,
-        "implementation": 9.1,
-        "review": 8.8,
-        "research": 8.1,
+        "architecture": 8.9,
+        "debugging": 9,
+        "implementation": 9,
+        "review": 8.7,
+        "research": 8,
         "mechanical": 8.8
       },
       "confidence": {
@@ -1541,16 +1586,16 @@
         "xhigh"
       ],
       "scores": {
-        "architecture": 9.6,
-        "debugging": 9.7,
+        "architecture": 9.5,
+        "debugging": 9.8,
         "implementation": 9.7,
-        "review": 9.4,
+        "review": 9.3,
         "research": 8.4,
         "mechanical": 8.8
       },
       "confidence": {
         "architecture": "high",
-        "debugging": "high",
+        "debugging": "medium",
         "implementation": "high",
         "review": "high",
         "research": "high",

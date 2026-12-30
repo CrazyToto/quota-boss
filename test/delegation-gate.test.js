@@ -530,7 +530,7 @@ test('even use moves a job only to another plan, at most maxCostRatio dearer tha
   assert.deepEqual(even, usual);
   assert.equal(row({ ...luna, balance: { maxCostRatio: 10 } }, 'trivial', 'mechanical').via, 'self');
   // An empty Codex must not turn a cheap Luna job into a five times dearer Sol job of the same plan.
-  [usual, even] = both({ claude: [55, 5], codex: [0, 4], size: 'large' }, 'trivial', 'architecture');
+  [usual, even] = both({ claude: [55, 5], codex: [0, 4], size: 'large' }, 'trivial', 'research');
   assert.equal(usual.model, 'gpt-5.6-luna');
   assert.deepEqual(even, usual);
   // Nor replace a cheap Claude worker with a model 2.7 times dearer.

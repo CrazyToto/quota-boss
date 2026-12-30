@@ -66,7 +66,7 @@
     },
     "devin": {
       "evidence": "docs",
-      "label": "Devin (Cognition, free model)",
+      "label": "Devin (Cognition)",
       "kind": "free",
       "enabled": false,
       "quota": {
@@ -74,7 +74,7 @@
       },
       "worker": "cli-worker",
       "cli": {
-        "$comment": "Only SWE-2 Flash Medium is free; every other Devin model bills per token, so the free model is always named. Print mode cannot show the workspace trust prompt and fails without that switch. accept-edits lets it edit files without asking; shell commands are refused in print mode. settleMinutes stops it once its edits have stayed the same for 5 minutes, because it can keep running for half an hour after the work is written.",
+        "$comment": "A free account may use SWE-2 Flash only, so that model is the default and is always named. Paid plans add SWE-2 and SWE-2.1 for free; other models use the plan quota. Print mode cannot show the workspace trust prompt and fails without that switch. accept-edits lets it edit files without asking; shell commands are refused in print mode. settleMinutes stops it once its edits have stayed the same for 5 minutes, because it can keep running for half an hour after the work is written.",
         "command": "devin",
         "args": [
           "--respect-workspace-trust",
@@ -166,7 +166,7 @@
           "--model",
           "{model}-{effort}"
         ],
-        "defaultModel": "gemini-3.8-flash",
+        "defaultModel": "gemini-4-hydrogen",
         "defaultEffort": "medium",
         "tools": [
           "web-search"

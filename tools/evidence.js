@@ -23,6 +23,13 @@ const unit = value => Number.isFinite(value) && value >= 0 && value <= 1;
 const positiveInteger = value => Number.isInteger(value) && value > 0;
 const date = value => matches(value, /^\d{4}-\d{2}-\d{2}$/) &&
   Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+const reserved = value => ['__proto__', 'constructor', 'prototype'].includes(value);
+const MAX_PRICE = 1000000;
+const validPrice = value => object(value) && Object.keys(value).length === 2 && ['input', 'output'].every(key =>
+  own(value, key) && Number.isFinite(value[key]) && value[key] >= 0 && value[key] <= MAX_PRICE)
+  && (3 * value.input + value.output) / 4 > 0;
+
+const benchmarkFor = (definitions, id) => own(definitions, id) ? definitions[id] : undefined;
 
 function hostname(value) {
   if (!nonempty(value)) return '';
@@ -71,7 +78,7 @@ function validate(input, options) {
   const entries = (value, at, visit, ids = false) => {
     for (const [key, item] of Object.entries(map(value, at))) {
       const location = at + '.' + key;
-      if (ids) check(location, 'id', matches(key, keyId), 'a lowercase id');
+      if (ids) check(location, 'id', matches(key, keyId) && !reserved(key), 'a lowercase id');
       visit(item, location, key);
     }
   };
@@ -131,8 +138,9 @@ function validate(input, options) {
     scorePolicy.bootstrap.seed <= 0xffffffff, 'an unsigned 32-bit integer');
   for (const level of ['high', 'medium']) {
     const location = at('confidence.' + level);
-    const limit = record(scorePolicy.confidence[level], location, level === 'high' ? ['maxSd', 'minIndependent'] : ['maxSd']);
+    const limit = record(scorePolicy.confidence[level], location, level === 'high' ? ['maxSd', 'minIndependent'] : ['maxSd'], level === 'medium' ? ['handBelow', 'minBenchmarks'] : []);
     check(location, 'maxSd', nonnegative(limit.maxSd), 'a non-negative number');
+    for (const key of ['handBelow', 'minBenchmarks']) if (own(limit, key)) check(location, key, positiveInteger(limit[key]), 'a positive integer');
     if (level === 'high') check(location, 'minIndependent', positiveInteger(limit.minIndependent), 'a positive integer');
   }
   if (scorePolicy.scoreMap) {
@@ -237,8 +245,9 @@ function validate(input, options) {
   };
   entries(harnesses, catalogFile + ': harnesses', (value, at) => string(at, 'description', value), true);
   entries(models, catalogFile + ': models', (value, at, modelId) => {
-    const model = record(value, at, ['vendor', 'routes'], ['aliases', 'released', 'snapshot']);
+    const model = record(value, at, ['vendor', 'routes'], ['aliases', 'released', 'snapshot', 'price']);
     string(at, 'vendor', model.vendor);
+    if (own(model, 'price')) check(at, 'price', validPrice(model.price), 'input and output USD per million tokens with a positive blend');
     if (own(model, 'released')) checkDate(at, 'released', model.released);
     if (own(model, 'snapshot')) string(at, 'snapshot', model.snapshot);
     entries(own(model, 'aliases') ? model.aliases : {}, at + '.aliases', (names, location, source) => {
@@ -432,10 +441,16 @@ function main(argv = process.argv.slice(2)) {
     }
   }
   for (const message of errors) console.error('error: ' + message);
-  for (const message of warnings) console.warn('warning: ' + message);
+  // One line per kind of warning: every old version of a board repeats the same one for each of its rows.
+  const kinds = new Map();
+  for (const message of warnings) {
+    const [, at, text] = /^(.*?:\d+): (.*)$/s.exec(message) ?? [null, '', message];
+    kinds.set(text, [...(kinds.get(text) ?? []), at]);
+  }
+  for (const [text, at] of kinds) console.warn('warning: ' + (at[0] ? at[0] + (at.length > 1 ? ' and ' + (at.length - 1) + ' more' : '') + ': ' : '') + text);
   console.log(errors.length + ' error(s), ' + warnings.length + ' warning(s)');
   return errors.length ? 1 : 0;
 }
 
-module.exports = { validate, appendOnly, main };
+module.exports = { validate, appendOnly, main, benchmarkFor, validPrice, reserved, date, MAX_PRICE };
 if (require.main === module) process.exitCode = main();

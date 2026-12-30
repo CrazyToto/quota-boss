@@ -39,8 +39,8 @@
       "reason": "Effort the router uses for hard work; nearest first."
     },
     "thetaRidge": {
-      "value": 0.25,
-      "reason": "Shrinks models with few results toward the reference mean."
+      "value": 0.05,
+      "reason": "Pulls a model with few results a little toward the reference mean, by the weight of its results. 0.05 since 2026-12-30: 0.25 lifted weak models with one result to the level of the references, and left-out benchmarks are predicted slightly better with less pull."
     },
     "lambdaK": {
       "value": 3,
@@ -57,9 +57,11 @@
         "minIndependent": 2
       },
       "medium": {
-        "maxSd": 1
+        "maxSd": 1,
+        "minBenchmarks": 2,
+        "handBelow": 3
       },
-      "reason": "High confidence requires multiple independent units and variation within half a score point; medium tolerates one point."
+      "reason": "High confidence requires multiple independent units and variation within half a score point; medium tolerates one point and needs two independent benchmarks. A low-confidence cell keeps the hand score only below three independent benchmarks (handBelow): real results that disagree beat an old guess."
     },
     "traitBonus": {
       "specialty": 0.3,
@@ -271,6 +273,7 @@
       "measures": "Maintainer-designed repository tasks scored with a weighted rubric and blocking checks.",
       "scale": "fraction",
       "versions": [
+        "1.1",
         "2.0"
       ],
       "trust": "llm-judge",
@@ -569,6 +572,26 @@
         "research": {
           "weight": 0.7,
           "reason": "Multi-step search and synthesis; answers may have leaked online."
+        }
+      }
+    },
+    "deepswe": {
+      "name": "DeepSWE",
+      "measures": "Long software engineering tasks written from scratch in 91 real repositories, checked by programs.",
+      "scale": "fraction",
+      "versions": [
+        "1.1"
+      ],
+      "trust": "tests",
+      "contamination": "low",
+      "categories": {
+        "implementation": {
+          "weight": 0.6,
+          "reason": "End-to-end code changes in real repositories."
+        },
+        "debugging": {
+          "weight": 0.4,
+          "reason": "Tasks need finding and fixing faults in existing code."
         }
       }
     }

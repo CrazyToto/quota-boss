@@ -235,6 +235,16 @@
       "low": 0.58,
       "high": 1.79,
       "xhigh": 2.2
+    },
+    "gemini-helium": {
+      "low": 0.4,
+      "high": 1.9,
+      "xhigh": 2.37
+    },
+    "gpt-6-astra": {
+      "low": 0.61,
+      "high": 1.25,
+      "xhigh": 1.37
     }
   },
   "history": {

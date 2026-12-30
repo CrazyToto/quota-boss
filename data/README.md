@@ -13,6 +13,7 @@ a date, so anyone can check it, re-run the build and see why a route changed.
 | `traits.jsonl` | Strengths and weaknesses that no benchmark measures. | Append only |
 | `hand-scores.json` | Original hand scores for comparison and fallback. | Frozen |
 | `scores.generated.json` | Output of `tools/build-scores.js`. | Generated |
+| `ratings.json` | Model and route ratings from `tools/build-ratings.js`. | Generated |
 | `provisional.json` | Source of the weekly signed catalog. | In place |
 
 Unknown values are left out, never guessed. Dates are `YYYY-MM-DD`. Unknown fields are errors, so a typo cannot hide a value.
@@ -39,7 +40,8 @@ The JSON examples below are excerpts. See the files for the complete definitions
 - `harnesses`: every way a model can be run. Keys are lowercase ids; the value says what it is. Evidence and routes may only
   name these.
 - `models`: one entry per underlying model, keyed by a lowercase id (`[a-z0-9][a-z0-9.-]*`). `vendor` is required.
-  `released` and `snapshot` are optional. `aliases` maps a source id from `benchmarks.json` to the names that source uses,
+  `released`, `snapshot` and `price` are optional. The price gives `input` and `output` in USD per million tokens.
+  `aliases` maps a source id from `benchmarks.json` to the names that source uses,
   so a renamed or silently updated model is caught. One alias belongs to one model only.
 - `routes`: which `config/models.json` entries run this model, and through which harness. Each table entry appears in exactly
   one model's `routes` or in `unrated`.
@@ -149,6 +151,12 @@ One JSON object per line.
 the results with the frozen hand scores. The generated JSON records the input hash, scores, bootstrap uncertainty,
 supporting evidence and traits, and suggested relative costs where comparable prices are available.
 
+The output's `catalog` map also scores models that have no table route. Its costs use comparable benchmark task costs
+at medium effort, with Claude Opus 5.5 set to 10 at $4 input and $20 output per million tokens. If there is no comparable
+task price, the build multiplies the list-price ratio by the median measured tokens-per-task ratio and records
+`costFrom: "price"`. The list-price blend is `(3 * input + output) / 4`. Models without a usable list price can still
+contribute evidence and get route scores.
+
 Each scoring policy has a reason. `referenceModels`, `thetaRidge`, and `lambdaK` set the ability scale and shrinkage.
 `oldVersionFactor` and `effortPreference` govern evidence selection and weighting. `bootstrap` and `confidence` govern
 uncertainty, and `traitBonus` limits score adjustments. `costReference` and `planFactor` govern within-pool cost estimates.
@@ -170,17 +178,65 @@ the outcome replay of `tools/validate-scores.js`, and `--fit-map` leaves it alon
 benchmark from the others against the hand scores (with `--grid`, over a small grid of runner weights and `lambdaK`), with `--outcomes` replays a
 logged outcome file in time order with the old and new table, and lists every score, cost and route change. It writes nothing else.
 Bootstrap draws require at least two reference models with distinct abilities. A model has low confidence when usable
-draws containing it account for fewer than half of all requested draws.
+draws containing it account for fewer than half of all requested draws, and with fewer than `minBenchmarks` independent
+benchmarks: one benchmark cannot disagree with itself.
 The output always records the evidence score in `computed`. Low-confidence cells retain available hand scores in `scores`
-and mark their routes `provisional`. The report marks retained scores and lists cost changes of at least 25%.
+and mark their routes `provisional`, but only below `handBelow` independent benchmarks: from there on, results that
+disagree still say more than an old guess. The report marks retained scores and lists cost changes of at least 25%.
 
 `node tools/apply-scores.js` lists what adopting the build would change in `config/`; `--write` adopts it. It refuses a build
 made from other inputs, dated in the future or more than 7 days old.
 
+## Importing evidence and building ratings
+
+The importer reads local files. Epoch's archive contains ECI, FrontierCode 1.1, WebDev Arena, Terminal-Bench 2.0
+and DeepSWE 1.1 results. The FrontierCode and Arena files are copies of the boards of Cognition and Arena, so their rows
+carry those sources and never count as a second measurement. DeepSWE uses Pass@1 and mean USD per task. The import credits
+[Epoch AI, Capabilities & benchmarking](https://epoch.ai/benchmarks) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The other inputs are [OpenRouter's model list](https://openrouter.ai/api/v1/models), [models.dev](https://models.dev),
+and optionally the [Artificial Analysis API](https://artificialanalysis.ai/data-api/docs/reference). The intelligence
+and coding agent indices in OpenRouter's list are from [Artificial Analysis](https://artificialanalysis.ai/).
+
+```sh
+node tools/import-evidence.js --epoch /path/to/epoch --openrouter /path/to/openrouter.json \
+  --models-dev /path/to/models-dev.json --today YYYY-MM-DD --out /path/to/stage/data
+```
+
+Add `--aa /path/to/aa.json` for direct Artificial Analysis data. The command prints model and evidence counts and lists
+unmatched names. It keeps existing evidence lines and adds observations only for known aliases. An OpenRouter entry
+with tools, a release in the last 12 months and a result on any of these boards adds a catalog model with empty routes. Batch, TEE and free variants are skipped. The importer attaches prices to the generated catalog in
+USD per million tokens. Use `--write` in place of `--out` to target the repository data.
+
+To build in a stage directory, copy `data/benchmarks.json`, `data/traits.jsonl`, `data/hand-scores.json` and
+`config/models.json` and `config/thresholds.json` into their corresponding directories there. Then run:
+
+```sh
+node tools/evidence.js --root /path/to/stage
+node tools/build-scores.js --root /path/to/stage --today YYYY-MM-DD --out /path/to/stage/scores.json
+node tools/build-ratings.js --scores /path/to/stage/scores.json --catalog /path/to/stage/data/catalog.json \
+  --out /path/to/stage/ratings.json
+```
+
+Use `--check <previous.json>` with the previous plain ratings payload. One publication moves
+a score by at most 1.5 points and a cost by at most 2.5 times, and the build prints what it limited, so a true jump
+arrives over the next weeks by itself. It returns exit code 3 and writes nothing if more than 20% of the ratings jump at
+once or fewer than 80% of the previously rated models remain. The ratings payload uses one decimal for scores and includes
+routes scored entirely from evidence. Each match name comes from the last path segment, lowercased with dots,
+underscores and spaces changed to hyphens. Ambiguous aliases are omitted. Use `--out data/ratings.json` when generating
+the shipped copy for a release.
+
 ## Provisional entries
 
-The weekly workflow uses `node tools/catalog.js publish <out file>` to date and sign `data/provisional.json`.
-Each publication expires after 35 days. See [Providers](../docs/PROVIDERS.md#model-discovery-and-catalog) for activation rules.
+The weekly catalog workflow can also be run on demand. The read-only build job downloads the sources, imports evidence
+and checks the ratings. The optional download step uses the repository secret `AA_API_KEY` when set. The publish job
+checks the generated inputs and ratings again in the `catalog` environment and signs them with `CATALOG_SIGNING_KEY`.
+The `catalog` branch contains the signed `catalog.json` and `ratings.json` and the generated `data/catalog.json` and
+`data/evidence.jsonl`. Each signed file expires after 35 days. Ratings signatures use the `quota-boss-ratings:` prefix.
+
+If a source or check fails, the workflow still publishes the provisional catalog and updates the open `benchmarks`
+issue or creates one. It keeps the last published ratings and refreshes their signature and expiry while the
+underlying successful build is younger than 60 days. Each successful import carries forward the published evidence
+lines. For provisional entry activation rules, see [Providers](../docs/PROVIDERS.md#model-discovery-and-catalog).
 
 ## Checks
 

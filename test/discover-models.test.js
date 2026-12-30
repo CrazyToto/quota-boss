@@ -455,3 +455,19 @@ test('speed variants of a listed model are left out, a model whose name only end
   refresh({ config: config(), run, find: command => command === 'devin' ? command : null, file, use: lib.normalizeUse({}), now: 1000 });
   assert.deepEqual(lib.readPlanModels(file).providers.devin.newIds, ['opus-9-high', 'opus-9-medium', 'qwen-9-max']);
 });
+
+test('free models of OpenRouter and Zen through OpenCode: only free ones, and never for a provider that costs money', () => {
+  const file = tempFile(), calls = [], find = command => command === 'opencode' ? command : null;
+  const row = (id, input, output) => id + '\n' + JSON.stringify({ cost: { input, output }, capabilities: { toolcall: true }, limit: { context: 100000 } }, null, 2);
+  const text = [row('openrouter/vendor/kept:free', 0, 0), row('openrouter/vendor/nova-9:free', 0, 0), row('openrouter/vendor/nova-9', 2, 8),
+    row('openrouter/vendor/trap:free', 1, 0), row('openrouter/vendor/zero', 0, 0)].join('\n');
+  const provider = (defaultModel, kind = 'free') => ({ kind, cli: { command: 'opencode', args: ['run', '-m', '{model}', '{prompt}'], defaultModel } });
+  const cfg = { providers: { providers: { 'openrouter-free': provider('openrouter/vendor/kept:free'), mine: provider('openrouter/vendor/kept', 'api'), groq: provider('groq/x') } },
+    models: { models: { kept: { pool: 'openrouter-free', cliModel: 'openrouter/vendor/kept:free' }, retired: { pool: 'openrouter-free', cliModel: 'openrouter/vendor/retired:free' },
+      paid: { pool: 'mine', cliModel: 'openrouter/vendor/nova-9' } } } };
+  refresh({ config: cfg, run: (command, args) => { calls.push(args); return { status: 0, stdout: text }; }, find, file, use: lib.normalizeUse({}), now: 1000 });
+  assert.deepEqual(calls, [['models', 'openrouter', '--verbose']]);
+  const saved = lib.readPlanModels(file).providers;
+  assert.deepEqual(Object.keys(saved), ['openrouter-free']);
+  assert.deepEqual([saved['openrouter-free'].newIds, saved['openrouter-free'].off], [['openrouter/vendor/nova-9:free'], ['retired']]);
+});

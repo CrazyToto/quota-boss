@@ -27,7 +27,8 @@ test('every shipped CLI template against local executables', { concurrency: true
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qb-contract-'));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
     const provider = { ...original, enabled: true };
-    const entry = Object.entries(registry).find(([, model]) => model.pool === id);
+    const mine = Object.entries(registry).filter(([, model]) => model.pool === id);
+    const entry = mine.find(([, model]) => model.enabled !== false) || mine[0];
     const model = entry?.[0] || 'contract-model';
     const config = { providers: { providers: { [id]: provider } }, models: { models: { [model]: entry?.[1] || { pool: id } } } };
     const prompt = 'write expected.txt; literal "quotes" & % $value\nsecond line {model}';

@@ -4,7 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
-const { validate } = require('./evidence');
+const { validate, benchmarkFor } = require('./evidence');
 const { effortCost } = require('../scripts/route');
 
 const files = {
@@ -70,28 +70,35 @@ function weight(row, benchmark, policy, today, ownHarness) {
   return policy.runnerWeights[runner] * 0.5 ** (ageDays / policy.halfLifeDays) * version;
 }
 
-function collectUnits(input, today) {
+function collectUnits(input, today, { includeSparse = false } = {}) {
   const { catalog, benchmarks, evidenceText } = input;
   const { policy } = benchmarks;
   const order = policy.effortPreference.order;
   const rank = effort => effort === undefined ? order.length + 1 : (order.includes(effort) ? order.indexOf(effort) : order.length);
   const harnessFirst = (a, b) => Number(b.ownHarness) - Number(a.ownHarness);
-  const recent = (a, b) => compare(b.date, a.date) || compare(a.id, b.id);
+  const revision = row => /^(.*\/\d{4}-\d{2}-\d{2})(?:\/(\d+))?$/.exec(row.id);
+  const newestRevision = (a, b) => {
+    const first = revision(a), second = revision(b);
+    return first && second && first[1] === second[1] ? Number(second[2] ?? 1) - Number(first[2] ?? 1) : 0;
+  };
+  const recent = (a, b) => compare(b.date, a.date) || compare(b.checked, a.checked) ||
+    newestRevision(a, b) || compare(a.id, b.id);
   const preferred = (a, b) => harnessFirst(a, b) || rank(a.effort) - rank(b.effort) || recent(a, b);
-  const rows = activeRows(evidenceText).filter(row => !row.sameAs && Object.hasOwn(benchmarks.benchmarks, row.benchmark)
-    && !boundOnly(row, benchmarks.benchmarks[row.benchmark]));
+  const definition = id => benchmarkFor(benchmarks.benchmarks, id);
+  const rows = activeRows(evidenceText).filter(row => !row.sameAs && definition(row.benchmark)
+    && (!boundOnly(row, definition(row.benchmark)) || includeSparse && row.costPerTask > 0));
   const grouped = groupBy(rows, row => JSON.stringify([row.benchmark, row.version, row.source]));
   const units = [];
   const dropped = [];
   for (const [key, lines] of [...grouped].sort(([a], [b]) => compare(a, b))) {
     const unit = JSON.parse(key).join('/');
     const models = groupBy(lines, row => row.model);
-    if (models.size < 3) {
+    if (models.size < 3 && !includeSparse) {
       dropped.push({ unit, reason: 'Fewer than 3 distinct models (' + models.size + ')' });
       continue;
     }
     const benchmarkId = lines[0].benchmark;
-    const benchmark = benchmarks.benchmarks[benchmarkId];
+    const benchmark = definition(benchmarkId);
     const observations = [];
     const prices = new Map();
     for (const [model, results] of [...models].sort(([a], [b]) => compare(a, b))) {
@@ -153,13 +160,17 @@ function fitFactors(units, policy) {
     const next = new Map();
     for (const [model, rows] of byModel) {
       let numerator = 0;
-      let denominator = policy.thetaRidge.value;
+      let denominator = 0;
+      let weight = 0;
       for (const { index, y, w } of rows) {
         const { a, b } = fits[index];
         numerator += w * b * (y - a);
         denominator += w * b ** 2;
+        weight += w;
       }
-      next.set(model, numerator / denominator);
+      // The pull toward the reference mean depends on the weight of the results alone. A board whose scores lie close
+      // together (small b) must not count as less evidence: that lifted weak models with one result to the top.
+      next.set(model, numerator / denominator * weight / (weight + policy.thetaRidge.value));
     }
     fits = unitRows.map(rows => fitUnit(rows, next));
     const anchors = refs.map(id => next.get(id));
@@ -389,17 +400,79 @@ function effortCostFor(units, model) {
   return results.length ? Object.fromEntries(results) : null;
 }
 
-function confidenceFor(samples, independent, hasIndependent, policy, requested) {
+function confidenceFor(samples, independent, benchmarks, policy, requested) {
   const spread = samples.length ? sd(samples) : 0;
   let level = 'low';
-  if (samples.length && samples.length * 2 >= requested && hasIndependent) {
+  // One benchmark cannot disagree with itself, so its small spread proves nothing.
+  if (samples.length && samples.length * 2 >= requested && benchmarks >= (policy.medium.minBenchmarks ?? 1)) {
     if (spread <= policy.high.maxSd && independent >= policy.high.minIndependent) level = 'high';
     else if (spread <= policy.medium.maxSd) level = 'medium';
   }
   return { spread, level };
 }
 
-const keepHand = (confidence, score) => confidence === 'low' && Number.isFinite(score);
+// A hand score stands in for thin evidence only. From policy.confidence.medium.handBelow independent benchmarks on, boards
+// that disagree still say more than an old guess: the score follows them and stays marked low.
+const keepHand = (confidence, score, benchmarks, policy) => confidence === 'low' && Number.isFinite(score) &&
+  !(benchmarks >= policy.confidence.medium.handBelow);
+
+const COST_BASE = 'claude-opus-5-5';
+const BASE_PRICE = Object.freeze({ input: 4, output: 20 });
+const blend = price => (3 * price.input + price.output) / 4;
+
+function catalogCosts(input, units, rank, curves, scored) {
+  const prices = new Map(Object.entries(input.catalog.models).map(([id, model]) =>
+    [id, id === COST_BASE ? BASE_PRICE : model.price]));
+  const routeOf = id => Object.keys(input.catalog.models[id].routes)[0] ?? id;
+  const ratio = (prices, refPrices, model, reference) => {
+    const curve = (id, effort) => curveAt(input, curves, id, routeOf(id), effort);
+    const efforts = [...prices.keys()].filter(effort => prices.get(effort) > 0 && refPrices.get(effort) > 0);
+    efforts.sort((a, b) => Number(b === 'medium') - Number(a === 'medium') || rank(a) - rank(b) || compare(a, b));
+    for (const effort of efforts) {
+      if (effort === DEFAULT_EFFORT) continue;
+      const own = curve(model, effort), base = curve(reference, effort);
+      if (own > 0 && base > 0) return prices.get(effort) / refPrices.get(effort) * base / own;
+    }
+    if (efforts.includes(DEFAULT_EFFORT)) return prices.get(DEFAULT_EFFORT) / refPrices.get(DEFAULT_EFFORT);
+  };
+  const pairs = new Map(), measured = new Map([[COST_BASE, 10]]);
+  for (const unit of units) {
+    const reference = unit.prices.get(COST_BASE);
+    if (!reference) continue;
+    for (const [model, own] of unit.prices) {
+      if (model === COST_BASE) continue;
+      const value = ratio(own, reference, model, COST_BASE);
+      if (!(value > 0) || !Number.isFinite(value)) continue;
+      if (!pairs.has(model)) pairs.set(model, []);
+      pairs.get(model).push(value);
+    }
+  }
+  for (const [model, ratios] of pairs) measured.set(model, 10 * median(ratios));
+  // A board without Opus can still use models with measured costs on boards that include Opus.
+  const indirect = new Map();
+  for (const unit of units) {
+    const anchors = [...unit.prices].filter(([model]) => measured.has(model));
+    for (const [model, own] of unit.prices) {
+      if (measured.has(model)) continue;
+      const estimates = anchors.map(([id, base]) => ratio(own, base, model, id) * measured.get(id))
+        .filter(value => value > 0 && Number.isFinite(value));
+      if (!estimates.length) continue;
+      if (!indirect.has(model)) indirect.set(model, []);
+      indirect.get(model).push(median(estimates));
+    }
+  }
+  for (const [model, costs] of indirect) measured.set(model, median(costs));
+  const tokens = [...scored].filter(model => prices.get(model) && measured.has(model))
+    .map(model => measured.get(model) / 10 * blend(BASE_PRICE) / blend(prices.get(model)))
+    .filter(value => value > 0 && Number.isFinite(value));
+  const typical = tokens.length ? median(tokens) : 1;
+  return new Map([...scored].map(model => {
+    const price = prices.get(model);
+    if (measured.has(model)) return [model, { price, cost: measured.get(model), costFrom: 'benchmark' }];
+    const cost = price && 10 * (blend(price) / blend(BASE_PRICE)) * typical;
+    return [model, { price, ...(cost > 0 && Number.isFinite(cost) ? { cost, costFrom: 'price' } : {}) }];
+  }));
+}
 
 function build(input, { today, sha256, fitMap = false }) {
   const { errors } = validate(input, { today });
@@ -417,12 +490,18 @@ function build(input, { today, sha256, fitMap = false }) {
   if (fitMap) return fitScoreMap(cells, input);
   const sampled = bootstrap(units, benchmarks, table.categories);
   const traits = groupBy(activeRows(traitsText).filter(row => row.expires >= today), row => row.model);
-  const independent = new Set(units.flatMap(unit => unit.observations.filter(row => row.w > 0 && row.independent)
-    .map(row => row.model)));
+  // Per model the independent benchmarks behind it; versions and copies of one board belong to one family.
+  const independent = new Map();
+  for (const unit of units) for (const row of unit.observations.filter(row => row.w > 0 && row.independent)) {
+    independent.set(row.model, (independent.get(row.model) ?? new Set()).add(unit.family));
+  }
   const curves = new Map(Object.keys(catalog.models).map(model => [model, effortCostFor(units, model)]));
   // One global level shift fitted on the outcome replay (phase 5); --fit-map leaves it alone. Hand-kept cells do not move.
   const intercept = policy.replayIntercept?.value ?? 0;
   const models = {};
+  const catalogScores = {};
+  const catalogPrices = collectUnits(input, today, { includeSparse: true });
+  const listCosts = catalogCosts(input, catalogPrices.units, catalogPrices.rank, curves, [...cells.keys()]);
   const routed = new Set();
   for (const [model, { routes }] of Object.entries(catalog.models)) {
     for (const route of Object.keys(routes)) routed.add(route);
@@ -439,22 +518,23 @@ function build(input, { today, sha256, fitMap = false }) {
       const bonus = modelTraits.applied[category] ?? 0;
       data.computed[category] = round(clamp(center + intercept + slope * cell.ability + bonus, 0, 10), 1);
       const { spread, level } = confidenceFor(sampled.get(model)?.[category] ?? [],
-        cell.independent, independent.has(model), policy.confidence, policy.bootstrap.samples);
+        cell.independent, independent.get(model)?.size ?? 0, policy.confidence, policy.bootstrap.samples);
       data.sd[category] = spread;
       data.confidence[category] = level;
       data.evidence[category] = cell.evidence;
     }
+    catalogScores[model] = { scores: data.computed, confidence: data.confidence, ...listCosts.get(model) };
     for (const route of Object.keys(routes)) {
       const scores = {};
-      let provisional = false;
+      const keptCells = [];
       for (const [category, computed] of Object.entries(data.computed)) {
         const hand = handScore(input, route, category);
-        const kept = keepHand(data.confidence[category], hand);
+        const kept = keepHand(data.confidence[category], hand, independent.get(model)?.size ?? 0, policy);
         scores[category] = kept ? hand : computed;
-        provisional ||= kept;
+        if (kept) keptCells.push(category);
       }
-      models[route] = { ...data, scores, cost: costFor(units, input, model, route, rank, curves) };
-      if (provisional) models[route].provisional = true;
+      models[route] = { ...data, scores, kept: keptCells, cost: costFor(units, input, model, route, rank, curves) };
+      if (keptCells.length) models[route].provisional = true;
     }
   }
   // The same model through another plan: its cost follows the cost on its own route, so new prices reach both.
@@ -463,11 +543,12 @@ function build(input, { today, sha256, fitMap = false }) {
   }
   return {
     today, inputs: { evidence: sum(units.map(unit => unit.observations.length)), units: units.length, sha256 },
-    scoreMap: policy.scoreMap, ...(policy.replayIntercept ? { replayIntercept: policy.replayIntercept.value } : {}), models, unscored: Object.keys(table.models).filter(id => !routed.has(id)).sort(compare), dropped
+    scoreMap: policy.scoreMap, ...(policy.replayIntercept ? { replayIntercept: policy.replayIntercept.value } : {}),
+    models, catalog: catalogScores, unscored: Object.keys(table.models).filter(id => !routed.has(id)).sort(compare), dropped
   };
 }
 
-function report(output, table, handScores) {
+function report(output, table) {
   const categories = table.categories;
   const rows = [
     '| Pool | Route | ' + categories.join(' | ') + ' | Cost |',
@@ -484,8 +565,7 @@ function report(output, table, handScores) {
       const after = model.scores[category];
       const change = (before ?? 'None') + ' -> ' + after;
       if (Math.abs(round(after - before, 1)) >= 1) changes.push('- ' + id + ' (' + category + '): ' + change);
-      const hand = handScores ? handScores.routes[id]?.[category] : before;
-      return change + ' (' + (keepHand(model.confidence[category], hand) ? 'kept' : model.confidence[category]) + ')';
+      return change + ' (' + (model.kept.includes(category) ? 'kept' : model.confidence[category]) + ')';
     });
     const cost = model.cost;
     const costLine = old.cost + ' -> ' + (cost?.value ?? old.cost) +
@@ -511,12 +591,12 @@ function report(output, table, handScores) {
 
 // Fit values carry six decimals: Math.log and Math.exp differ in the last bits between platforms (macOS on ARM),
 // and the checked-in file must build byte for byte everywhere.
-function sorted(value) {
-  if (Array.isArray(value)) return value.map(sorted);
+function sorted(value, roundNumbers = true) {
+  if (Array.isArray(value)) return value.map(item => sorted(item, roundNumbers));
   if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(Object.keys(value).sort(compare).map(key => [key, sorted(value[key])]));
+    return Object.fromEntries(Object.keys(value).sort(compare).map(key => [key, sorted(value[key], roundNumbers && key !== 'catalog')]));
   }
-  if (typeof value === 'number' && !Number.isInteger(value)) return round(value, 6);
+  if (roundNumbers && typeof value === 'number' && !Number.isInteger(value)) return round(value, 6);
   return value;
 }
 
@@ -547,7 +627,7 @@ function main(argv = process.argv.slice(2)) {
     if (fitMap) console.log(JSON.stringify(result));
     else {
       fs.writeFileSync(out ?? path.join(root, 'data/scores.generated.json'), JSON.stringify(sorted(result), null, 2) + '\n');
-      if (printReport) console.log(report(result, input.table, input.handScores));
+      if (printReport) console.log(report(result, input.table));
     }
     return 0;
   } catch (failure) {

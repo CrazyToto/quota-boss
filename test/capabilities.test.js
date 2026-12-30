@@ -25,7 +25,7 @@ const wins = (input, tier) => route(input).rows.some(c => c.model === 'tiny' && 
 
 test('shipped capabilities are documented, with a source for every claim', () => {
   const documented = { 'claude-fable-5-2': 1000000, 'claude-opus-5-5': 1000000, 'claude-opus-5-6': 1000000, 'claude-sonnet-5-6': 1000000, 'claude-sonnet-5-5': 1000000, 'claude-haiku-5-5': 1000000,
-    'gpt-6.3-astra': 272000, 'gpt-6.2-astra': 272000, 'gpt-6.2-sol': 500000, 'gpt-6.1-sol': 500000, 'grok-4.7': 500000, 'gemini-4-argon': 1000000, 'gemini-media-3.8-flash': 1048576, 'devin-swe-2-flash': 262144, 'kiro-qwen3-coder-next': 256000, 'kiro-grok-4.7': 500000,
+    'gpt-6.3-astra': 272000, 'gpt-6.2-astra': 272000, 'gpt-6.2-sol': 500000, 'gpt-6.1-sol': 500000, 'grok-4.7': 500000, 'grok-4.6': 500000, 'gemini-4-argon': 1000000, 'gemini-media-3.8-flash': 1048576, 'devin-swe-2-flash': 262144, 'kiro-qwen3-coder-next': 256000, 'kiro-grok-4.7': 500000,
     ...Object.fromEntries(['claude-opus-5-5', 'claude-sonnet-5-6', 'claude-sonnet-5-5', 'claude-sonnet-4-6', 'claude-haiku-5-5', 'claude-fable-5-2', 'gpt-5.6-luna', 'gpt-6-luna', 'gpt-6.2-astra'].map(id => ['kiro-' + id, 1000000])) };
   for (const [id, model] of Object.entries(shipped.models)) {
     assert.equal(model.contextTokens, documented[id], id);
@@ -291,15 +291,15 @@ test.describe('capability CLI and enabling self-tests', () => {
     const messages = [];
     const text = activate('grok', message => messages.push(message));
     assert.ok(messages.includes('Running the self-test (real calls that count against the limit). Skip with --no-test.'));
-    assert.match(text, /PASS grok-4.7/); assert.match(text, /PASS grok-build/);
+    assert.match(text, /PASS grok-4.7/); assert.match(text, /PASS grok-4\.6/);
     assert.equal(calls.length, 2);
     assert.equal(lib.loadConfig().providers.providers.grok.enabled, true);
     assert.equal(lib.readUsage().entries.length, 2);
-    for (const id of ['grok-4.7', 'grok-build']) assert.deepEqual(lib.readState().selfTests[id].cli, fingerprint());
+    for (const id of ['grok-4.7', 'grok-4.6']) assert.deepEqual(lib.readState().selfTests[id].cli, fingerprint());
     assert.doesNotMatch(activate(), /PASS/);
     assert.equal(calls.length, 2);
-    lib.updateState(state => ({ selfTests: { ...state.selfTests, 'grok-build': { result: 'pass' } } }));
-    assert.match(activate(), /PASS grok-build/);
+    lib.updateState(state => ({ selfTests: { ...state.selfTests, 'grok-4.6': { result: 'pass' } } }));
+    assert.match(activate(), /PASS grok-4\.6/);
     assert.equal(calls.length, 4);
   });
   test('non-terminal provider on only switches and says how to finish', t => {
@@ -327,14 +327,14 @@ test.describe('capability CLI and enabling self-tests', () => {
   });
   test('global enabling tests globally enabled models despite project restrictions', t => {
     const calls = fakeCli(t);
-    lib.saveProject(process.cwd(), { use: { modelsOff: ['grok-4.7', 'grok-build'] } });
-    assert.match(activate(), /PASS grok-build/);
+    lib.saveProject(process.cwd(), { use: { modelsOff: ['grok-4.7', 'grok-4.6'] } });
+    assert.match(activate(), /PASS grok-4\.6/);
     assert.equal(calls.length, 2);
   });
   test('globally disabled models do not require tests or receive calls', t => {
     const calls = fakeCli(t);
-    cli.run(['use', 'grok-build', 'off']);
-    assert.doesNotMatch(activate(), /PASS grok-build/);
+    cli.run(['use', 'grok-4.6', 'off']);
+    assert.doesNotMatch(activate(), /PASS grok-4\.6/);
     assert.equal(calls.length, 1);
     assert.doesNotMatch(activate(), /PASS/);
     assert.equal(calls.length, 1);

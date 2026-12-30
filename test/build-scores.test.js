@@ -73,6 +73,14 @@ test('filter corrections and copies, drop sparse units, and select harness, effo
   assert.equal(collectUnits(input, today).units[0].observations[0].id, 'better');
 });
 
+test('a weak model with one result stays weak, however close together the scores of that board lie', () => {
+  const { policy } = fixture().benchmarks;
+  const unit = (scale, rows) => ({ observations: rows.map(([model, y]) => ({ model, y: y * scale, w: 0.5, independent: true })) });
+  const wide = [['alpha', 1], ['beta', 0], ['gamma', -1]];
+  const ability = scale => fitFactors([unit(1, wide), unit(scale, [...wide, ['weak', -2]])], policy).theta.get('weak');
+  for (const scale of [1, 0.5]) assert.ok(ability(scale) < -1.5, scale + ': ' + ability(scale));
+});
+
 test('a result of exactly 0% or 100% stays out of the build, so it moves no other model', () => {
   const picked = value => {
     const input = fixture();
@@ -165,10 +173,15 @@ test('bootstrap is seeded, checks independence, and handles a model absent from 
   const { models } = build(input, { today });
   assert.equal(models.delta.confidence.implementation, 'low');
   assert.equal(models.epsilon.confidence.implementation, 'low');
-  assert.deepEqual(confidenceFor([0, 0], 2, true, policy.confidence, 4), { spread: 0, level: 'high' });
-  assert.deepEqual(confidenceFor([0, 0], 2, true, policy.confidence, 5), { spread: 0, level: 'low' });
-  assert.deepEqual(confidenceFor([0, 0], 1, true, policy.confidence, 2), { spread: 0, level: 'medium' });
-  assert.deepEqual(confidenceFor([0, 3], 3, true, policy.confidence, 2), { spread: 1.5, level: 'low' });
+  assert.deepEqual(confidenceFor([0, 0], 2, 2, policy.confidence, 4), { spread: 0, level: 'high' });
+  assert.deepEqual(confidenceFor([0, 0], 2, 2, policy.confidence, 5), { spread: 0, level: 'low' });
+  assert.deepEqual(confidenceFor([0, 0], 1, 1, policy.confidence, 2), { spread: 0, level: 'medium' });
+  assert.deepEqual(confidenceFor([0, 3], 3, 3, policy.confidence, 2), { spread: 1.5, level: 'low' });
+  // One benchmark cannot disagree with itself: minBenchmarks asks for a second one.
+  const strict = { ...policy.confidence, medium: { maxSd: 1, minBenchmarks: 2 } };
+  assert.equal(confidenceFor([0, 0], 1, 1, strict, 2).level, 'low');
+  assert.equal(confidenceFor([0, 0], 2, 2, strict, 2).level, 'high');
+  assert.equal(confidenceFor([0, 0], 1, 0, policy.confidence, 2).level, 'low');
 });
 
 test('bootstrap skips degenerate draws and uses the category slope for usable draws', () => {
@@ -212,6 +225,15 @@ test('low confidence preserves route-specific hand scores and still outputs comp
   assert.equal(alpha.provisional, true);
   assert.equal(second.provisional, true);
   assert.equal(Object.hasOwn(third, 'provisional'), false);
+  assert.deepEqual([alpha.kept.includes('implementation'), third.kept], [true, []]);
+  // From handBelow independent benchmarks on, results that disagree beat the old guess; the cell stays marked low.
+  input.evidenceText = input.evidenceText.replaceAll('"runner":"vendor"', '"runner":"independent"');
+  Object.assign(input.benchmarks.policy.confidence, { high: { maxSd: 0, minIndependent: 2 }, medium: { maxSd: 0, handBelow: 3 } });
+  assert.equal(build(input, { today }).models.alpha.scores.implementation, 10);
+  input.benchmarks.policy.confidence.medium.handBelow = 2;
+  const measured = build(input, { today }).models.alpha;
+  assert.deepEqual([measured.confidence.implementation, measured.scores.implementation], ['low', measured.computed.implementation]);
+  assert.equal(Object.hasOwn(measured, 'provisional'), false);
   assert.match(report(output, input.table, input.handScores), /3 -> 10 \(kept\)/);
   input.handScores.routes.ghost = {};
   assert.throws(() => build(input, { today }), /hand-scores\.json names routes missing from config\/models\.json: ghost/);
@@ -466,14 +488,14 @@ test('a route through another plan follows the cost on the model\'s own route', 
   assert.equal(run()['kiro-claude-haiku-5-5'].cost.value, Math.round(before['claude-haiku-5-5'].cost.value * rule.factor * 100) / 100);
 });
 
-test('real-data build scores every catalog route and reproduces the checked-in artifact', t => {
+test('real-data build adds catalog scores and reproduces the shipped file byte for byte', t => {
   const root = writeFixture(t, fixture());
   const out = path.join(root, 'real.json');
   const result = run(t, repo, require('../data/scores.generated.json').today, '--out', out);
   assert.equal(result.status, 0, result.stderr);
   const { input } = readInput(repo);
-  const bytes = fs.readFileSync(out);
-  const built = JSON.parse(bytes);
+  const text = fs.readFileSync(out, 'utf8');
+  const { catalog, ...built } = JSON.parse(text);
   for (const [id, model] of Object.entries(input.catalog.models)) {
     for (const route of Object.keys(model.routes)) {
       assert.equal(built.models[route].catalog, id);
@@ -481,7 +503,37 @@ test('real-data build scores every catalog route and reproduces the checked-in a
       for (const value of Object.values(built.models[route].scores)) assert.ok(value >= 0 && value <= 10);
     }
   }
-  assert.deepEqual(bytes, fs.readFileSync(path.join(repo, 'data/scores.generated.json')));
+  assert.equal(catalog['claude-opus-5-5'].cost, 10);
+  assert.equal(text, fs.readFileSync(path.join(repo, 'data/scores.generated.json'), 'utf8'));
+});
+
+test('catalog costs use comparable benchmark prices and the median token ratio for models without task cost', () => {
+  const input = fixture();
+  const base = 'claude-opus-5-5';
+  input.catalog.models[base] = input.catalog.models.alpha;
+  delete input.catalog.models.alpha;
+  input.benchmarks.policy.referenceModels.models[0] = base;
+  input.benchmarks.policy.costReference.pools.primary = base;
+  input.catalog.models.delta = { vendor: 'vendor', routes: {} };
+  input.evidenceText = jsonl(['one', 'two'].flatMap(benchmark => [
+    row(base, benchmark, 0.85, { costPerTask: 4 }),
+    row('beta', benchmark, 0.5, { costPerTask: 4 }),
+    row('gamma', benchmark, 0.15, { costPerTask: 4 }),
+    row('delta', benchmark, 0.33)
+  ]));
+  const original = build(input, { today, sha256: 'x' });
+  input.catalog.models.beta.price = { input: 2, output: 10 };
+  input.catalog.models.gamma.price = { input: 1, output: 5 };
+  input.catalog.models.delta.price = { input: 0.4, output: 2 };
+  const result = build(input, { today, sha256: 'x' });
+  assert.deepEqual(result.models, original.models);
+  assert.ok(!Object.hasOwn(result.models, 'delta'));
+  assert.deepEqual(result.catalog[base].price, { input: 4, output: 20 });
+  assert.equal(result.catalog.beta.costFrom, 'benchmark');
+  assert.equal(result.catalog.beta.cost, 10);
+  assert.equal(result.catalog.delta.costFrom, 'price');
+  close(result.catalog.delta.cost, 2);
+  assert.deepEqual(Object.keys(result.catalog.delta.scores), input.table.categories);
 });
 
 test('replayIntercept shifts every built score but no hand-kept cell, and must be a bounded number', () => {

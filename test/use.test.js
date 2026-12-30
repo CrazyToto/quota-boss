@@ -85,10 +85,10 @@ test.describe('use', () => {
     assert.equal(lib.readUse().modelsOn, undefined);
     assert.deepEqual(lib.readUse().modelsOff, ['copilot-gpt-6.1-sol']);
     // A model that ships on and was only switched off never gets an on entry; a stale entry is dropped on the next switch.
-    run('use', 'grok-build', 'off');
-    assert.doesNotMatch(run('use', 'grok-build', 'on'), /only some plans/);
+    run('use', 'grok-4.6', 'off');
+    assert.doesNotMatch(run('use', 'grok-4.6', 'on'), /only some plans/);
     assert.equal(lib.readUse().modelsOn, undefined);
-    lib.writeJson(lib.useFile(), { modelsOff: [], modelsOn: ['grok-build', 'gone-model', 'devin-swe-2'] });
+    lib.writeJson(lib.useFile(), { modelsOff: [], modelsOn: ['grok-4.6', 'gone-model', 'devin-swe-2'] });
     run('use', 'copilot-gpt-6.1-sol', 'on');
     assert.deepEqual(lib.readUse().modelsOn, ['devin-swe-2', 'copilot-gpt-6.1-sol']);
     // A project can turn it on for itself; a global off still wins.

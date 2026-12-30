@@ -69,6 +69,23 @@ test('valid fixtures, empty files, and CRLF JSONL pass', () => {
   assert.deepEqual(check(input), clean);
 });
 
+test('generated catalogs accept a list price and only known benchmarks and versions', () => {
+  const input = fixture();
+  input.catalog.models.model.price = { input: 0.4, output: 2 };
+  const deep = { ...evidence, costPerTask: 1.73 };
+  input.evidenceText = jsonl(deep);
+  assert.deepEqual(check(input), clean);
+  input.catalog.models.model.price.input = '0.4';
+  invalid(input, /price must be/);
+  input.catalog.models.model.price = { input: 0, output: 0 };
+  invalid(input, /price must be/);
+  input.catalog.models.model.price = { input: 1e100, output: 1 };
+  invalid(input, /price must be/);
+  input.evidenceText = jsonl({ ...deep, version: '999', value: 100 });
+  invalid(input, /unknown version "999"/);
+  invalid(input, /value must be in/);
+});
+
 test('bad JSONL and non-object lines carry their physical locations', () => {
   const input = fixture();
   input.evidenceText += '\n{\nnull\n42\n[]\n';

@@ -14,9 +14,11 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const catalog = require('../scripts/catalog');
 const lib = require('../scripts/lib');
+const { validateRatings, metadata, readJson, DAY, MAX_BYTES } = require('./build-ratings');
+const { date } = require('./evidence');
 
 const repo = path.resolve(__dirname, '..');
-const USAGE = 'Usage: node tools/catalog.js keygen <path outside the repo> | build | sign <private key file> | publish <out file> | verify [<envelope file>]';
+const USAGE = 'Usage: node tools/catalog.js keygen <path outside the repo> | build | sign <private key file> | publish <out file> [--ratings <payload> --ratings-out <out file> | --keep-ratings <envelope> --ratings-since <date> --ratings-out <out file>] | verify [<envelope file>] | verify-ratings <envelope> [--out <payload>]';
 
 /** True when file lies in folder, also through links of an existing parent. */
 function inside(file, folder) {
@@ -29,10 +31,69 @@ function inside(file, folder) {
   return !relative || !relative.startsWith('..') && !path.isAbsolute(relative);
 }
 
-function envelope(payloadBytes, privateKey) {
+const message = (domain, payload) => Buffer.from('quota-boss-' + domain + ':' + catalog.EPOCH + ':' + payload, 'ascii');
+
+function envelope(payloadBytes, privateKey, domain = 'catalog') {
   const payload = Buffer.from(payloadBytes).toString('base64');
-  const signature = crypto.sign(null, Buffer.from('quota-boss-catalog:' + catalog.EPOCH + ':' + payload, 'ascii'), privateKey).toString('base64');
+  const signature = crypto.sign(null, message(domain, payload), privateKey).toString('base64');
   return JSON.stringify({ epoch: catalog.EPOCH, payload, signature }) + '\n';
+}
+
+function openRatings(envelope, publicKey) {
+  const base64 = value => {
+    if (typeof value !== 'string') throw new Error('Invalid ratings envelope bytes');
+    const bytes = Buffer.from(value, 'base64');
+    if (bytes.toString('base64') !== value) throw new Error('Invalid ratings envelope bytes');
+    return bytes;
+  };
+  if (!envelope || envelope.epoch !== catalog.EPOCH || Object.keys(envelope).length !== 3 ||
+      typeof envelope.payload !== 'string' || envelope.payload.length > 4 * Math.ceil(MAX_BYTES / 3)) {
+    throw new Error('Invalid ratings envelope');
+  }
+  const payload = base64(envelope.payload);
+  const signature = base64(envelope.signature);
+  const key = crypto.createPublicKey({ key: Buffer.from(publicKey, 'base64'), format: 'der', type: 'spki' });
+  if (payload.length > MAX_BYTES || signature.length !== 64 || key.asymmetricKeyType !== 'ed25519' ||
+      !crypto.verify(null, message('ratings', envelope.payload), key, signature)) throw new Error('Invalid ratings signature');
+  return validateRatings(catalog.strictJson(new TextDecoder('utf-8', { fatal: true }).decode(payload)));
+}
+
+function ratingsOptions(args) {
+  const options = new Map();
+  for (let i = 0; i < args.length; i += 2) {
+    const [flag, value] = args.slice(i, i + 2);
+    if (!['--ratings', '--ratings-out', '--keep-ratings', '--ratings-since'].includes(flag) || options.has(flag) ||
+        !value || value.startsWith('--')) throw new Error('Invalid publish options');
+    options.set(flag, value);
+  }
+  if (!options.size) return options;
+  if (!options.has('--ratings-out') || (options.has('--ratings') ? options.size !== 2 :
+    options.size !== 3 || !options.has('--keep-ratings') || !date(options.get('--ratings-since')))) {
+    throw new Error('Invalid ratings publish options');
+  }
+  return options;
+}
+
+function signedRatings(options, key, publicKey, now) {
+  if (!options.size) return undefined;
+  let payload;
+  if (options.has('--ratings')) payload = validateRatings(readJson(options.get('--ratings')));
+  else {
+    const old = readJson(options.get('--keep-ratings'), 2 * MAX_BYTES);
+    payload = openRatings(old, publicKey);
+    const since = options.get('--ratings-since');
+    const today = new Date(now).toISOString().slice(0, 10);
+    if (since > payload.issued || payload.issued > today || payload.sequence > Math.floor(now / 60000)) {
+      throw new Error('Invalid previous ratings dates or sequence');
+    }
+    if (Date.parse(today) - Date.parse(since) >= 60 * DAY || payload.sequence === Math.floor(now / 60000)) {
+      return JSON.stringify(old) + '\n';
+    }
+  }
+  const refreshed = validateRatings({ ...payload, ...metadata(now) });
+  const text = envelope(JSON.stringify(refreshed), key, 'ratings');
+  openRatings(catalog.strictJson(text), publicKey);
+  return text;
 }
 
 /** The payload as a download must be: signed fields, sequence above zero, dates valid now. */
@@ -46,12 +107,15 @@ function main(args = process.argv.slice(2), { root = repo, publicKey = catalog.P
   const [command, ...rest] = args;
   const dist = path.join(root, 'dist');
   try {
-    if (command === 'publish' && rest.length === 1) {
+    if (command === 'publish' && (rest.length === 1 || rest.length >= 5)) {
+      const options = ratingsOptions(rest.slice(1));
+      const target = path.resolve(rest[0]);
+      const ratingTarget = options.has('--ratings-out') ? path.resolve(options.get('--ratings-out')) : undefined;
+      if (target === ratingTarget) throw new Error('Catalog and ratings outputs must differ');
       const source = catalog.validatePayload(catalog.strictJson(fs.readFileSync(path.join(root, 'data', 'provisional.json'), 'utf8')), { table: lib.shippedModels });
       const sequence = Math.floor(now / 60000);
       if (sequence <= source.sequence) throw new Error('the publish sequence must be greater than the file sequence');
-      const issued = new Date(now).toISOString().slice(0, 10);
-      const expires = new Date(Date.parse(issued + 'T00:00:00Z') + 35 * 86400000).toISOString().slice(0, 10);
+      const { issued, expires } = metadata(now);
       const bytes = JSON.stringify({ format: source.format, sequence, issued, expires, minClient: source.minClient, provisional: source.provisional });
       const payload = checkPayload(bytes, now);
       if (!env.CATALOG_SIGNING_KEY) throw new Error('CATALOG_SIGNING_KEY is required');
@@ -63,9 +127,13 @@ function main(args = process.argv.slice(2), { root = repo, publicKey = catalog.P
       const text = envelope(bytes, key);
       try { catalog.accept(text, { publicKey, now, table: lib.shippedModels }); }
       catch { throw new Error('the signing key does not match PUBLIC_KEY'); }
-      const target = path.resolve(rest[0]);
+      const ratingsText = signedRatings(options, key, publicKey, now);
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.writeFileSync(target, text);
+      if (ratingTarget) {
+        fs.mkdirSync(path.dirname(ratingTarget), { recursive: true });
+        fs.writeFileSync(ratingTarget, ratingsText);
+      }
       log('Published sequence ' + payload.sequence + ', ' + Object.keys(payload.provisional).length + ' entries, expires ' + payload.expires + '.');
       return 0;
     }
@@ -106,6 +174,12 @@ function main(args = process.argv.slice(2), { root = repo, publicKey = catalog.P
         + ', ' + Object.keys(payload.provisional).length + ' entries.');
       return 0;
     }
+    if (command === 'verify-ratings' && (rest.length === 1 || rest.length === 3 && rest[1] === '--out')) {
+      const payload = openRatings(readJson(rest[0], 2 * MAX_BYTES), publicKey);
+      if (rest[2]) fs.writeFileSync(rest[2], JSON.stringify(payload, null, 2) + '\n');
+      log('Valid ratings: sequence ' + payload.sequence + ', issued ' + payload.issued + ', expires ' + payload.expires + '.');
+      return 0;
+    }
     console.error(USAGE);
     return 2;
   } catch (failure) {
@@ -114,5 +188,5 @@ function main(args = process.argv.slice(2), { root = repo, publicKey = catalog.P
   }
 }
 
-module.exports = { main, envelope, inside };
+module.exports = { main, envelope, inside, openRatings };
 if (require.main === module) process.exitCode = main();
