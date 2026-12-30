@@ -82,17 +82,18 @@ test('a killed runner whose CLI still works keeps its slot until that CLI is gon
   h.children[1].emit('close', 0); assert.equal((await next).code, 0);
 });
 
-test('a busy slot guard only delays noting the CLI', async t => {
-  const h = harness(t, 'trial', 1), spawn = h.deps.spawn;
-  const guard = path.join(h.folder, 'guard.lock');
-  h.deps.spawn = () => {
-    fs.writeFileSync(guard, JSON.stringify({ pid: process.pid, nonce: 'other' }));
-    require('node:child_process').spawn(process.execPath, ['-e', 'setTimeout(() => require("fs").unlinkSync(process.argv[1]), 400)', guard], { stdio: 'ignore' }).unref();
-    return spawn();
-  };
-  const running = h.run(); await tick();
+test('the slot names its CLI even while another runner holds the guard', async t => {
+  const h = harness(t, 'trial', 1), spawn = h.deps.spawn, guard = path.join(h.folder, 'guard.lock');
+  h.deps.spawn = () => { fs.writeFileSync(guard, JSON.stringify({ pid: process.pid, nonce: 'other' })); return spawn(); };
+  const rename = fs.renameSync; let refused = 0;
+  fs.renameSync = (...args) => { if (refused++ < 3) throw Object.assign(new Error('busy'), { code: 'EPERM' }); return rename(...args); };
+  let running;
+  try { running = h.run(); await tick(); } finally { fs.renameSync = rename; }
   assert.equal(JSON.parse(fs.readFileSync(path.join(h.folder, '0.json'), 'utf8')).child, process.pid);
+  assert.equal(refused, 4, 'Windows may refuse the replacement while somebody reads the slot');
+  fs.unlinkSync(guard);
   h.children[0].emit('close', 0); await running;
+  assert.deepEqual(fs.readdirSync(h.folder), []);
 });
 
 test('a runner told to stop takes its CLI along', async t => {

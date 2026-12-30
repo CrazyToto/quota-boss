@@ -487,14 +487,17 @@ async function takeSlot(id, provider, deps) {
         try { fs.writeFileSync(fd, encoded); } finally { fs.closeSync(fd); }
         const own = action => lib.withLock(guard, () => { if (JSON.stringify(lib.readJson(file)) === encoded) action(); });
         return {
+          // Without the guard: while this runner lives, nobody else changes its slot, and a busy guard must not lose the pid.
           started(child) {
-            const save = () => {
-              const entry = { ...JSON.parse(encoded), child };
-              lib.writeJson(file, entry);
-              encoded = JSON.stringify(entry);
-            };
-            // null: another runner holds the guard, for milliseconds.
-            for (let i = 0; i < 10 && own(save) === null; i++);
+            const entry = { ...JSON.parse(encoded), child };
+            // Windows refuses to replace a file in the instant another runner reads it.
+            for (let tries = 0; ; tries++) {
+              try { lib.writeJson(file, entry); break; } catch (error) {
+                if (tries === 9) throw error;
+                Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+              }
+            }
+            encoded = JSON.stringify(entry);
           },
           release() { own(() => fs.unlinkSync(file)); },
         };
