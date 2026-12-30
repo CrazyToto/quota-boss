@@ -457,6 +457,10 @@ function build(input, { today, sha256, fitMap = false }) {
       if (provisional) models[route].provisional = true;
     }
   }
+  // The same model through another plan: its cost follows the cost on its own route, so new prices reach both.
+  for (const [route, { from, factor }] of Object.entries(policy.routeCost?.factors ?? {})) {
+    models[route].cost = { value: round((models[from].cost?.value ?? table.models[from].cost) * factor, 2), from, factor };
+  }
   return {
     today, inputs: { evidence: sum(units.map(unit => unit.observations.length)), units: units.length, sha256 },
     scoreMap: policy.scoreMap, ...(policy.replayIntercept ? { replayIntercept: policy.replayIntercept.value } : {}), models, unscored: Object.keys(table.models).filter(id => !routed.has(id)).sort(compare), dropped
@@ -485,7 +489,7 @@ function report(output, table, handScores) {
     });
     const cost = model.cost;
     const costLine = old.cost + ' -> ' + (cost?.value ?? old.cost) +
-      (cost ? ' (' + round(cost.ratio, 2) + 'x, ' + cost.pairs + ' pairs)' : '');
+      (cost ? cost.from ? ' (' + cost.from + ' x ' + cost.factor + ')' : ' (' + round(cost.ratio, 2) + 'x, ' + cost.pairs + ' pairs)' : '');
     if (cost && old.cost > 0) {
       const percent = 100 * (cost.value - old.cost) / old.cost;
       if (Math.abs(percent) >= 25) costChanges.push('- ' + id + ': ' + costLine + ' (' + round(percent, 1) + '%)');

@@ -220,8 +220,18 @@ a session and the web dashboard), so the status line has no Devin numbers.
 ## Kiro
 
 Kiro runs AWS's official [Kiro CLI](https://kiro.dev/docs/cli/headless/) headless (`kiro-cli chat --no-interactive --v3`), with the
-task on stdin and your saved login. The free plan has 50 credits a month. Quota Boss uses Qwen3 Coder Next there, the model with
-the lowest credit rate (0.05). See [Benchmarks](BENCHMARKS.md#kiro-qwen3-coder-next-2026-12-30) for its results and credits per task. Tested on Windows.
+task on stdin and your saved login. Tested on Windows with a free account; the paid plans are built from Kiro's documentation.
+
+| Plan | Credits a month | Models Quota Boss routes |
+|---|---|---|
+| Free | 50 | Qwen3 Coder Next, the model with the lowest credit rate (0.05x). See [Benchmarks](BENCHMARKS.md#kiro-qwen3-coder-next-2026-12-30) |
+| Pro, Pro+, Pro Max, Power | 1,000, 2,000, 5,000, 10,000 | also Claude Opus 5.5 (2.0x), Sonnet 5.6, 5.5 and 4.6 (1.3x), Haiku 5.5 (0.06x), Grok 4.7 (2.7x) and GPT-5.6 Luna (0.6x) |
+| Enterprise, if the administrator allows them | set by the contract | also GPT-6 Luna (0.2x), GPT-6.2 Astra (7.2x) and Claude Fable 5.2 (6x) |
+
+Numbers from [Kiro's pricing](https://kiro.dev/pricing/) and [model page](https://kiro.dev/docs/models/) (2026-12-24). There is no plan to set:
+Quota Boss asks Kiro for the plan, the balance and the models at setup, after updates and once a day. A model your account lists goes on, a missing one stays off.
+The paid models use the benchmark scores of the same model on its own CLI, and its benchmark cost per task, converted with Kiro's credit rate.
+On a paid plan Kiro counts as a subscription, so its models get work after `quota-boss providers test kiro`, which spends a few credits.
 
 What Kiro may do is fixed in `scripts/kiro.js`. Before every run Quota Boss writes these rules to its own Kiro home
 (`~/.claude/quota-boss/kiro`, passed as `KIRO_HOME`), and without them Kiro does not start. Your own `~/.kiro` is not used or changed.
@@ -241,15 +251,16 @@ What Kiro may do is fixed in `scripts/kiro.js`. Before every run Quota Boss writ
 
 More about it:
 
-- Credits: Kiro names the credits of a run and the runner books that number. A run without it (for example a timeout) books 0.5.
-  The counter starts again on the 1st of the month (UTC), as Kiro's does. Kiro used outside Quota Boss is not counted; `/usage`
-  in a Kiro session shows the balance. On a paid plan set `quota.windows.monthly.budget`.
-- `quota-boss providers models kiro` compares the table with your account. A model the account lists at up to 0.3 credits goes on, a
-  dearer or missing one goes off.
-- Data: on the free plan Kiro may use your prompts and code to improve its service. Quota Boss turns that off
+- Credits: budget, balance and reset day come from Kiro's `/usage`, so Kiro used outside Quota Boss counts too, at the latest after a day.
+  In between, the runner books the credits Kiro names for each run; a run without a number (for example a timeout) books 0.5.
+  At 100% of the plan Kiro gets no more work, so add-on credits you bought are left alone. Kiro used elsewhere since the last
+  daily check can make Quota Boss notice that late; set `caps` to stop earlier.
+- `quota-boss providers models kiro` asks right away and shows the credit rate of each model. On the free plan only models at up to
+  0.3 credits go on. If `/usage` fails, the plan known before stays; a plan name Quota Boss does not know counts as free.
+- Data: on the free plan and on personal paid plans Kiro may use your prompts and code to improve its service. Quota Boss turns that off
   (`codeWhisperer.shareCodeWhispererContentWithAWS`) and telemetry too in the home it runs Kiro with. The preset still says it trains on data,
   so Kiro gets no work until you allow that (`quota-boss set training on`), or until you set `"kiro": { "trainsOnData": false }` in
-  `~/.claude/quota-boss/config/providers.json`. Kiro may store inputs for up to 60 days to detect abuse.
+  `~/.claude/quota-boss/config/providers.json`. On the free plan Kiro may store inputs for up to 60 days to detect abuse.
 - It stays off until you turn it on. Read [Provider terms](#provider-terms) first.
 
 ## Antigravity

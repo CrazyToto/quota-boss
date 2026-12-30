@@ -648,7 +648,10 @@ function routeOnce({ models = {}, thresholds = {}, profile = 'balanced', limits 
           && count(c) < probation && !c.tried.some(lib.failedHere) && failedAt(c) === null;
         // During that hour an unproven free winner from free first is no fallback either: the retry goes to the original.
         if (retry && winner !== original && winner.thinEvidence) { winner = original; displaced = null; }
-        const trial = retry ? null : eligible.filter(open)
+        // One model per paid plan: the best value for this job. Its dearer models would burn the plan on trivial work.
+        const value = c => c.free || !eligible.some(o => o.pool === c.pool && o.utility > c.utility && o.P >= minimum
+          && o.P >= original.P - trialMargin && !o.tried.some(lib.failedHere) && failedAt(o) === null);
+        const trial = retry ? null : eligible.filter(c => open(c) && value(c))
           .sort((a, b) => count(a) - count(b) || Number(b.free) - Number(a.free) || b.P - a.P || b.utility - a.utility || probabilityOrder(a, b, previousPool))[0];
         if (trial && trial !== original && trial !== winner) {
           displaced = original;

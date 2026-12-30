@@ -19,7 +19,7 @@
   ],
   "inputs": {
     "evidence": 217,
-    "sha256": "1fe1372d4f175f1032cf573edc86cb4ccaead7836fc2632f3706fec76d7a71ce",
+    "sha256": "e4fb10d09f0e2f1c8c6f38717288f6abb4bff73d923d6f73fb176307ca2dabab",
     "units": 14
   },
   "models": {
@@ -2929,6 +2929,836 @@
       "traits": {
         "applied": {},
         "listed": []
+      }
+    },
+    "kiro-claude-fable-5-2": {
+      "catalog": "claude-fable-5-2",
+      "computed": {
+        "architecture": 10,
+        "debugging": 10,
+        "implementation": 10,
+        "mechanical": 8.9,
+        "research": 8.6,
+        "review": 9.8
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": {
+        "factor": 1.5,
+        "from": "claude-fable-5-2",
+        "value": 25.58
+      },
+      "effortCost": {
+        "high": 2.6,
+        "low": 0.85,
+        "max": 15.3,
+        "xhigh": 5.35
+      },
+      "evidence": {
+        "architecture": [
+          "swe-atlas-qna-aa-1/claude-fable-5-2/artificial-analysis/2026-12-19/claude-code/high",
+          "frontiercode-2.0/claude-fable-5-2/artificial-analysis/2026-12-19/claude-code/high",
+          "aa-intelligence-index-5.1/claude-fable-5-2/artificial-analysis/2026-12-19/high",
+          "epoch-eci-1/claude-fable-5-2/epoch/2026-12-19",
+          "aa-coding-agent-index-2.1/claude-fable-5-2/artificial-analysis/2026-12-19/claude-code/high"
+        ],
+        "debugging": [
+          "swe-rebench-2026-10/claude-fable-5-2/swe-rebench/2026-12-15",
+          "aa-coding-agent-index-2.1/claude-fable-5-2/artificial-analysis/2026-12-19/claude-code/high",
+          "terminal-bench-4.1/claude-fable-5-2/artificial-analysis/2026-12-19/claude-code/high",
+          "frontiercode-2.0/claude-fable-5-2/artificial-analysis/2026-12-19/claude-code/high",
+          "aa-intelligence-index-5.1/claude-fable-5-2/artificial-analysis/2026-12-19/high"
+        ],
+        "implementation": [
+          "vibe-code-bench-1.1.1/claude-fable-5-2/vals/2026-12-17",
+          "swe-rebench-2026-10/claude-fable-5-2/swe-rebench/2026-12-15",
+          "aa-coding-agent-index-2.1/claude-fable-5-2/artificial-analysis/2026-12-19/claude-code/high",
+          "frontiercode-2.0/claude-fable-5-2/artificial-analysis/2026-12-19/claude-code/high",
+          "terminal-bench-4.1/claude-fable-5-2/artificial-analysis/2026-12-19/claude-code/high"
+        ],
+        "mechanical": [
+          "terminal-bench-4.1/claude-fable-5-2/artificial-analysis/2026-12-19/claude-code/high",
+          "aa-coding-agent-index-2.1/claude-fable-5-2/artificial-analysis/2026-12-19/claude-code/high",
+          "terminal-bench-4.1/claude-fable-5-2/vals/2026-12-17"
+        ],
+        "research": [
+          "swe-atlas-qna-aa-1/claude-fable-5-2/artificial-analysis/2026-12-19/claude-code/high",
+          "aa-intelligence-index-5.1/claude-fable-5-2/artificial-analysis/2026-12-19/high",
+          "epoch-eci-1/claude-fable-5-2/epoch/2026-12-19"
+        ],
+        "review": [
+          "swe-atlas-qna-aa-1/claude-fable-5-2/artificial-analysis/2026-12-19/claude-code/high",
+          "aa-intelligence-index-5.1/claude-fable-5-2/artificial-analysis/2026-12-19/high",
+          "epoch-eci-1/claude-fable-5-2/epoch/2026-12-19"
+        ]
+      },
+      "scores": {
+        "architecture": 10,
+        "debugging": 10,
+        "implementation": 10,
+        "mechanical": 8.9,
+        "research": 8.6,
+        "review": 9.8
+      },
+      "sd": {
+        "architecture": 0.24938,
+        "debugging": 0.22874,
+        "implementation": 0.205735,
+        "mechanical": 0.028286,
+        "research": 0.114326,
+        "review": 0.205226
+      },
+      "theta": 1.105301,
+      "traits": {
+        "applied": {},
+        "listed": []
+      }
+    },
+    "kiro-claude-haiku-5-5": {
+      "catalog": "claude-haiku-5-5",
+      "computed": {
+        "architecture": 5.2,
+        "debugging": 5.5,
+        "implementation": 6.3,
+        "mechanical": 8.3,
+        "research": 6,
+        "review": 5.1
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": {
+        "factor": 1.2,
+        "from": "claude-haiku-5-5",
+        "value": 1.91
+      },
+      "effortCost": {
+        "high": 1.62,
+        "low": 0.53,
+        "max": 4.35,
+        "xhigh": 2.6
+      },
+      "evidence": {
+        "architecture": [
+          "swe-atlas-qna-aa-1/claude-haiku-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "frontiercode-2.0/claude-haiku-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "aa-intelligence-index-5.1/claude-haiku-5-5/artificial-analysis/2026-12-19/high",
+          "epoch-eci-1/claude-haiku-5-5/epoch/2026-12-19",
+          "aa-coding-agent-index-2.1/claude-haiku-5-5/artificial-analysis/2026-12-19/claude-code/max"
+        ],
+        "debugging": [
+          "aa-coding-agent-index-2.1/claude-haiku-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "terminal-bench-4.1/claude-haiku-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "frontiercode-2.0/claude-haiku-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "swe-bench-pro-public-v2/claude-haiku-5-5/scale-labs/2026-09-22",
+          "aa-intelligence-index-5.1/claude-haiku-5-5/artificial-analysis/2026-12-19/high"
+        ],
+        "implementation": [
+          "vibe-code-bench-1.1.1/claude-haiku-5-5/vals/2026-12-17",
+          "aa-coding-agent-index-2.1/claude-haiku-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "frontiercode-2.0/claude-haiku-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "terminal-bench-4.1/claude-haiku-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "swe-bench-pro-public-v2/claude-haiku-5-5/scale-labs/2026-09-22"
+        ],
+        "mechanical": [
+          "terminal-bench-4.1/claude-haiku-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "aa-coding-agent-index-2.1/claude-haiku-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "terminal-bench-4.1/claude-haiku-5-5/vals/2026-12-17"
+        ],
+        "research": [
+          "swe-atlas-qna-aa-1/claude-haiku-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "aa-intelligence-index-5.1/claude-haiku-5-5/artificial-analysis/2026-12-19/high",
+          "epoch-eci-1/claude-haiku-5-5/epoch/2026-12-19"
+        ],
+        "review": [
+          "swe-atlas-qna-aa-1/claude-haiku-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "aa-intelligence-index-5.1/claude-haiku-5-5/artificial-analysis/2026-12-19/high",
+          "epoch-eci-1/claude-haiku-5-5/epoch/2026-12-19"
+        ]
+      },
+      "scores": {
+        "architecture": 5.2,
+        "debugging": 5.5,
+        "implementation": 6.3,
+        "mechanical": 8.3,
+        "research": 6,
+        "review": 5.1
+      },
+      "sd": {
+        "architecture": 0.512376,
+        "debugging": 0.465652,
+        "implementation": 0.438118,
+        "mechanical": 0.051879,
+        "research": 0.264986,
+        "review": 0.465159
+      },
+      "theta": -1.274825,
+      "traits": {
+        "applied": {},
+        "listed": [
+          "refactoring/claude-haiku-5-5/2026-12-19"
+        ]
+      }
+    },
+    "kiro-claude-opus-5-5": {
+      "catalog": "claude-opus-5-5",
+      "computed": {
+        "architecture": 9.6,
+        "debugging": 9.7,
+        "implementation": 9.7,
+        "mechanical": 8.8,
+        "research": 8.4,
+        "review": 9.4
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": {
+        "factor": 1,
+        "from": "claude-opus-5-5",
+        "value": 10
+      },
+      "effortCost": {
+        "high": 1.43,
+        "low": 0.42,
+        "max": 6.7,
+        "xhigh": 2.8
+      },
+      "evidence": {
+        "architecture": [
+          "swe-atlas-qna-aa-1/claude-opus-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "frontiercode-2.0/claude-opus-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "aa-intelligence-index-5.1/claude-opus-5-5/artificial-analysis/2026-12-19/high",
+          "epoch-eci-1/claude-opus-5-5/epoch/2026-12-19",
+          "aa-coding-agent-index-2.1/claude-opus-5-5/artificial-analysis/2026-12-19/claude-code/max"
+        ],
+        "debugging": [
+          "swe-rebench-2026-10/claude-opus-5-5/swe-rebench/2026-12-15",
+          "aa-coding-agent-index-2.1/claude-opus-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "terminal-bench-4.1/claude-opus-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "frontiercode-2.0/claude-opus-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "aa-intelligence-index-5.1/claude-opus-5-5/artificial-analysis/2026-12-19/high"
+        ],
+        "implementation": [
+          "vals-harness-2026-12/claude-opus-5-5/vals/2026-12-17/claude-code",
+          "vibe-code-bench-1.1.1/claude-opus-5-5/vals/2026-12-17",
+          "swe-rebench-2026-10/claude-opus-5-5/swe-rebench/2026-12-15",
+          "aa-coding-agent-index-2.1/claude-opus-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "frontiercode-2.0/claude-opus-5-5/artificial-analysis/2026-12-19/claude-code/max"
+        ],
+        "mechanical": [
+          "terminal-bench-4.1/claude-opus-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "aa-coding-agent-index-2.1/claude-opus-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "vals-harness-2026-12/claude-opus-5-5/vals/2026-12-17/claude-code",
+          "terminal-bench-4.1/claude-opus-5-5/vals/2026-12-17"
+        ],
+        "research": [
+          "swe-atlas-qna-aa-1/claude-opus-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "aa-intelligence-index-5.1/claude-opus-5-5/artificial-analysis/2026-12-19/high",
+          "epoch-eci-1/claude-opus-5-5/epoch/2026-12-19"
+        ],
+        "review": [
+          "swe-atlas-qna-aa-1/claude-opus-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "aa-intelligence-index-5.1/claude-opus-5-5/artificial-analysis/2026-12-19/high",
+          "epoch-eci-1/claude-opus-5-5/epoch/2026-12-19"
+        ]
+      },
+      "scores": {
+        "architecture": 9.6,
+        "debugging": 9.7,
+        "implementation": 9.7,
+        "mechanical": 8.8,
+        "research": 8.4,
+        "review": 9.4
+      },
+      "sd": {
+        "architecture": 0.375605,
+        "debugging": 0.41723,
+        "implementation": 0.28154,
+        "mechanical": 0.035981,
+        "research": 0.224056,
+        "review": 0.390295
+      },
+      "theta": 0.84172,
+      "traits": {
+        "applied": {
+          "debugging": 0.3,
+          "implementation": 0.3
+        },
+        "listed": []
+      }
+    },
+    "kiro-claude-sonnet-4-6": {
+      "catalog": "claude-sonnet-4-6",
+      "computed": {
+        "architecture": 5.2,
+        "debugging": 5.3,
+        "implementation": 5.9,
+        "mechanical": 8.3,
+        "research": 6.1,
+        "review": 5.3
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "low"
+      },
+      "cost": {
+        "factor": 0.87,
+        "from": "antigravity-claude-sonnet-4-6",
+        "value": 6.96
+      },
+      "effortCost": null,
+      "evidence": {
+        "architecture": [
+          "epoch-eci-1/claude-sonnet-4-6/epoch/2026-12-19",
+          "vibe-code-bench-1.1/claude-sonnet-4-6/vals/2026-11-19/claude-code"
+        ],
+        "debugging": [
+          "vibe-code-bench-1.1/claude-sonnet-4-6/vals/2026-11-19/claude-code"
+        ],
+        "implementation": [
+          "vibe-code-bench-1.1/claude-sonnet-4-6/vals/2026-11-19/claude-code",
+          "epoch-eci-1/claude-sonnet-4-6/epoch/2026-12-19",
+          "arena-webdev-1/claude-sonnet-4-6/arena/2026-12-18"
+        ],
+        "mechanical": [],
+        "research": [
+          "epoch-eci-1/claude-sonnet-4-6/epoch/2026-12-19"
+        ],
+        "review": [
+          "epoch-eci-1/claude-sonnet-4-6/epoch/2026-12-19"
+        ]
+      },
+      "provisional": true,
+      "scores": {
+        "architecture": 7,
+        "debugging": 8,
+        "implementation": 8,
+        "mechanical": 8.3,
+        "research": 6.1,
+        "review": 7
+      },
+      "sd": {
+        "architecture": 1.219392,
+        "debugging": 1.247449,
+        "implementation": 1.004963,
+        "mechanical": 0.147702,
+        "research": 0.625756,
+        "review": 1.123911
+      },
+      "theta": -1.328821,
+      "traits": {
+        "applied": {},
+        "listed": []
+      }
+    },
+    "kiro-claude-sonnet-5-5": {
+      "catalog": "claude-sonnet-5-5",
+      "computed": {
+        "architecture": 9,
+        "debugging": 9.1,
+        "implementation": 9.1,
+        "mechanical": 8.8,
+        "research": 8.1,
+        "review": 8.8
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "high",
+        "research": "high",
+        "review": "medium"
+      },
+      "cost": {
+        "factor": 1.3,
+        "from": "claude-sonnet-5-5",
+        "value": 4.2
+      },
+      "effortCost": {
+        "high": 2.16,
+        "low": 0.72,
+        "max": 18.06,
+        "xhigh": 6.08
+      },
+      "evidence": {
+        "architecture": [
+          "swe-atlas-qna-aa-1/claude-sonnet-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "frontiercode-2.0/claude-sonnet-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "aa-intelligence-index-5.1/claude-sonnet-5-5/artificial-analysis/2026-12-19/high",
+          "epoch-eci-1/claude-sonnet-5-5/epoch/2026-12-19",
+          "aa-coding-agent-index-2.1/claude-sonnet-5-5/artificial-analysis/2026-12-19/claude-code/max"
+        ],
+        "debugging": [
+          "aa-coding-agent-index-2.1/claude-sonnet-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "terminal-bench-4.1/claude-sonnet-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "frontiercode-2.0/claude-sonnet-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "swe-bench-pro-public-v2/claude-sonnet-5-5/scale-labs/2026-09-22",
+          "aa-intelligence-index-5.1/claude-sonnet-5-5/artificial-analysis/2026-12-19/high"
+        ],
+        "implementation": [
+          "vibe-code-bench-1.1.1/claude-sonnet-5-5/vals/2026-12-17",
+          "aa-coding-agent-index-2.1/claude-sonnet-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "frontiercode-2.0/claude-sonnet-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "terminal-bench-4.1/claude-sonnet-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "swe-bench-pro-public-v2/claude-sonnet-5-5/scale-labs/2026-09-22"
+        ],
+        "mechanical": [
+          "terminal-bench-4.1/claude-sonnet-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "aa-coding-agent-index-2.1/claude-sonnet-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "terminal-bench-4.1/claude-sonnet-5-5/vals/2026-12-17"
+        ],
+        "research": [
+          "swe-atlas-qna-aa-1/claude-sonnet-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "aa-intelligence-index-5.1/claude-sonnet-5-5/artificial-analysis/2026-12-19/high",
+          "epoch-eci-1/claude-sonnet-5-5/epoch/2026-12-19"
+        ],
+        "review": [
+          "swe-atlas-qna-aa-1/claude-sonnet-5-5/artificial-analysis/2026-12-19/claude-code/max",
+          "aa-intelligence-index-5.1/claude-sonnet-5-5/artificial-analysis/2026-12-19/high",
+          "epoch-eci-1/claude-sonnet-5-5/epoch/2026-12-19"
+        ]
+      },
+      "scores": {
+        "architecture": 9,
+        "debugging": 9.1,
+        "implementation": 9.1,
+        "mechanical": 8.8,
+        "research": 8.1,
+        "review": 8.8
+      },
+      "sd": {
+        "architecture": 0.783,
+        "debugging": 0.774563,
+        "implementation": 0.605047,
+        "mechanical": 0.099337,
+        "research": 0.449063,
+        "review": 0.79692
+      },
+      "theta": 0.557105,
+      "traits": {
+        "applied": {},
+        "listed": [
+          "refactoring/claude-sonnet-5-5/2026-12-19"
+        ]
+      }
+    },
+    "kiro-claude-sonnet-5-6": {
+      "catalog": "claude-sonnet-5-6",
+      "computed": {
+        "architecture": 9.2,
+        "debugging": 9.3,
+        "implementation": 9.3,
+        "mechanical": 8.8,
+        "research": 8.1,
+        "review": 8.9
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "medium",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": {
+        "factor": 1.3,
+        "from": "claude-sonnet-5-6",
+        "value": 1.78
+      },
+      "effortCost": null,
+      "evidence": {
+        "architecture": [
+          "aa-intelligence-index-5.1/claude-sonnet-5-6/artificial-analysis/2026-12-25/high",
+          "epoch-eci-1/claude-sonnet-5-6/epoch/2026-12-25",
+          "vibe-code-bench-1.1.1/claude-sonnet-5-6/vals/2026-12-22"
+        ],
+        "debugging": [
+          "terminal-bench-4.1/claude-sonnet-5-6/vals/2026-12-22",
+          "aa-intelligence-index-5.1/claude-sonnet-5-6/artificial-analysis/2026-12-25/high",
+          "vibe-code-bench-1.1.1/claude-sonnet-5-6/vals/2026-12-22"
+        ],
+        "implementation": [
+          "vibe-code-bench-1.1.1/claude-sonnet-5-6/vals/2026-12-22",
+          "terminal-bench-4.1/claude-sonnet-5-6/vals/2026-12-22",
+          "epoch-eci-1/claude-sonnet-5-6/epoch/2026-12-25"
+        ],
+        "mechanical": [
+          "terminal-bench-4.1/claude-sonnet-5-6/vals/2026-12-22"
+        ],
+        "research": [
+          "aa-intelligence-index-5.1/claude-sonnet-5-6/artificial-analysis/2026-12-25/high",
+          "epoch-eci-1/claude-sonnet-5-6/epoch/2026-12-25"
+        ],
+        "review": [
+          "aa-intelligence-index-5.1/claude-sonnet-5-6/artificial-analysis/2026-12-25/high",
+          "epoch-eci-1/claude-sonnet-5-6/epoch/2026-12-25"
+        ]
+      },
+      "scores": {
+        "architecture": 9.2,
+        "debugging": 9.3,
+        "implementation": 9.3,
+        "mechanical": 8.8,
+        "research": 8.1,
+        "review": 8.9
+      },
+      "sd": {
+        "architecture": 0.300619,
+        "debugging": 0.297592,
+        "implementation": 0.273421,
+        "mechanical": 0.034693,
+        "research": 0.150022,
+        "review": 0.268796
+      },
+      "theta": 0.625112,
+      "traits": {
+        "applied": {},
+        "listed": []
+      }
+    },
+    "kiro-gpt-5.6-luna": {
+      "catalog": "gpt-5.6-luna",
+      "computed": {
+        "architecture": 6,
+        "debugging": 6.1,
+        "implementation": 6.6,
+        "mechanical": 8.4,
+        "research": 6.5,
+        "review": 6
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": {
+        "factor": 5.45,
+        "from": "gpt-5.6-luna",
+        "value": 3.71
+      },
+      "effortCost": null,
+      "evidence": {
+        "architecture": [
+          "epoch-eci-1/gpt-5.6-luna/epoch/2026-12-19",
+          "vibe-code-bench-1.1/gpt-5.6-luna/vals/2026-11-19"
+        ],
+        "debugging": [
+          "vibe-code-bench-1.1/gpt-5.6-luna/vals/2026-11-19"
+        ],
+        "implementation": [
+          "vibe-code-bench-1.1/gpt-5.6-luna/vals/2026-11-19",
+          "epoch-eci-1/gpt-5.6-luna/epoch/2026-12-19",
+          "arena-webdev-1/gpt-5.6-luna/arena/2026-12-18"
+        ],
+        "mechanical": [],
+        "research": [
+          "epoch-eci-1/gpt-5.6-luna/epoch/2026-12-19"
+        ],
+        "review": [
+          "epoch-eci-1/gpt-5.6-luna/epoch/2026-12-19"
+        ]
+      },
+      "scores": {
+        "architecture": 6,
+        "debugging": 6.1,
+        "implementation": 6.6,
+        "mechanical": 8.4,
+        "research": 6.5,
+        "review": 6
+      },
+      "sd": {
+        "architecture": 0.898533,
+        "debugging": 0.929343,
+        "implementation": 0.745985,
+        "mechanical": 0.112493,
+        "research": 0.475302,
+        "review": 0.854104
+      },
+      "theta": -0.947349,
+      "traits": {
+        "applied": {},
+        "listed": []
+      }
+    },
+    "kiro-gpt-6-luna": {
+      "catalog": "gpt-6-luna",
+      "computed": {
+        "architecture": 4.2,
+        "debugging": 4.2,
+        "implementation": 5.2,
+        "mechanical": 8.1,
+        "research": 5.5,
+        "review": 4.2
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "medium",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "medium"
+      },
+      "cost": {
+        "factor": 4,
+        "from": "gpt-6-luna",
+        "value": 2.2
+      },
+      "effortCost": {
+        "high": 1.64,
+        "low": 0.17,
+        "max": 3.52,
+        "xhigh": 2.25
+      },
+      "evidence": {
+        "architecture": [
+          "swe-atlas-qna-aa-1/gpt-6-luna/artificial-analysis/2026-12-19/codex-cli/max",
+          "frontiercode-2.0/gpt-6-luna/artificial-analysis/2026-12-19/codex-cli/max",
+          "aa-intelligence-index-5.1/gpt-6-luna/artificial-analysis/2026-12-19/high",
+          "epoch-eci-1/gpt-6-luna/epoch/2026-12-19",
+          "aa-coding-agent-index-2.1/gpt-6-luna/artificial-analysis/2026-12-19/codex-cli/max"
+        ],
+        "debugging": [
+          "aa-coding-agent-index-2.1/gpt-6-luna/artificial-analysis/2026-12-19/codex-cli/max",
+          "terminal-bench-4.1/gpt-6-luna/artificial-analysis/2026-12-19/codex-cli/max",
+          "frontiercode-2.0/gpt-6-luna/artificial-analysis/2026-12-19/codex-cli/max",
+          "aa-intelligence-index-5.1/gpt-6-luna/artificial-analysis/2026-12-19/high",
+          "vibe-code-bench-1.1.1/gpt-6-luna/vals/2026-12-17"
+        ],
+        "implementation": [
+          "vibe-code-bench-1.1.1/gpt-6-luna/vals/2026-12-17",
+          "aa-coding-agent-index-2.1/gpt-6-luna/artificial-analysis/2026-12-19/codex-cli/max",
+          "frontiercode-2.0/gpt-6-luna/artificial-analysis/2026-12-19/codex-cli/max",
+          "terminal-bench-4.1/gpt-6-luna/artificial-analysis/2026-12-19/codex-cli/max",
+          "vibe-code-bench-1.1/gpt-6-luna/vals/2026-11-19"
+        ],
+        "mechanical": [
+          "terminal-bench-4.1/gpt-6-luna/artificial-analysis/2026-12-19/codex-cli/max",
+          "aa-coding-agent-index-2.1/gpt-6-luna/artificial-analysis/2026-12-19/codex-cli/max"
+        ],
+        "research": [
+          "swe-atlas-qna-aa-1/gpt-6-luna/artificial-analysis/2026-12-19/codex-cli/max",
+          "aa-intelligence-index-5.1/gpt-6-luna/artificial-analysis/2026-12-19/high",
+          "epoch-eci-1/gpt-6-luna/epoch/2026-12-19"
+        ],
+        "review": [
+          "swe-atlas-qna-aa-1/gpt-6-luna/artificial-analysis/2026-12-19/codex-cli/max",
+          "aa-intelligence-index-5.1/gpt-6-luna/artificial-analysis/2026-12-19/high",
+          "epoch-eci-1/gpt-6-luna/epoch/2026-12-19"
+        ]
+      },
+      "scores": {
+        "architecture": 4.2,
+        "debugging": 4.2,
+        "implementation": 5.2,
+        "mechanical": 8.1,
+        "research": 5.5,
+        "review": 4.2
+      },
+      "sd": {
+        "architecture": 0.496908,
+        "debugging": 0.546498,
+        "implementation": 0.384912,
+        "mechanical": 0.075258,
+        "research": 0.2904,
+        "review": 0.524194
+      },
+      "theta": -1.910597,
+      "traits": {
+        "applied": {},
+        "listed": []
+      }
+    },
+    "kiro-gpt-6.2-astra": {
+      "catalog": "gpt-6.2-astra",
+      "computed": {
+        "architecture": 9.1,
+        "debugging": 9.4,
+        "implementation": 9.3,
+        "mechanical": 8.8,
+        "research": 8.1,
+        "review": 8.9
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": {
+        "factor": 1.8,
+        "from": "gpt-6.2-astra",
+        "value": 30.38
+      },
+      "effortCost": {
+        "high": 1.79,
+        "low": 0.58,
+        "max": 3.34,
+        "xhigh": 2.2
+      },
+      "evidence": {
+        "architecture": [
+          "swe-atlas-qna-aa-1/gpt-6.2-astra/artificial-analysis/2026-12-19/codex-cli/high",
+          "frontiercode-2.0/gpt-6.2-astra/artificial-analysis/2026-12-19/codex-cli/high",
+          "epoch-eci-1/gpt-6.2-astra/epoch/2026-12-19",
+          "aa-coding-agent-index-2.1/gpt-6.2-astra/artificial-analysis/2026-12-19/codex-cli/high",
+          "vibe-code-bench-1.1.1/gpt-6.2-astra/vals/2026-12-17"
+        ],
+        "debugging": [
+          "swe-rebench-2026-10/gpt-6.2-astra/swe-rebench/2026-12-15",
+          "aa-coding-agent-index-2.1/gpt-6.2-astra/artificial-analysis/2026-12-19/codex-cli/high",
+          "terminal-bench-4.1/gpt-6.2-astra/artificial-analysis/2026-12-19/codex-cli/high",
+          "frontiercode-2.0/gpt-6.2-astra/artificial-analysis/2026-12-19/codex-cli/high",
+          "vibe-code-bench-1.1.1/gpt-6.2-astra/vals/2026-12-17"
+        ],
+        "implementation": [
+          "vibe-code-bench-1.1.1/gpt-6.2-astra/vals/2026-12-17",
+          "swe-rebench-2026-10/gpt-6.2-astra/swe-rebench/2026-12-15",
+          "aa-coding-agent-index-2.1/gpt-6.2-astra/artificial-analysis/2026-12-19/codex-cli/high",
+          "frontiercode-2.0/gpt-6.2-astra/artificial-analysis/2026-12-19/codex-cli/high",
+          "terminal-bench-4.1/gpt-6.2-astra/artificial-analysis/2026-12-19/codex-cli/high"
+        ],
+        "mechanical": [
+          "terminal-bench-4.1/gpt-6.2-astra/artificial-analysis/2026-12-19/codex-cli/high",
+          "aa-coding-agent-index-2.1/gpt-6.2-astra/artificial-analysis/2026-12-19/codex-cli/high",
+          "terminal-bench-4.1/gpt-6.2-astra/vals/2026-12-17"
+        ],
+        "research": [
+          "swe-atlas-qna-aa-1/gpt-6.2-astra/artificial-analysis/2026-12-19/codex-cli/high",
+          "epoch-eci-1/gpt-6.2-astra/epoch/2026-12-19"
+        ],
+        "review": [
+          "swe-atlas-qna-aa-1/gpt-6.2-astra/artificial-analysis/2026-12-19/codex-cli/high",
+          "epoch-eci-1/gpt-6.2-astra/epoch/2026-12-19"
+        ]
+      },
+      "scores": {
+        "architecture": 9.1,
+        "debugging": 9.4,
+        "implementation": 9.3,
+        "mechanical": 8.8,
+        "research": 8.1,
+        "review": 8.9
+      },
+      "sd": {
+        "architecture": 0.207792,
+        "debugging": 0.237849,
+        "implementation": 0.183005,
+        "mechanical": 0.027524,
+        "research": 0.105718,
+        "review": 0.193174
+      },
+      "theta": 0.660791,
+      "traits": {
+        "applied": {},
+        "listed": []
+      }
+    },
+    "kiro-grok-4.7": {
+      "catalog": "grok-4.7",
+      "computed": {
+        "architecture": 6.9,
+        "debugging": 6.7,
+        "implementation": 7.1,
+        "mechanical": 8.5,
+        "research": 7,
+        "review": 6.9
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": null,
+      "effortCost": null,
+      "evidence": {
+        "architecture": [
+          "swe-atlas-qna-aa-1/grok-4.7/artificial-analysis/2026-12-19/grok-cli/xhigh",
+          "frontiercode-2.0/grok-4.7/artificial-analysis/2026-12-19/grok-cli/xhigh",
+          "aa-intelligence-index-5.1/grok-4.7/artificial-analysis/2026-12-19/high",
+          "epoch-eci-1/grok-4.7/epoch/2026-12-19",
+          "aa-coding-agent-index-2.1/grok-4.7/artificial-analysis/2026-12-19/grok-cli/xhigh"
+        ],
+        "debugging": [
+          "aa-coding-agent-index-2.1/grok-4.7/artificial-analysis/2026-12-19/grok-cli/xhigh",
+          "terminal-bench-4.1/grok-4.7/artificial-analysis/2026-12-19/grok-cli/xhigh",
+          "frontiercode-2.0/grok-4.7/artificial-analysis/2026-12-19/grok-cli/xhigh",
+          "aa-intelligence-index-5.1/grok-4.7/artificial-analysis/2026-12-19/high",
+          "vibe-code-bench-1.1.1/grok-4.7/vals/2026-12-17"
+        ],
+        "implementation": [
+          "vibe-code-bench-1.1.1/grok-4.7/vals/2026-12-17",
+          "aa-coding-agent-index-2.1/grok-4.7/artificial-analysis/2026-12-19/grok-cli/xhigh",
+          "frontiercode-2.0/grok-4.7/artificial-analysis/2026-12-19/grok-cli/xhigh",
+          "terminal-bench-4.1/grok-4.7/artificial-analysis/2026-12-19/grok-cli/xhigh",
+          "vibe-code-bench-1.1/grok-4.7/vals/2026-11-19"
+        ],
+        "mechanical": [
+          "terminal-bench-4.1/grok-4.7/artificial-analysis/2026-12-19/grok-cli/xhigh",
+          "aa-coding-agent-index-2.1/grok-4.7/artificial-analysis/2026-12-19/grok-cli/xhigh"
+        ],
+        "research": [
+          "swe-atlas-qna-aa-1/grok-4.7/artificial-analysis/2026-12-19/grok-cli/xhigh",
+          "aa-intelligence-index-5.1/grok-4.7/artificial-analysis/2026-12-19/high",
+          "epoch-eci-1/grok-4.7/epoch/2026-12-19"
+        ],
+        "review": [
+          "swe-atlas-qna-aa-1/grok-4.7/artificial-analysis/2026-12-19/grok-cli/xhigh",
+          "aa-intelligence-index-5.1/grok-4.7/artificial-analysis/2026-12-19/high",
+          "epoch-eci-1/grok-4.7/epoch/2026-12-19"
+        ]
+      },
+      "scores": {
+        "architecture": 6.9,
+        "debugging": 6.7,
+        "implementation": 7.1,
+        "mechanical": 8.5,
+        "research": 7,
+        "review": 6.9
+      },
+      "sd": {
+        "architecture": 0.313606,
+        "debugging": 0.197929,
+        "implementation": 0.174636,
+        "mechanical": 0.023876,
+        "research": 0.229381,
+        "review": 0.386568
+      },
+      "theta": -0.620662,
+      "traits": {
+        "applied": {},
+        "listed": [
+          "long-context/grok-4.7/2026-12-19",
+          "refactoring/grok-4.7/2026-12-19"
+        ]
       }
     }
   },

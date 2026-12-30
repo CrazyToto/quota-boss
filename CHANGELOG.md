@@ -9,6 +9,11 @@ This format follows Keep a Changelog, and the project uses Semantic Versioning.
 ### Added
 
 - Kiro (AWS) as a free provider, off by default. It runs Qwen3 Coder Next through the official Kiro CLI on the 50 free credits a month, and Quota Boss books the credits Kiro reports for each run. Kiro may only read and edit files in the working folder: other folders, shell commands, deleting, Git hooks, the web and `.env` files are blocked, and Quota Boss checks after each run what it changed. Kiro counts as a training provider, and its terms do not name use from another tool, so read the note in setup first.
+- Paid Kiro plans are detected. Quota Boss reads the plan, the credits and the reset day from Kiro, turns on the models of that plan (Claude Opus 5.5, Sonnet 5.6 and 5.5, Haiku 5.5, Grok 4.7, GPT-5.6 Luna and more) and routes them by the benchmarks of the same model and by Kiro's credit rates. Credits spent outside Quota Boss count too. Built from Kiro's documentation; only the free plan has been run.
+
+### Changed
+
+- When a paid plan offers several models, only the one with the best value for the job gets trial jobs. Before, the strongest one got them, so a plan could spend its most expensive model on trivial work.
 
 ## [0.6.5] - 2026-12-30
 

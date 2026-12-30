@@ -6,6 +6,7 @@
     "grok-cli": "xAI Grok CLI",
     "devin-cli": "Devin CLI (Cognition)",
     "copilot-cli": "GitHub Copilot CLI",
+    "kiro-cli": "Kiro CLI (AWS)",
     "antigravity": "Google Antigravity CLI (agy)",
     "gemini-api": "Gemini API, one call without an agent loop",
     "junie": "JetBrains Junie CLI",
@@ -17,7 +18,7 @@
     "claude-fable-5-2": {
       "vendor": "anthropic",
       "released": "2026-11-09",
-      "routes": { "claude-fable-5-2": "claude-code" },
+      "routes": { "claude-fable-5-2": "claude-code", "kiro-claude-fable-5-2": "kiro-cli" },
       "aliases": { "vals": ["Claude Fable 5.2"], "swe-rebench": ["Fable 5.2"], "artificial-analysis": ["Claude Fable 5.2"], "epoch": ["Claude Fable 5.2"], "arena": ["Claude Fable 5.2"], "cognition": ["Claude Fable 5.2", "Fable 5.2"] }
     },
     "claude-opus-5-6": {
@@ -29,31 +30,31 @@
     "claude-sonnet-5-6": {
       "vendor": "anthropic",
       "released": "2026-12-21",
-      "routes": { "claude-sonnet-5-6": "claude-code" },
+      "routes": { "claude-sonnet-5-6": "claude-code", "kiro-claude-sonnet-5-6": "kiro-cli" },
       "aliases": { "vals": ["Claude Sonnet 5.6"], "scale-labs": ["Claude Sonnet 5.6"], "artificial-analysis": ["Claude Sonnet 5.6"], "epoch": ["Claude Sonnet 5.6"], "arena": ["Claude Sonnet 5.6"], "cognition": ["Claude Sonnet 5.6","Sonnet 5.6"], "models.dev": ["anthropic/claude-sonnet-5-6"], "openrouter": ["anthropic/claude-sonnet-5.6"] }
     },
     "claude-opus-5-5": {
       "vendor": "anthropic",
       "released": "2026-09-22",
-      "routes": { "claude-opus-5-5": "claude-code", "devin-claude-opus-5-5": "devin-cli", "jetbrains-claude-opus-5-5": "junie" },
+      "routes": { "claude-opus-5-5": "claude-code", "devin-claude-opus-5-5": "devin-cli", "jetbrains-claude-opus-5-5": "junie", "kiro-claude-opus-5-5": "kiro-cli" },
       "aliases": { "vals": ["Claude Opus 5.5"], "swe-rebench": ["Opus 5.5"], "artificial-analysis": ["Claude Opus 5.5"], "epoch": ["Claude Opus 5.5"], "arena": ["Claude Opus 5.5"], "cognition": ["Claude Opus 5.5", "Opus 5.5"] }
     },
     "claude-sonnet-5-5": {
       "vendor": "anthropic",
       "released": "2026-09-28",
-      "routes": { "claude-sonnet-5-5": "claude-code", "devin-claude-sonnet-5-5": "devin-cli", "jetbrains-claude-sonnet-5-5": "junie" },
+      "routes": { "claude-sonnet-5-5": "claude-code", "devin-claude-sonnet-5-5": "devin-cli", "jetbrains-claude-sonnet-5-5": "junie", "kiro-claude-sonnet-5-5": "kiro-cli" },
       "aliases": { "vals": ["Claude Sonnet 5.5"], "scale-labs": ["Claude Sonnet 5.5"], "artificial-analysis": ["Claude Sonnet 5.5"], "epoch": ["Claude Sonnet 5.5"], "arena": ["Claude Sonnet 5.5"], "cognition": ["Claude Sonnet 5.5", "Sonnet 5.5"] }
     },
     "claude-haiku-5-5": {
       "vendor": "anthropic",
       "released": "2026-10-07",
-      "routes": { "claude-haiku-5-5": "claude-code" },
+      "routes": { "claude-haiku-5-5": "claude-code", "kiro-claude-haiku-5-5": "kiro-cli" },
       "aliases": { "vals": ["Claude Haiku 5.5"], "scale-labs": ["Claude Haiku 5.5"], "artificial-analysis": ["Claude Haiku 5.5"], "epoch": ["Claude Haiku 5.5"], "arena": ["Claude Haiku 5.5"], "cognition": ["Claude Haiku 5.5", "Haiku 5.5"] }
     },
     "claude-sonnet-4-6": {
       "vendor": "anthropic",
       "released": "2026-02-17",
-      "routes": { "antigravity-claude-sonnet-4-6": "antigravity" },
+      "routes": { "antigravity-claude-sonnet-4-6": "antigravity", "kiro-claude-sonnet-4-6": "kiro-cli" },
       "aliases": { "vals": ["Claude Sonnet 4.6"], "epoch": ["Claude Sonnet 4.6"], "arena": ["Claude Sonnet 4.6"] }
     },
     "gpt-6.3-astra": {
@@ -65,7 +66,7 @@
     "gpt-6.2-astra": {
       "vendor": "openai",
       "released": "2026-11-17",
-      "routes": { "gpt-6.2-astra": "codex-cli" },
+      "routes": { "gpt-6.2-astra": "codex-cli", "kiro-gpt-6.2-astra": "kiro-cli" },
       "aliases": { "vals": ["GPT-6.2 Astra"], "swe-rebench": ["GPT-6.2 Astra"], "artificial-analysis": ["GPT-6.2 Astra"], "epoch": ["GPT-6.2 Astra"], "arena": ["GPT-6.2 Astra"], "cognition": ["GPT-6.2 Astra"] }
     },
     "gpt-6-astra": {
@@ -101,19 +102,19 @@
     "gpt-6-luna": {
       "vendor": "openai",
       "released": "2026-09-22",
-      "routes": { "gpt-6-luna": "codex-cli", "copilot-gpt-6-luna": "copilot-cli", "jetbrains-gpt-6-luna": "junie" },
+      "routes": { "gpt-6-luna": "codex-cli", "copilot-gpt-6-luna": "copilot-cli", "jetbrains-gpt-6-luna": "junie", "kiro-gpt-6-luna": "kiro-cli" },
       "aliases": { "vals": ["GPT-6 Luna"], "artificial-analysis": ["GPT-6 Luna"], "epoch": ["GPT-6 Luna"], "arena": ["GPT-6 Luna"], "cognition": ["GPT-6 Luna"] }
     },
     "gpt-5.6-luna": {
       "vendor": "openai",
       "released": "2026-07-09",
-      "routes": { "gpt-5.6-luna": "codex-cli" },
+      "routes": { "gpt-5.6-luna": "codex-cli", "kiro-gpt-5.6-luna": "kiro-cli" },
       "aliases": { "vals": ["GPT-5.6 Luna"], "epoch": ["GPT-5.6 Luna"], "arena": ["GPT-5.6 Luna"] }
     },
     "grok-4.7": {
       "vendor": "xai",
       "released": "2026-09-21",
-      "routes": { "grok-4.7": "grok-cli" },
+      "routes": { "grok-4.7": "grok-cli", "kiro-grok-4.7": "kiro-cli" },
       "aliases": { "vals": ["Grok 4.7"], "artificial-analysis": ["Grok 4.7"], "epoch": ["Grok 4.7"], "arena": ["Grok 4.7"], "cognition": ["Grok 4.7"] }
     },
     "grok-build-0.1": {

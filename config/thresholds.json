@@ -205,6 +205,36 @@
       "low": 0.76,
       "high": 1.92,
       "xhigh": 3.84
+    },
+    "kiro-claude-fable-5-2": {
+      "low": 0.85,
+      "high": 2.6,
+      "xhigh": 5.35
+    },
+    "kiro-claude-haiku-5-5": {
+      "low": 0.53,
+      "high": 1.62,
+      "xhigh": 2.6
+    },
+    "kiro-claude-opus-5-5": {
+      "low": 0.42,
+      "high": 1.43,
+      "xhigh": 2.8
+    },
+    "kiro-claude-sonnet-5-5": {
+      "low": 0.72,
+      "high": 2.16,
+      "xhigh": 6.08
+    },
+    "kiro-gpt-6-luna": {
+      "low": 0.17,
+      "high": 1.64,
+      "xhigh": 2.25
+    },
+    "kiro-gpt-6.2-astra": {
+      "low": 0.58,
+      "high": 1.79,
+      "xhigh": 2.2
     }
   },
   "history": {

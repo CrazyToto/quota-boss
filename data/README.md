@@ -152,6 +152,7 @@ supporting evidence and traits, and suggested relative costs where comparable pr
 Each scoring policy has a reason. `referenceModels`, `thetaRidge`, and `lambdaK` set the ability scale and shrinkage.
 `oldVersionFactor` and `effortPreference` govern evidence selection and weighting. `bootstrap` and `confidence` govern
 uncertainty, and `traitBonus` limits score adjustments. `costReference` and `planFactor` govern within-pool cost estimates.
+`routeCost` prices a model reached through another plan: the cost on its own route (`from`) times how that plan prices it against list price (`factor`).
 A cost ratio pairs prices at medium effort when both models have one, else at the effort `effortPreference` ranks first. A
 price at another effort is taken back to medium with each model's effort curve: the curve measured on benchmarks, else the
 router's curve from `config/thresholds.json`. The router applies the curve again for the effort it picks.

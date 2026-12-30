@@ -125,6 +125,7 @@ function useReport(active, config) {
   const global = lib.readUse(), local = active.use;
   const lines = ['Subscriptions'];
   const raw = rawProviders(active);
+  lib.applyPlanCredits(raw.providers, lib.readPlanModels());
   const now = Date.now();
   const limits = lib.readProviderLimits(raw, { claude: lib.readState().claude, codex: lib.readCodexLimits(now, config.thresholds) }, now);
   const context = lib.providerContext(raw, limits);

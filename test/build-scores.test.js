@@ -454,6 +454,18 @@ test('fixed inputs produce identical bytes and a report sorted by pool and route
   assert.deepEqual(output.inputs, { evidence: 6, units: 2, sha256: readInput(root).sha256 });
 });
 
+test('a route through another plan follows the cost on the model\'s own route', () => {
+  const input = structuredClone(readInput(repo).input);
+  const run = () => build(input, { today: '2026-12-30', sha256: '' }).models;
+  const before = run(), rule = input.benchmarks.policy.routeCost.factors['kiro-claude-haiku-5-5'];
+  assert.deepEqual(before['kiro-claude-haiku-5-5'].cost, { value: Math.round(before['claude-haiku-5-5'].cost.value * rule.factor * 100) / 100, from: 'claude-haiku-5-5', factor: rule.factor });
+  // The reference model has no price ratio of its own, so the table cost counts.
+  assert.equal(before['claude-opus-5-5'].cost, null);
+  assert.equal(before['kiro-claude-opus-5-5'].cost.value, input.table.models['claude-opus-5-5'].cost);
+  rule.factor *= 2;
+  assert.equal(run()['kiro-claude-haiku-5-5'].cost.value, Math.round(before['claude-haiku-5-5'].cost.value * rule.factor * 100) / 100);
+});
+
 test('real-data build scores every catalog route and reproduces the checked-in artifact', t => {
   const root = writeFixture(t, fixture());
   const out = path.join(root, 'real.json');

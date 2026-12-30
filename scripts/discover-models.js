@@ -43,12 +43,25 @@ function kiloBilling(model, id) {
   return input === 0 && output === 0 ? 'included' : 'unknown';
 }
 // Kiro takes credits for every model. A cheap one fits the free plan's 50 credits a month; a dearer one would empty it.
+// A paid plan has 1,000 credits or more and stops when they are used up, so there every model with a credit rate counts.
 const KIRO_CHEAP = 0.3;
 /** `kiro-cli chat --list-models --format json`: the models of the account's plan with their credit multipliers. */
 function parseKiro(text) {
   const data = JSON.parse(text);
   return (Array.isArray(data?.models) ? data.models : []).filter(model => typeof model?.model_id === 'string' && SLUG.test(model.model_id))
-    .map(model => ({ id: model.model_id, billing: typeof model.rate_multiplier === 'number' && model.rate_multiplier <= KIRO_CHEAP ? 'included' : 'per-token' }));
+    .map(model => ({ id: model.model_id, billing: typeof model.rate_multiplier === 'number' && model.rate_multiplier <= KIRO_CHEAP ? 'included' : 'per-token',
+      ...(Number.isFinite(model.rate_multiplier) && model.rate_multiplier > 0 ? { rate: model.rate_multiplier } : {}) }));
+}
+/** `/usage`: "Estimated Usage | resets on 2027-01-01 | KIRO FREE" and "Credits (0.07 of 50 covered in plan), 0.1%". Returns
+ *  { plan, credits }; a plan name this does not know is null and treated like the free one. */
+function parseKiroPlan(text, now = Date.now()) {
+  const clean = String(text).replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '');
+  const name = /\bKIRO[ \t]+([A-Z][A-Z+ ]{0,30})/.exec(clean)?.[1].trim() ?? '';
+  const plan = /^FREE\b/.test(name) ? 'free' : /^(?:PRO|POWER|TEAMS?|BUSINESS|ENTERPRISE)\b(?!.*\b(?:TRIAL|EXPIRED|CANCELL?ED)\b)/.test(name) ? 'paid' : null;
+  const amounts = /Credits \(([\d.,]+) of ([\d.,]+) covered in plan\)/i.exec(clean)?.slice(1).map(value => Number(value.replaceAll(',', '')));
+  const day = /resets on (\d{4}-\d{2}-\d{2})\b/.exec(clean)?.[1];
+  const credits = amounts && { used: amounts[0], budget: amounts[1], at: now, resetsAt: day ? Date.parse(day) : lib.counterWindow('monthly', now).end };
+  return { plan, credits: lib.planCredits(credits) };
 }
 /** `kilo models kilo --verbose`: a full slug followed by a pretty-printed JSON object. */
 function parseKilo(text) {
@@ -83,7 +96,8 @@ const LISTERS = {
   devin: { args: ['models', 'list', '--format', 'json'], parse: parseDevin, source: 'devin models list', plan: { args: ['auth', 'status'], parse: parseDevinPlan } },
   // `agy models` lists only what the account's plan includes, so a listed model counts as included.
   agy: { args: ['models'], parse: parseTabList, source: 'agy models', listedIsIncluded: true },
-  'kiro-cli': { args: ['chat', '--list-models', '--format', 'json'], parse: parseKiro, source: 'kiro-cli chat --list-models' },
+  'kiro-cli': { args: ['chat', '--list-models', '--format', 'json'], parse: parseKiro, source: 'kiro-cli chat --list-models',
+    plan: { args: ['chat', '--no-interactive', '/usage'], parse: parseKiroPlan }, creditsOnPaid: true },
   kilo: { args: ['models', 'kilo', '--verbose'], parse: parseKilo, source: 'kilo models kilo --verbose' },
 };
 const BUILTIN_LISTERS = {
@@ -126,7 +140,8 @@ function compare(providerId, listed, config) {
     for (const hit of hits) used.add(hit.id);
     if (!hits.length) { rows.missing.push({ id, cliModel, off: model.enabled === false }); continue; }
     const billing = hits.every(hit => hit.billing === 'per-token') ? 'per-token' : hits.some(hit => hit.billing === 'included') ? 'included' : 'unknown';
-    rows[model.enabled === false ? 'off' : 'routed'].push({ id, cliModel, billing });
+    const rate = hits.find(hit => hit.rate)?.rate;
+    rows[model.enabled === false ? 'off' : 'routed'].push({ id, cliModel, billing, ...(rate ? { rate } : {}) });
   }
   const unknown = listed.filter(item => !used.has(item.id) && !knownFamilies.has(family(item.id)));
   rows.unknown = unknown.map(item => item.id);
@@ -136,11 +151,11 @@ function compare(providerId, listed, config) {
 }
 
 function report(providerId, rows, source, providerOff = false) {
-  const note = billing => billing === 'per-token' ? ', priced per token' : billing === 'included' ? ', no price shown' : '';
+  const note = ({ billing, rate }) => rate ? ', ' + rate + 'x credits' : billing === 'per-token' ? ', priced per token' : billing === 'included' ? ', no price shown' : '';
   const lines = ['Models your ' + providerId + ' account offers (' + source + ')'];
   if (providerOff) lines.push('  ' + providerId + ' itself is off, so nothing here is routed yet: quota-boss use ' + providerId + ' on');
-  for (const row of rows.routed) lines.push('  routed   ' + row.id + ' (' + row.cliModel + note(row.billing) + ')');
-  for (const row of rows.off) lines.push('  off      ' + row.id + ' (' + row.cliModel + note(row.billing) + '): quota-boss use ' + row.id + ' on, if your plan includes it');
+  for (const row of rows.routed) lines.push('  routed   ' + row.id + ' (' + row.cliModel + note(row) + ')');
+  for (const row of rows.off) lines.push('  off      ' + row.id + ' (' + row.cliModel + note(row) + '): quota-boss use ' + row.id + ' on, if your plan includes it');
   for (const row of rows.missing) lines.push('  missing  ' + row.id + ' (' + row.cliModel + '): not offered to this account' + (row.off ? '' : '; quota-boss use ' + row.id + ' off'));
   if (rows.unknownIncluded.length) {
     const names = families(rows.unknownIncluded);
@@ -158,8 +173,9 @@ function listerOf(provider, id) {
   return Object.hasOwn(LISTERS, name) ? LISTERS[name] : null;
 }
 const RUN = { encoding: 'utf8', timeout: 60 * 1000, maxBuffer: MAX_BYTES, windowsHide: true };
-/** Runs the provider's list command (and its plan command, if any). Returns { listed, plan, lister } or throws a short reason. */
-function list(providerId, config, run, find) {
+/** Runs the provider's list command (and its plan command, if any). Returns { listed, plan, credits, lister } or throws a short
+ *  reason. knownPlan: the plan stored before; one failed `/usage` must not turn the models of a paid Kiro plan off. */
+function list(providerId, config, run, find, knownPlan = null) {
   const provider = config.providers.providers[providerId];
   const lister = listerOf(provider, providerId);
   if (!lister) throw new Error(providerId + ' has no command that lists the models of your account.');
@@ -173,14 +189,19 @@ function list(providerId, config, run, find) {
   // Unknown billing is included only where the lister says its list holds just the plan's models; anywhere else it
   // stays off, so a future provider can never bill beyond its plan without the user's own use <model> on.
   if (lister.listedIsIncluded) listed = listed.map(row => row.billing === 'unknown' ? { ...row, billing: 'included' } : row);
-  let plan = null;
+  let plan = null, credits = null;
   if (lister.plan) {
     try {
       const status = run(executable, lister.plan.args, RUN);
-      if (!status.error && status.status === 0) plan = lister.plan.parse(status.stdout ?? '');
+      if (!status.error && status.status === 0) plan = lister.plan.parse((status.stdout ?? '') + '\n' + (status.stderr ?? ''));
+      if (plan && typeof plan === 'object') ({ plan, credits } = plan);
     } catch { plan = null; }
+    if (lister.creditsOnPaid) {
+      plan ??= knownPlan;
+      if (plan === 'paid') listed = listed.map(row => row.rate ? { ...row, billing: 'included' } : row);
+    }
   }
-  return { listed, plan, lister };
+  return { listed, plan, credits, lister };
 }
 
 /** Which table models of a provider its account has. Every listed model the plan includes goes on; a priced or unknown one stays off
@@ -227,9 +248,9 @@ function refresh({ config = lib.loadConfig(undefined, { use: false, tolerant: tr
     const lister = listerOf(provider, id);
     if (!lister || !only && !find(lister.command ?? provider.cli.command)) continue;
     try {
-      const { listed, plan } = list(id, config, run, find);
-      listings[id] = { listed, source: lister.source };
       const before = old.providers[id] ?? { on: [], off: [] };
+      const { listed, plan, credits } = list(id, config, run, find, before.plan);
+      listings[id] = { listed, source: lister.source };
       const rows = compare(id, listed, config);
       const detected = lister.reportOnly ? { on: [], off: [] } : planState(id, listed, plan, config, rows);
       const names = families(rows.unknownIncluded).sort().slice(0, 50);
@@ -238,7 +259,8 @@ function refresh({ config = lib.loadConfig(undefined, { use: false, tolerant: tr
         if (Object.hasOwn(old.providers, id)) next[id] = { ...before, newIds: [], listedAt: now };
         continue;
       }
-      const state = { ...(detected ?? before), new: names, newIds: [...new Set(rows.unknownIncluded)].sort().slice(0, 200), listedAt: now };
+      const balance = credits ?? before.credits;
+      const state = { ...(detected ?? before), ...(balance ? { credits: balance } : {}), new: names, newIds: [...new Set(rows.unknownIncluded)].sort().slice(0, 200), listedAt: now };
       const on = state.on.filter(model => !before.on.includes(model)), off = state.off.filter(model => !before.off.includes(model));
       const added = names.filter(name => !before.new?.includes(name));
       if (on.length || off.length || added.length || !lister.reportOnly && before.plan !== state.plan)
@@ -298,4 +320,4 @@ if (require.main === module && process.argv[2] === '--refresh') {
   try { refresh(); } catch { /* the next session start tries again */ }
 }
 
-module.exports = { discover, refresh, refreshIfStale, planState, changeLines, compare, parseDevin, parseDevinPlan, parseTabList, parseKiro, parseKilo, parseCodex, selectedModel, matches, LISTERS };
+module.exports = { discover, refresh, refreshIfStale, planState, changeLines, compare, parseDevin, parseDevinPlan, parseTabList, parseKiro, parseKiroPlan, parseKilo, parseCodex, selectedModel, matches, LISTERS };

@@ -34,7 +34,10 @@ test('every shipped CLI template against local executables', { concurrency: true
     // Independent expansion: explicit effort and default model, as requested by the invocation below.
     const full = 'Your working directory is ' + path.resolve(dir) + ' and every file is inside it. Use relative file paths.\n\n' + prompt;
     const stdin = original.cli.promptVia === 'stdin';
-    const expected = require('../scripts/lib').dropInput(original.cli.args).map(arg => arg.replaceAll('{effort}', 'high').replaceAll('{model}', original.cli.defaultModel || '').replaceAll('{prompt}', full));
+    // A model without effort levels (Kiro's Qwen) drops the effort flag with its value.
+    const levelless = Array.isArray(entry?.[1].efforts) && !entry[1].efforts.length;
+    const template = require('../scripts/lib').dropInput(original.cli.args).filter((arg, i, all) => !levelless || !arg.includes('{effort}') && !all[i + 1]?.includes('{effort}'));
+    const expected = template.map(arg => arg.replaceAll('{effort}', 'high').replaceAll('{model}', original.cli.defaultModel || '').replaceAll('{prompt}', full));
     // Kiro's answer is a log that proves what it changed: a torn one is not accepted.
     const expectedCases = id === 'kiro' ? { ...cases, 'bad-output': ['failed', null] } : cases;
     for (const [scenario, [kind, feedback]] of Object.entries(expectedCases)) {
@@ -95,7 +98,7 @@ test('every shipped CLI template against local executables', { concurrency: true
     // Also lock explicit registry model substitution where supported by the template.
     if (entry?.[1].cliModel) {
       const selected = runner.selection({ provider: id, model, effort: 'low' }, config, { allowTrainingProviders: true });
-      const args = original.cli.args.map(arg => arg.replaceAll('{effort}', 'low').replaceAll('{model}', entry[1].cliModel));
+      const args = (levelless ? template : original.cli.args).map(arg => arg.replaceAll('{effort}', 'low').replaceAll('{model}', entry[1].cliModel));
       if (!original.cli.args.some(arg => arg.includes('{model}'))) {
         const flag = args.findIndex(arg => ['-m', '--model'].includes(arg)); args[flag + 1] = entry[1].cliModel;
       }

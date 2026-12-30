@@ -99,7 +99,7 @@ function validate(input, options) {
     lambdaK: ['value'], bootstrap: ['samples', 'seed'], confidence: ['high', 'medium'], traitBonus: ['specialty', 'cap'],
     costReference: ['pools', 'minPairs', 'maxFallbackSpread'], planFactor: ['factors']
   };
-  const policy = record(config.policy, policyAt, ['runnerWeights', 'halfLifeDays', 'staleDays', ...Object.keys(scoreFields)], ['scoreMap', 'replayIntercept']);
+  const policy = record(config.policy, policyAt, ['runnerWeights', 'halfLifeDays', 'staleDays', ...Object.keys(scoreFields)], ['scoreMap', 'replayIntercept', 'routeCost']);
   const weights = record(policy.runnerWeights, policyAt + '.runnerWeights', weightedRunners);
   for (const runner of weightedRunners) check(policyAt + '.runnerWeights', runner, unit(weights[runner]), 'in [0,1]');
   for (const field of ['halfLifeDays', 'staleDays']) check(policyAt, field, positiveInteger(policy[field]), 'a positive integer');
@@ -112,6 +112,7 @@ function validate(input, options) {
   const scorePolicy = {};
   if (own(policy, 'scoreMap')) scoreFields.scoreMap = ['default', 'categories'];
   if (own(policy, 'replayIntercept')) scoreFields.replayIntercept = ['value'];
+  if (own(policy, 'routeCost')) scoreFields.routeCost = ['factors'];
   for (const [field, keys] of Object.entries(scoreFields)) {
     const at = policyAt + '.' + field;
     scorePolicy[field] = record(policy[field], at, [...keys, 'reason']);
@@ -167,6 +168,13 @@ function validate(input, options) {
   entries(scorePolicy.planFactor.factors, at('planFactor.factors'), (factor, location, route) => {
     reference(location, 'table entry', route, tableModels);
     check(location, 'factor', positive(factor), 'positive');
+  });
+  if (scorePolicy.routeCost) entries(scorePolicy.routeCost.factors, at('routeCost.factors'), (value, location, route) => {
+    const item = record(value, location, ['from', 'factor']);
+    reference(location, 'table entry', route, tableModels);
+    check(location, 'factor', positive(item.factor), 'positive');
+    const sameModel = Object.values(catalogModels).some(model => object(model?.routes) && own(model.routes, route) && own(model.routes, item.from));
+    check(location, 'from', item.from !== route && sameModel && !own(scorePolicy.routeCost.factors, item.from), 'another route of the same model with a cost of its own');
   });
 
   entries(config.sources, benchmarksFile + ': sources', (value, at) => {

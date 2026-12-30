@@ -2,7 +2,12 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { discover, parseDevin, parseKiro, parseTabList, parseKilo, parseCodex, selectedModel, matches } = require('../scripts/discover-models');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const lib = require('../scripts/lib');
+const { discover, parseDevin, parseKiro, parseKiroPlan, parseTabList, parseKilo, parseCodex, selectedModel, matches } = require('../scripts/discover-models');
+const { refresh, refreshIfStale, planState, parseDevinPlan, changeLines } = require('../scripts/discover-models');
 
 const config = () => ({
   providers: { providers: {
@@ -99,6 +104,89 @@ test('Kiro JSON: only cheap credit multipliers count as included', () => {
   assert.throws(() => parseKiro('not json'));
 });
 
+const DAY = 86400000, kiroNow = Date.parse('2026-12-30T12:00:00Z');
+const kiroUsage = (plan, used, budget, day = '2027-01-01') => '\u001b[1mEstimated Usage\u001b[0m | resets on ' + day + ' | KIRO ' + plan
+  + '\nCredits (' + used + ' of ' + budget + ' covered in plan), 0.1%\nManage your plan at https://app.kiro.dev/account/usage\n';
+
+test('Kiro usage: plan, budget, used credits and reset day come from /usage', () => {
+  const resetsAt = Date.parse('2027-01-01');
+  assert.deepEqual(parseKiroPlan(kiroUsage('FREE', '0.07', '50'), kiroNow), { plan: 'free', credits: { budget: 50, used: 0.07, at: kiroNow, resetsAt } });
+  for (const [name, budget] of [['PRO', '1,000'], ['PRO+', '2,000'], ['PRO MAX', '5000'], ['POWER', '10,000']]) {
+    const read = parseKiroPlan(kiroUsage(name, '1,234.5', budget), kiroNow);
+    assert.equal(read.plan, 'paid', name);
+    assert.deepEqual([read.credits.budget, read.credits.used], [Number(budget.replace(',', '')), 1234.5]);
+  }
+  // A plan nobody knows, a trial or a missing line is never taken for a paid plan.
+  for (const name of ['GOLD', 'PRO TRIAL', 'PRO EXPIRED', '']) assert.equal(parseKiroPlan(kiroUsage(name, '1', '50'), kiroNow).plan, null, name);
+  assert.deepEqual(parseKiroPlan('', kiroNow), { plan: null, credits: null });
+  // A day that is over or far away is no monthly reset, and a budget of 0 is no budget.
+  for (const text of [kiroUsage('PRO', '1', '1000', '2026-12-01'), kiroUsage('PRO', '1', '1000', '2027-06-01'), kiroUsage('PRO', '1', '0')])
+    assert.equal(parseKiroPlan(text, kiroNow).credits, null);
+  assert.equal(parseKiroPlan('KIRO PRO\nCredits (3 of 1000 covered in plan)', kiroNow).credits.resetsAt, Date.parse('2027-01-01'), 'no day named: the 1st');
+});
+
+test('Kiro: a paid plan turns its models on, a free one keeps only the cheap model, a failed /usage changes nothing', () => {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'qb-kiro-plan-')), 'plan-models.json'), use = lib.normalizeUse({});
+  const cfg = { providers: { providers: { kiro: { cli: { command: 'kiro-cli', args: ['--model', '{model}'] } } } }, models: { models: {
+    qwen: { pool: 'kiro', cliModel: 'qwen3-coder-next' }, opus: { pool: 'kiro', cliModel: 'claude-opus-5.5', plans: ['paid'], enabled: false },
+    haiku: { pool: 'kiro', cliModel: 'claude-haiku-5.5', plans: ['paid'], enabled: false }, astra: { pool: 'kiro', cliModel: 'gpt-6.2-astra', plans: ['paid'], enabled: false } } } };
+  const models = JSON.stringify({ models: [['qwen3-coder-next', 0.05], ['claude-opus-5.5', 2], ['claude-haiku-5.5', 0.06]].map(([model_id, rate_multiplier]) => ({ model_id, rate_multiplier })) });
+  // /usage may answer on stderr.
+  const ask = (usage, now) => refresh({ config: cfg, file, use, now, find: c => c, run: (exe, args) => args.includes('/usage')
+    ? usage === null ? { status: 1, stdout: '' } : { status: 0, stdout: '', stderr: usage } : { status: 0, stdout: models } });
+  const stored = () => lib.readPlanModels(file).providers.kiro;
+  ask(kiroUsage('FREE', '1', '50', new Date(Date.now() + 5 * DAY).toISOString().slice(0, 10)), 1000);
+  assert.deepEqual([stored().plan, stored().on, stored().off], ['free', ['qwen'], ['astra', 'haiku', 'opus']]);
+  const upgraded = ask(kiroUsage('PRO', '1', '1,000', new Date(Date.now() + 5 * DAY).toISOString().slice(0, 10)), 2000);
+  assert.deepEqual(changeLines(upgraded.changes), ['kiro (paid plan): on haiku, opus']);
+  assert.deepEqual([stored().plan, stored().on, stored().off, stored().credits.budget], ['paid', ['haiku', 'opus', 'qwen'], ['astra'], 1000]);
+  const failed = ask(null, 3000);
+  assert.deepEqual(failed.changes, []);
+  assert.deepEqual([stored().plan, stored().on, stored().credits.budget], ['paid', ['haiku', 'opus', 'qwen'], 1000]);
+});
+
+test('a detected Kiro plan sets the budget, counts use outside Quota Boss and routes as a subscription', t => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'qb-kiro-home-')), before = process.env.QUOTA_BOSS_HOME;
+  process.env.QUOTA_BOSS_HOME = home;
+  t.after(() => { if (before === undefined) delete process.env.QUOTA_BOSS_HOME; else process.env.QUOTA_BOSS_HOME = before; });
+  const now = kiroNow, at = now - 3600000, resetsAt = Date.parse('2027-01-15');
+  const plans = (plan, credits) => ({ providers: { kiro: { plan, on: [], off: [], credits } } });
+  const providers = () => ({ caps: {}, providers: { kiro: { ...lib.BUILTIN_PROVIDERS.providers.kiro, enabled: true } } });
+  const monthly = config => lib.readProviderLimits(config, {}, now).kiro.windows.monthly;
+  const free = providers();
+  lib.applyPlanCredits(free.providers, plans('free', { budget: 50, used: 5, at, resetsAt }));
+  assert.equal(free.providers.kiro.kind, 'free');
+  const paid = providers();
+  lib.applyPlanCredits(paid.providers, plans('paid', { budget: 1000, used: 200, at, resetsAt }));
+  assert.equal(paid.providers.kiro.kind, 'subscription');
+  assert.equal(lib.BUILTIN_PROVIDERS.providers.kiro.quota.windows.monthly.budget, 50, 'the shipped provider stays as it is');
+  // One run before the balance was read (already in it) and one after it.
+  lib.appendUsage('kiro', 30, 'credits', paid, at - 60000);
+  lib.appendUsage('kiro', 50, 'credits', paid, at + 60000);
+  assert.deepEqual([monthly(paid).counted, monthly(paid).used_percent, monthly(paid).resets_at], [250, 25, resetsAt / 1000]);
+  // After the plan's own reset only runs since then count, with the plan's budget.
+  const reset = providers();
+  lib.applyPlanCredits(reset.providers, plans('paid', { budget: 1000, used: 900, at: at - 5 * DAY, resetsAt: at }));
+  assert.equal(monthly(reset).counted, 50);
+  // Without a balance the shipped budget and the calendar month stay.
+  const plain = providers();
+  lib.applyPlanCredits(plain.providers, plans('paid', undefined));
+  assert.deepEqual([plain.providers.kiro.kind, monthly(plain).counted], ['free', 80]);
+});
+
+test('every shipped Kiro model beyond the free one is for paid plans, off, and rated like the same model elsewhere', () => {
+  const table = require('../config/models.json').models, catalog = require('../data/catalog.json').models;
+  const mine = Object.entries(table).filter(([id, model]) => model.pool === 'kiro' && id !== 'kiro-qwen3-coder-next');
+  assert.ok(mine.length >= 10);
+  for (const [id, model] of mine) {
+    assert.deepEqual([model.plans, model.enabled], [['paid'], false], id);
+    const twin = Object.keys(Object.values(catalog).find(entry => Object.hasOwn(entry.routes, id)).routes).find(route => !route.startsWith('kiro-'));
+    assert.deepEqual(model.scores, table[twin].scores, id);
+    const priced = require('../data/benchmarks.json').policy.routeCost.factors[id];
+    assert.equal(model.cost, priced ? Math.round(table[priced.from].cost * priced.factor * 100) / 100 : 13.5, id);
+  }
+});
+
 test('Devin JSON: a price means per-token, none or Free means included, bad ids are dropped', () => {
   assert.deepEqual(parseDevin(devinJson).map(m => m.id + ':' + m.billing), ['swe-2-flash-medium:included', 'swe-2-flash-max-lightning:per-token',
     'swe-2-1-medium:per-token', 'swe-2-1-high:per-token', 'kimi-k3-1-pro-high:included']);
@@ -156,11 +244,6 @@ test('cli-run never runs an off model and picks the single on model without --mo
   assert.doesNotThrow(() => selection({ provider: 'devin' }, cfg, {}));
 });
 
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
-const lib = require('../scripts/lib');
-const { refresh, refreshIfStale, planState, parseDevinPlan, changeLines } = require('../scripts/discover-models');
 const tempFile = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'qb-plans-')), 'plan-models.json');
 const status = plan => 'Logged in (via Devin).\n\nUser:\n  Email:             someone@example.com\n\nAccount:\n  Tier:              Devin ' + plan + '\n  Plan:              ' + plan + '\n';
 const devinRun = plan => (exe, args) => ({ status: 0, stdout: args[0] === 'auth' ? status(plan) : devinJson });

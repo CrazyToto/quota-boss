@@ -345,7 +345,10 @@ function loadConfig(project = findProjectConfig(), options = {}) {
   // Active provisional entries of the catalog join before the plan models and use switches, so `use <id> off` works.
   // The table without use switches leaves them out, so the model discovery that feeds them never sees its own output.
   if (options.use !== false) require('./catalog').mergeInto(models.models, { shipped: shippedModels, providers: providers.providers, providersOff: globalUse.providersOff, planModels });
-  if (options.use !== false || options.plans === true) applyPlanModels(models.models, planModels(), manualOn, off);
+  if (options.use !== false || options.plans === true) {
+    applyPlanModels(models.models, planModels(), manualOn, off);
+    applyPlanCredits(providers.providers, planModels());
+  }
   for (const id of manualOn) {
     if (!off.has(id) && Object.hasOwn(models.models, id) && models.models[id]?.enabled === false) models.models[id] = { ...models.models[id], enabled: true };
   }
@@ -379,6 +382,23 @@ function projectUse(config) {
 }
 function readUse() { return normalizeUse(readJson(useFile(), {})); }
 
+/** The credit balance a CLI reported for the account's plan, or null when a number is missing or makes no sense. */
+function planCredits(value) {
+  const { budget, used, at, resetsAt } = object(value);
+  const valid = Number.isFinite(budget) && budget > 0 && budget <= 1e9 && Number.isFinite(used) && used >= 0 && used <= 1e9
+    && Number.isFinite(at) && at > 0 && Number.isFinite(resetsAt) && resetsAt > at && resetsAt - at <= 32 * 86400000;
+  return valid ? { budget, used, at, resetsAt } : null;
+}
+/** A provider whose CLI names its plan gets that plan's credits, and a paid plan routes like any other subscription. */
+function applyPlanCredits(providers, plans) {
+  for (const [id, { plan, credits }] of Object.entries(plans.providers)) {
+    const provider = Object.hasOwn(providers, id) ? providers[id] : null, monthly = provider?.quota?.windows?.monthly;
+    if (provider?.quota?.source !== 'counter' || monthly?.unit !== 'credits' || !credits) continue;
+    providers[id] = { ...provider, ...(plan === 'paid' && provider.kind === 'free' ? { kind: 'subscription' } : {}),
+      quota: { ...provider.quota, seen: credits, windows: { ...provider.quota.windows, monthly: { ...monthly, budget: credits.budget } } } };
+  }
+}
+
 /** What each provider's CLI last said about the account's models (written by discover-models refresh). */
 function planModelsFile() { return path.join(getPaths().quotaBossHome, 'plan-models.json'); }
 function readPlanModels(file = planModelsFile()) {
@@ -391,7 +411,8 @@ function readPlanModels(file = planModelsFile()) {
     const item = object(entry);
     providers[id] = { ...(['free', 'paid'].includes(item.plan) ? { plan: item.plan } : {}), on: ids(item.on), off: ids(item.off),
       // When this provider's own list last succeeded: a provider that fails keeps its old lists, and they age from here.
-      ...(time(item.listedAt) ? { listedAt: time(item.listedAt) } : {}) };
+      ...(time(item.listedAt) ? { listedAt: time(item.listedAt) } : {}),
+      ...(planCredits(item.credits) ? { credits: planCredits(item.credits) } : {}) };
     if (Array.isArray(item.new)) providers[id].new = [...new Set(item.new.filter(name =>
       typeof name === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/.test(name)))].sort().slice(0, 50);
     // Exact slugs of those models: a provisional catalog entry needs its own slug listed, not only its family.
@@ -1423,8 +1444,11 @@ function readProviderLimits(config, live = {}, now = Date.now(), readOnly = fals
       const windows = {};
       for (const [name, budget] of Object.entries(p.quota.windows)) {
         const w = counterWindow(name, now);
+        // The balance the CLI reported holds use outside Quota Boss too: count on from there until that plan's own reset.
+        const seen = name === 'monthly' && budget.unit === 'credits' ? planCredits(p.quota.seen) : null, open = seen !== null && now < seen.resetsAt;
+        if (seen) { w.start = open ? seen.at + 1 : Math.max(w.start, seen.resetsAt); if (open) w.end = seen.resetsAt; }
         const counted = usage.entries.filter(e => e.provider === id && e.unit === budget.unit && e.t >= w.start)
-          .reduce((sum, e) => sum + e.amount, 0);
+          .reduce((sum, e) => sum + e.amount, open ? seen.used : 0);
         const percent = Math.min(Number.MAX_VALUE, counted / budget.budget * 100);
         const used = percent;
         windows[name] = { used_percent: used, counted, resets_at: w.end / 1000, window_minutes: w.minutes };
@@ -1773,7 +1797,7 @@ function clipMiddle(text, limit = OUTPUT_CAP) {
   return text.slice(0, head) + '\n[... ' + (text.length - limit) + ' characters cut]\n' + text.slice(-tail);
 }
 
-module.exports = { object, ownCommand, DEFAULT_FIELDS, readDefaults, saveDefaults, defaultsFile, dropInput, savePrompt, takePrompt, promptsDir, OUTPUT_CAP, clipMiddle, NATIVE_LAUNCHERS, nativeLauncher, childEnv, envValue, mergeEnv, cliFingerprint, shimTarget, systemLink, normalizeUse, projectUse, readUse, useFile, validUseModelId, planModelsFile, readPlanModels, applyPlanModels, delegationBoss, revisionFingerprint, verifyCommand, shellCommand, projectHash, recordBossModel, EFFORT_ORDER, CONTEXT_SUGGEST_MIN, CONTEXT_SUGGEST_MAX, askLine, runInNewWindow, childProcessOptions, findExecutable, npmCommand, selfCommand, executableInvocation, runExecutable, systemCmd, trustedHomeText, substituteHome, checkParents, regularStat, openRegular, appendRegular, withLock, projectKey, readProjects, updateProjects, saveProject, ignoredProjectFiles, MAX_PROJECT_BYTES, tightenCaps, detectCodeIntel, HOSTS, newestLogs, updateState, BUILTIN_PROVIDERS, PROVIDER_ID, QUOTA_WINDOWS, USAGE_UNITS, validProviderId, validCliModel, cliArgsForModel, validateCaps, validateProviders, mergeProviders, mergeCaps, readProviderConfig, loadProviders, retiredProviders, counterWindow, validUsage, readUsage, appendUsage, readProviderLimits, providerWindows, providerContext, providerWarnings, formatProvidersCompact, TIERS, SIZES, RESULTS, FAILURE_KINDS, qualityFailure, failedHere, historySettings, recordUsageHistory, validOutcome, recentOutcomes, readOutcomes, TRIAL_OFFER_MS, markTrials, appendOutcome, unavailableModels, rateLimitedModels, transientOutcome, resetHint, cooldowns, activeProbe, claimProbe, releaseProbe, PROBE_LEASE_MS, CATEGORIES, PROFILES, MAX_LOG_BYTES, getPaths, readJson, readBounded,
+module.exports = { planCredits, applyPlanCredits, counterWindow, object, ownCommand, DEFAULT_FIELDS, readDefaults, saveDefaults, defaultsFile, dropInput, savePrompt, takePrompt, promptsDir, OUTPUT_CAP, clipMiddle, NATIVE_LAUNCHERS, nativeLauncher, childEnv, envValue, mergeEnv, cliFingerprint, shimTarget, systemLink, normalizeUse, projectUse, readUse, useFile, validUseModelId, planModelsFile, readPlanModels, applyPlanModels, delegationBoss, revisionFingerprint, verifyCommand, shellCommand, projectHash, recordBossModel, EFFORT_ORDER, CONTEXT_SUGGEST_MIN, CONTEXT_SUGGEST_MAX, askLine, runInNewWindow, childProcessOptions, findExecutable, npmCommand, selfCommand, executableInvocation, runExecutable, systemCmd, trustedHomeText, substituteHome, checkParents, regularStat, openRegular, appendRegular, withLock, projectKey, readProjects, updateProjects, saveProject, ignoredProjectFiles, MAX_PROJECT_BYTES, tightenCaps, detectCodeIntel, HOSTS, newestLogs, updateState, BUILTIN_PROVIDERS, PROVIDER_ID, QUOTA_WINDOWS, USAGE_UNITS, validProviderId, validCliModel, cliArgsForModel, validateCaps, validateProviders, mergeProviders, mergeCaps, readProviderConfig, loadProviders, retiredProviders, counterWindow, validUsage, readUsage, appendUsage, readProviderLimits, providerWindows, providerContext, providerWarnings, formatProvidersCompact, TIERS, SIZES, RESULTS, FAILURE_KINDS, qualityFailure, failedHere, historySettings, recordUsageHistory, validOutcome, recentOutcomes, readOutcomes, TRIAL_OFFER_MS, markTrials, appendOutcome, unavailableModels, rateLimitedModels, transientOutcome, resetHint, cooldowns, activeProbe, claimProbe, releaseProbe, PROBE_LEASE_MS, CATEGORIES, PROFILES, MAX_LOG_BYTES, getPaths, readJson, readBounded,
   atomicWrite, writeJson, loadConfig, shippedModels, statuslineFile, showsWithoutBoss, statuslineLook, saveStatusline, STATUSLINE_STYLES, normalizeProject, findProjectConfig, readState, writeState, logTail,
   sanitizeLabel, updateClaudeLimits, readCodexLimits, readCodexModels, readCodexBossModel, currentBossModel, currentBossEffort, cleanModelId, bossScore, pickBoss, newerFirst, familyKey, limitValues,
   computeModes, formatMode, formatReset, formatLimits, readStdin, readInput };

@@ -56,7 +56,7 @@ function apply(generated, models, thresholds) {
     }
     // A free route (cost 0) stays free; the benchmark cost is a ratio inside a paid pool.
     if (positive(entry.cost?.value) && model.cost !== 0 && model.cost !== entry.cost.value) {
-      changes.push(id + ' cost: ' + model.cost + ' -> ' + entry.cost.value + ' (' + entry.cost.pairs + ' pairs)');
+      changes.push(id + ' cost: ' + model.cost + ' -> ' + entry.cost.value + ' (' + (entry.cost.from ? entry.cost.from + ' x ' + entry.cost.factor : entry.cost.pairs + ' pairs') + ')');
       rebuilt.cost = entry.cost.value;
     }
     nextModels.models[id] = rebuilt;

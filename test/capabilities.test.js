@@ -25,7 +25,8 @@ const wins = (input, tier) => route(input).rows.some(c => c.model === 'tiny' && 
 
 test('shipped capabilities are documented, with a source for every claim', () => {
   const documented = { 'claude-fable-5-2': 1000000, 'claude-opus-5-5': 1000000, 'claude-opus-5-6': 1000000, 'claude-sonnet-5-6': 1000000, 'claude-sonnet-5-5': 1000000, 'claude-haiku-5-5': 1000000,
-    'gpt-6.3-astra': 272000, 'gpt-6.2-astra': 272000, 'gpt-6.2-sol': 500000, 'gpt-6.1-sol': 500000, 'grok-4.7': 500000, 'gemini-4-argon': 1000000, 'gemini-media-3.8-flash': 1048576, 'devin-swe-2-flash': 262144, 'kiro-qwen3-coder-next': 256000 };
+    'gpt-6.3-astra': 272000, 'gpt-6.2-astra': 272000, 'gpt-6.2-sol': 500000, 'gpt-6.1-sol': 500000, 'grok-4.7': 500000, 'gemini-4-argon': 1000000, 'gemini-media-3.8-flash': 1048576, 'devin-swe-2-flash': 262144, 'kiro-qwen3-coder-next': 256000, 'kiro-grok-4.7': 500000,
+    ...Object.fromEntries(['claude-opus-5-5', 'claude-sonnet-5-6', 'claude-sonnet-5-5', 'claude-sonnet-4-6', 'claude-haiku-5-5', 'claude-fable-5-2', 'gpt-5.6-luna', 'gpt-6-luna', 'gpt-6.2-astra'].map(id => ['kiro-' + id, 1000000])) };
   for (const [id, model] of Object.entries(shipped.models)) {
     assert.equal(model.contextTokens, documented[id], id);
     assert.equal(model.webSearch, undefined);

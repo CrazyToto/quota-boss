@@ -92,8 +92,9 @@
       "trainsOnData": true
     },
     "kiro": {
+      "$comment": "kind and budget are those of the free plan. Quota Boss reads the plan with /usage: a paid plan counts as a subscription with its own budget.",
       "evidence": "docs",
-      "label": "Kiro (AWS, free plan)",
+      "label": "Kiro (AWS)",
       "kind": "free",
       "enabled": false,
       "maxParallel": 2,
@@ -103,7 +104,7 @@
         "$comment": "scripts/kiro.js writes the quota-boss agent and its rules: files inside the working folder only, no shell, no delete, no web. Never add --trust-tools: it trusts a tool on every path. Untrusted: the project's own Kiro hooks, agents and MCP servers do not load. stream-json lets the runner check every tool call. The task comes on stdin.",
         "command": "kiro-cli",
         "promptVia": "stdin",
-        "args": ["chat", "--no-interactive", "--v3", "--agent", "quota-boss", "--workspace-trust", "untrusted", "--output-format", "stream-json", "--model", "{model}"],
+        "args": ["chat", "--no-interactive", "--v3", "--agent", "quota-boss", "--workspace-trust", "untrusted", "--output-format", "stream-json", "--model", "{model}", "--effort", "{effort}"],
         "defaultModel": "qwen3-coder-next"
       },
       "tos": "official-cli",

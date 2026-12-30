@@ -6,6 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 const { validate, appendOnly, main } = require('../tools/evidence');
+const { readInput } = require('../tools/build-scores');
 const { policy: scorePolicy } = require('./fixtures/build-scores/fixture');
 
 const today = '2026-03-01';
@@ -153,6 +154,18 @@ test('score policies require reasons and validate their values', () => {
   for (const [field, fields] of Object.entries(bad)) {
     policy[field] = { ...policy[field], ...fields };
     invalid(input, new RegExp('policy\\.' + field));
+  }
+});
+
+test('routeCost names another route of the same model that has a cost of its own', () => {
+  const input = structuredClone(readInput(path.resolve(__dirname, '..')).input);
+  const { factors } = input.benchmarks.policy.routeCost;
+  assert.deepEqual(validate(input, { today: '2026-12-30' }).errors, []);
+  const id = 'kiro-claude-haiku-5-5', good = factors[id];
+  for (const [value, message] of [[{ ...good, from: 'claude-opus-5-5' }, /another route of the same model/], [{ ...good, from: id }, /another route of the same model/],
+    [{ ...good, from: 'missing' }, /another route of the same model/], [{ ...good, factor: 0 }, /factor must be positive/], [{ from: good.from }, /missing field "factor"/]]) {
+    factors[id] = value;
+    assert.match(validate(input, { today: '2026-12-30' }).errors.join('\n'), message);
   }
 });
 

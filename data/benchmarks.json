@@ -82,6 +82,20 @@
       },
       "reason": "Route id -> multiplier where a vendor plan weighs a model unlike list price. GPT-6.3 Astra: ChatGPT plans count it about 2.3 times cheaper than list (measured 2026-12-16 on Plus), and a run on our effort task used about 1.6 times the quota of GPT-6.2 Sol, while benchmark list cost per task is 2.2 times Sol: 1.6 / 2.2 = 0.73. Not the full 1/2.3, because two Pro users report no discount and our direct quota measurement is the closer evidence."
     },
+    "routeCost": {
+      "factors": {
+        "kiro-claude-opus-5-5": { "from": "claude-opus-5-5", "factor": 1 },
+        "kiro-claude-sonnet-5-6": { "from": "claude-sonnet-5-6", "factor": 1.3 },
+        "kiro-claude-sonnet-5-5": { "from": "claude-sonnet-5-5", "factor": 1.3 },
+        "kiro-claude-sonnet-4-6": { "from": "antigravity-claude-sonnet-4-6", "factor": 0.87 },
+        "kiro-claude-haiku-5-5": { "from": "claude-haiku-5-5", "factor": 1.2 },
+        "kiro-claude-fable-5-2": { "from": "claude-fable-5-2", "factor": 1.5 },
+        "kiro-gpt-5.6-luna": { "from": "gpt-5.6-luna", "factor": 5.45 },
+        "kiro-gpt-6-luna": { "from": "gpt-6-luna", "factor": 4 },
+        "kiro-gpt-6.2-astra": { "from": "gpt-6.2-astra", "factor": 1.8 }
+      },
+      "reason": "Route id -> cost per task on the model's own route times how this plan prices the model against list price, both with Opus 5.5 as 1. Kiro: credit rate / 2.0 (Opus 5.5) divided by list price / Opus 5.5 list price, rates of 2026-12-24 from kiro.dev/docs/models. Example Haiku 5.5: 0.06 / 2.0 = 0.03, list 0.10/0.50 against 4/20 = 0.025, factor 1.2."
+    },
     "scoreMap": {
       "default": {
         "center": 7.47,

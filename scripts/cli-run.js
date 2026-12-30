@@ -154,7 +154,8 @@ function selection(options, config, project) {
   const cliModel = claude ? entry.cliModel ?? model : entry.cliModel;
   if ((claude || entry.cliModel !== undefined) && !lib.validCliModel(cliModel)) throw new Error('Invalid model CLI name.');
   // Match providers show: absent --model uses the CLI default, not an inferred registry slug.
-  const args = lib.cliArgsForModel(cli, claude || options.model ? cliModel : undefined, options.effort, claude || options.model ? entry.efforts : undefined);
+  const named = claude || options.model || cliModel !== undefined && cliModel === cli.defaultModel;
+  const args = lib.cliArgsForModel(cli, claude || options.model ? cliModel : undefined, options.effort, named ? entry.efforts : undefined);
   if (args.some((arg, i) => {
     const [flag, inline] = arg.toLowerCase().split('=');
     const value = inline ?? args[i + 1]?.toLowerCase();

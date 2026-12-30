@@ -422,6 +422,12 @@ test('paid plan trial: a plan the user pays for earns its first passes instead o
   assert.equal(pick({ outcomes: [at('fail')] }).via, 'haiku-worker');
   assert.equal(pick({ trials: { 'planned|mechanical': { n: 3 } } }).via, 'haiku-worker');
   assert.notEqual(pick({ outcomes: [at('pass'), at('pass'), at('pass')] }).reason, 'won: paid plan trial, its own results decide next time');
+  // Of several models of one plan only the best value takes trials, also once it has used them up or proven itself.
+  const more = models(); more.models.dear = { ...more.models.planned, cost: more.models.planned.cost * 5, scores: Object.fromEntries(Object.keys(more.models.planned.scores).map(key => [key, 10])) };
+  assert.equal(pick({ m: more }).model, 'planned');
+  assert.notEqual(pick({ m: more, trials: { 'planned|mechanical': { n: 3 } } }).model, 'dear');
+  // When the cheap one failed here, the other model of the plan may show what it can do.
+  assert.equal(pick({ m: more, trials: { 'planned|mechanical': { n: 1, failed: clock - 4000000 } } }).model, 'dear');
   // A pay-per-token API never gets a trial: it would cost money.
   assert.equal(pick({ p: providers({ paid: { ...plan, kind: 'api' } }) }).via, 'haiku-worker');
   // On an equal count an untested free route goes before the paid plan.

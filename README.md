@@ -184,7 +184,7 @@ in [bench/](https://github.com/CrazyToto/quota-boss/blob/main/bench/README.md), 
 |---|---|---|
 | Subscriptions | Claude, ChatGPT / Codex, GitHub Copilot, Grok, Google Antigravity (Gemini), JetBrains AI | Through each provider's official CLI, signed in as you |
 | Research | Perplexity Pro | The boss writes the prompt and copies it to your clipboard; you paste the answer back with `/pplx-result` |
-| Free CLI offers | Junie Lite, Devin, Kiro, Kilo, Gemini media | Junie Lite is preselected in setup. Devin starts with SWE-2 Flash on free accounts. Kiro runs Qwen3 Coder Next on its 50 free credits a month. Gemini media (Google's `gemini-api` CLI) is the route for video, audio and YouTube links |
+| Free CLI offers | Junie Lite, Devin, Kiro, Kilo, Gemini media | Junie Lite is preselected in setup. Devin starts with SWE-2 Flash on free accounts. Kiro runs Qwen3 Coder Next on its 50 free credits a month, and on a paid plan also Claude, GPT and Grok models. Gemini media (Google's `gemini-api` CLI) is the route for video, audio and YouTube links |
 | Free API offers | OpenCode Zen, OpenRouter, Cloudflare, Cohere, Gemini, NVIDIA, Z.ai | Off until you choose them; each shows its limit and data warning first |
 | Local models | Ollama | `/boss-local` |
 | Anything else | Any API with a key | `/boss-add-api` |

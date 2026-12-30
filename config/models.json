@@ -819,6 +819,320 @@
       "contextTokens": 256000,
       "capabilitySource": "context: kiro-cli chat --list-models, 2026-12-30"
     },
+    "kiro-claude-opus-5-5": {
+      "$comment": "Kiro credit rate 2x. The cost comes from routeCost in data/benchmarks.json.",
+      "plans": [
+        "paid"
+      ],
+      "pool": "kiro",
+      "label": "Kiro Claude Opus 5.5",
+      "enabled": false,
+      "cliModel": "claude-opus-5.5",
+      "efforts": [],
+      "cost": 10,
+      "scores": {
+        "architecture": 9.6,
+        "debugging": 9.7,
+        "implementation": 9.7,
+        "review": 9.4,
+        "research": 8.4,
+        "mechanical": 8.8
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "review": "high",
+        "research": "high",
+        "mechanical": "high"
+      },
+      "contextTokens": 1000000,
+      "capabilitySource": "kiro.dev/docs/models, 2026-12-24; scores of the same model on its own CLI"
+    },
+    "kiro-claude-sonnet-5-6": {
+      "$comment": "Kiro credit rate 1.3x. The cost comes from routeCost in data/benchmarks.json. Experimental in Kiro and only on US profiles.",
+      "plans": [
+        "paid"
+      ],
+      "pool": "kiro",
+      "label": "Kiro Claude Sonnet 5.6",
+      "enabled": false,
+      "cliModel": "claude-sonnet-5.6",
+      "efforts": [],
+      "cost": 1.78,
+      "scores": {
+        "architecture": 9.2,
+        "debugging": 9.3,
+        "implementation": 9.3,
+        "review": 8.9,
+        "research": 8.1,
+        "mechanical": 8.8
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "review": "high",
+        "research": "high",
+        "mechanical": "medium"
+      },
+      "contextTokens": 1000000,
+      "capabilitySource": "kiro.dev/docs/models, 2026-12-24; scores of the same model on its own CLI"
+    },
+    "kiro-claude-sonnet-5-5": {
+      "$comment": "Kiro credit rate 1.3x. The cost comes from routeCost in data/benchmarks.json.",
+      "plans": [
+        "paid"
+      ],
+      "pool": "kiro",
+      "label": "Kiro Claude Sonnet 5.5",
+      "enabled": false,
+      "cliModel": "claude-sonnet-5.5",
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "cost": 4.2,
+      "scores": {
+        "architecture": 9,
+        "debugging": 9.1,
+        "implementation": 9.1,
+        "review": 8.8,
+        "research": 8.1,
+        "mechanical": 8.8
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "review": "medium",
+        "research": "high",
+        "mechanical": "high"
+      },
+      "contextTokens": 1000000,
+      "capabilitySource": "kiro.dev/docs/models, 2026-12-24; scores of the same model on its own CLI"
+    },
+    "kiro-claude-sonnet-4-6": {
+      "$comment": "Kiro credit rate 1.3x. The cost comes from routeCost in data/benchmarks.json.",
+      "plans": [
+        "paid"
+      ],
+      "pool": "kiro",
+      "label": "Kiro Claude Sonnet 4.6",
+      "enabled": false,
+      "cliModel": "claude-sonnet-4.6",
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "cost": 6.96,
+      "scores": {
+        "architecture": 7,
+        "debugging": 8,
+        "implementation": 8,
+        "review": 7,
+        "research": 6.1,
+        "mechanical": 8.3
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "review": "low",
+        "research": "medium",
+        "mechanical": "medium"
+      },
+      "contextTokens": 1000000,
+      "capabilitySource": "kiro.dev/docs/models, 2026-12-24; scores of the same model on its own CLI"
+    },
+    "kiro-claude-haiku-5-5": {
+      "$comment": "Kiro credit rate 0.06x. The cost comes from routeCost in data/benchmarks.json. 0.3x above 100K tokens.",
+      "plans": [
+        "paid"
+      ],
+      "pool": "kiro",
+      "label": "Kiro Claude Haiku 5.5",
+      "enabled": false,
+      "cliModel": "claude-haiku-5.5",
+      "efforts": [],
+      "cost": 1.91,
+      "scores": {
+        "architecture": 5.2,
+        "debugging": 5.5,
+        "implementation": 6.3,
+        "review": 5.1,
+        "research": 6,
+        "mechanical": 8.3
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "high",
+        "implementation": "high",
+        "review": "high",
+        "research": "high",
+        "mechanical": "high"
+      },
+      "contextTokens": 1000000,
+      "capabilitySource": "kiro.dev/docs/models, 2026-12-24; scores of the same model on its own CLI"
+    },
+    "kiro-grok-4.7": {
+      "$comment": "Kiro credit rate 2.7x; cost = rate x 5 (Opus 5.5, 2.0x, is 10), because the cost of the Grok route is no benchmark price. 5.4x above 200K tokens.",
+      "plans": [
+        "paid"
+      ],
+      "pool": "kiro",
+      "label": "Kiro Grok 4.7",
+      "enabled": false,
+      "cliModel": "grok-4.7",
+      "efforts": [],
+      "cost": 13.5,
+      "scores": {
+        "architecture": 6.9,
+        "debugging": 6.7,
+        "implementation": 7.1,
+        "review": 6.9,
+        "research": 7,
+        "mechanical": 8.5
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "review": "high",
+        "research": "high",
+        "mechanical": "high"
+      },
+      "contextTokens": 500000,
+      "capabilitySource": "kiro.dev/docs/models, 2026-12-24; scores of the same model on its own CLI"
+    },
+    "kiro-gpt-5.6-luna": {
+      "$comment": "Kiro credit rate 0.6x. The cost comes from routeCost in data/benchmarks.json. 1.2x above 272K tokens.",
+      "plans": [
+        "paid"
+      ],
+      "pool": "kiro",
+      "label": "Kiro GPT-5.6-Luna",
+      "enabled": false,
+      "cliModel": "gpt-5.6-luna",
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "cost": 3.71,
+      "scores": {
+        "architecture": 6,
+        "debugging": 6.1,
+        "implementation": 6.6,
+        "review": 6,
+        "research": 6.5,
+        "mechanical": 8.4
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "review": "medium",
+        "research": "medium",
+        "mechanical": "medium"
+      },
+      "contextTokens": 1000000,
+      "capabilitySource": "kiro.dev/docs/models, 2026-12-24; scores of the same model on its own CLI"
+    },
+    "kiro-gpt-6-luna": {
+      "$comment": "Kiro credit rate 0.2x. The cost comes from routeCost in data/benchmarks.json. Enterprise only. 0.4x above 272K tokens.",
+      "plans": [
+        "paid"
+      ],
+      "pool": "kiro",
+      "label": "Kiro GPT-6-Luna",
+      "enabled": false,
+      "cliModel": "gpt-6-luna",
+      "efforts": [],
+      "cost": 2.2,
+      "scores": {
+        "architecture": 4.2,
+        "debugging": 4.2,
+        "implementation": 5.2,
+        "review": 4.2,
+        "research": 5.5,
+        "mechanical": 8.1
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "medium",
+        "implementation": "high",
+        "review": "medium",
+        "research": "high",
+        "mechanical": "high"
+      },
+      "contextTokens": 1000000,
+      "capabilitySource": "kiro.dev/docs/models, 2026-12-24; scores of the same model on its own CLI"
+    },
+    "kiro-gpt-6.2-astra": {
+      "$comment": "Kiro credit rate 7.2x. The cost comes from routeCost in data/benchmarks.json. Enterprise only. 14.4x above 272K tokens.",
+      "plans": [
+        "paid"
+      ],
+      "pool": "kiro",
+      "label": "Kiro GPT-6.2-Astra",
+      "enabled": false,
+      "cliModel": "gpt-6.2-astra",
+      "efforts": [],
+      "cost": 30.38,
+      "scores": {
+        "architecture": 9.1,
+        "debugging": 9.4,
+        "implementation": 9.3,
+        "review": 8.9,
+        "research": 8.1,
+        "mechanical": 8.8
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "review": "high",
+        "research": "high",
+        "mechanical": "high"
+      },
+      "contextTokens": 1000000,
+      "capabilitySource": "kiro.dev/docs/models, 2026-12-24; scores of the same model on its own CLI"
+    },
+    "kiro-claude-fable-5-2": {
+      "$comment": "Kiro credit rate 6x. The cost comes from routeCost in data/benchmarks.json. Enterprise only.",
+      "plans": [
+        "paid"
+      ],
+      "pool": "kiro",
+      "label": "Kiro Claude Fable 5.2",
+      "enabled": false,
+      "cliModel": "claude-fable-5.2",
+      "efforts": [],
+      "cost": 25.58,
+      "scores": {
+        "architecture": 10,
+        "debugging": 10,
+        "implementation": 10,
+        "review": 9.8,
+        "research": 8.6,
+        "mechanical": 8.9
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "review": "high",
+        "research": "high",
+        "mechanical": "high"
+      },
+      "contextTokens": 1000000,
+      "capabilitySource": "kiro.dev/docs/models, 2026-12-24; scores of the same model on its own CLI"
+    },
     "copilot-default": {
       "pool": "copilot",
       "label": "GitHub Copilot",
