@@ -158,6 +158,16 @@ credits (the Student plan); set `quota.windows.monthly.budget` to 1500 on Pro, 7
 Install commands live in `scripts/tools.js`, not in `providers.json`, so a config file can never supply one. npm and uv are
 pinned to the public registries, and environment overrides for them are removed before they start.
 
+## Paid accounts through OpenCode
+
+`quota-boss accounts` lists accounts OpenCode reports with an API credential and eligible models. Your key stays in OpenCode. OAuth accounts, GitHub Copilot and free-only offers are excluded. Setup and interactive settings show the accounts found on this machine.
+
+- Turn on a flat plan with `quota-boss accounts <id> on`. Rated models on that plan use its listed prices for routing, with benchmark list prices as a fallback.
+- Turn on a per-token account with `quota-boss accounts <id> <usd> monthly`. Set a budget from 1 to 10000 USD. OpenRouter and OpenCode Zen are for accounts with paid credit. A key alone is insufficient.
+- Turn off either kind with `quota-boss accounts <id> off`.
+
+Metered accounts enter the routing table when the best usable prepaid option is running low or no prepaid option qualifies for the job. Quota Boss sums the cost OpenCode reports for every step, including failed runs. It estimates from token counts when cost is missing and uses $0.25 when neither is available. The budget counts Quota Boss runs in the current UTC calendar month. A run can cross the budget, and new runs stop at the limit even when you select a model explicitly.
+
 ## Adding any API
 
 `quota-boss add-api` (or `/boss-add-api`) registers an API as a provider that runs through OpenCode, which keeps
@@ -343,9 +353,8 @@ get an account suspended. This is a summary from December 2026, not legal advice
   Use that login on your own machine only, never on a CI runner.
 - **OpenCode Zen** needs no key. Quota Boss offers only DeepSeek V4.1 Flash, whose provider, [according to OpenCode](https://opencode.ai/docs/zen/),
   keeps no data and does not train on it. It is free for a limited time.
-- **[OpenCode Go](https://opencode.ai/docs/go/)** is a paid OpenCode plan. Sign in with an API key in OpenCode.
-  Choose a model from `opencode models` and register it with
-  `quota-boss add-api go-model opencode-go/<model> --trains yes --plan`. Check Extra Usage in the console before routing work.
+- **[OpenCode Go](https://opencode.ai/docs/go/)** is a paid OpenCode plan. Sign in with an API key in OpenCode, then run
+  `quota-boss accounts opencode-go on` to use the rated models. Check Extra Usage in the console before routing work.
 - **OpenRouter Free** uses Flint v1.1 and also offers Nemotron Ultra. The local counter budgets 10 runs a day (Cohere: 200 runs for 1,000 calls a month).
   When OpenRouter answers "free-models-per-day" anyway, the route pauses until 00:00 UTC.
 - **Other free API offers** are off until you add them. Each shows its limit and warning first. Gemini's unpaid tier

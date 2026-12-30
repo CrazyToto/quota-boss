@@ -154,8 +154,10 @@ function selection(options, config, project) {
   const cliModel = claude ? entry.cliModel ?? model : entry.cliModel;
   if ((claude || entry.cliModel !== undefined) && !lib.validCliModel(cliModel)) throw new Error('Invalid model CLI name.');
   // Match providers show: absent --model uses the CLI default, not an inferred registry slug.
-  const named = claude || options.model || cliModel !== undefined && cliModel === cli.defaultModel;
-  const args = lib.cliArgsForModel(cli, claude || options.model ? cliModel : undefined, options.effort, named ? entry.efforts : undefined);
+  const explicit = claude || options.model || provider.apiAccount;
+  const named = explicit || cliModel !== undefined && cliModel === cli.defaultModel;
+  if (provider.apiAccount && options.effort && !entry.efforts?.includes(options.effort) && entry.efforts?.length) throw new Error('This OpenCode model does not offer that effort.');
+  const args = lib.cliArgsForModel(cli, explicit ? cliModel : undefined, options.effort, named ? entry.efforts : undefined);
   if (args.some((arg, i) => {
     const [flag, inline] = arg.toLowerCase().split('=');
     const value = inline ?? args[i + 1]?.toLowerCase();
@@ -171,7 +173,66 @@ function selection(options, config, project) {
   const problem = kiroRules.isKiro(cli.command) ? kiroRules.argsProblem(args) : null;
   if (problem) throw new Error(problem);
   const levelless = Array.isArray(entry.efforts) && !entry.efforts.length;
-  return { provider, cli, claude, model, args, stdin: claude || cli.promptVia === 'stdin', effort: levelless ? '-' : options.effort || cli.defaultEffort || '-' };
+  return { provider, cli, claude, model, args, stdin: claude || cli.promptVia === 'stdin', effort: levelless ? '-' : options.effort || cli.defaultEffort || '-',
+    ...(provider.apiAccount ? { apiPrice: entry.apiPrice } : {}), cost: entry.cost };
+}
+
+// Copilot stops a run at this many AI credits (0.01 USD each); less than 30 it does not accept. The shipped 30 fits the cheap
+// default. A dearer model gets 40 for each point of its table cost, two to three times a medium job, but never more than a
+// fifth of the month, so one lost run cannot empty the plan. A number the user wrote into the arguments stays.
+const COPILOT_CREDITS_MIN = 30;
+function copilotCredits(cost, provider) {
+  const budget = provider?.quota?.windows?.monthly?.budget;
+  return Math.round(Math.max(COPILOT_CREDITS_MIN, Math.min((Number.isFinite(cost) ? cost : 0) * 40, (Number.isFinite(budget) ? budget : 0) / 5)));
+}
+
+/** Streams complete JSON lines so earlier billed steps survive long output and failed runs. */
+function openCodeReader(price, limit = Infinity) {
+  const valid = value => Number.isFinite(value) && value >= 0;
+  const count = value => valid(value) ? value : 0;
+  let rest = '', skipping = false, text = '', error = '', usd = 0, measured = false, unmeasured = false, over = false;
+  const line = raw => {
+    if (raw.length > TAIL_CHARS) return;
+    let event;
+    try { event = JSON.parse(raw); } catch { return; }
+    const part = event?.part;
+    if (event?.type === 'text' && typeof part?.text === 'string') text = (text + part.text + '\n').slice(-TAIL_CHARS);
+    if (event?.type === 'error') {
+      const message = event.error?.data?.message ?? event.error?.message;
+      error = typeof message === 'string' ? message.slice(0, 2000) : 'OpenCode reported an error';
+    }
+    if (event?.type !== 'step_finish') return;
+    const tokens = part?.tokens;
+    const input = [tokens?.input, tokens?.cache?.read, tokens?.cache?.write];
+    const output = [tokens?.output, tokens?.reasoning];
+    if (valid(part?.cost)) { usd += part.cost; measured = true; }
+    else if (price && [...input, ...output].some(valid)) {
+      usd += (input.reduce((sum, value) => sum + count(value), 0) * price.input
+        + output.reduce((sum, value) => sum + count(value), 0) * price.output) / 1e6;
+      measured = true;
+    } else unmeasured = true;
+    // Another step would cost more than the user allowed. The last step of a run is paid for already, so it may end by itself.
+    if (usd >= limit && part?.reason !== 'stop') over = true;
+  };
+  return {
+    /** What this run may still spend; over() says when that is used up. */
+    allow(value) { limit = value; },
+    over: () => over,
+    push(chunk) {
+      const lines = (rest + chunk).split('\n');
+      rest = lines.pop();
+      for (const raw of lines) {
+        if (skipping) skipping = false;
+        else line(raw);
+      }
+      if (rest.length > TAIL_CHARS) { rest = ''; skipping = true; }
+    },
+    end() {
+      if (!skipping && rest) line(rest);
+      rest = '';
+      return { text, error, usd: Math.min(1e9, usd + (!measured || unmeasured ? 0.25 : 0)) };
+    },
+  };
 }
 
 /** npm shims are data, never shell code: accept only what lib.shimTarget reads from them. */
@@ -258,7 +319,11 @@ function execute(plan, deps = {}) {
     };
     const collect = (stream, data) => {
       const text = String(data);
-      if (deps.reader && stream === 'stdout') { deps.reader.push(text); return; }
+      if (deps.reader && stream === 'stdout') {
+        deps.reader.push(text);
+        if (deps.reader.over?.() && !result.overBudget) { result.overBudget = true; kill(true); }
+        return;
+      }
       const scan = windows[stream] + text;
       if ((!deps.claude || stream === 'stderr') && NO_WORK.test(scan)) result.noWork = true;
       if (stream === 'stderr') for (const [kind, pattern] of FAILURES) if (pattern.test(scan)) result.stderrMatches.add(kind);
@@ -313,6 +378,7 @@ function execute(plan, deps = {}) {
 }
 
 function classify(result, expectChanges, before, after, env, claude = false, junie = false, devin = false, kiro = false) {
+  if (result.overBudget) return { kind: 'failed', reason: 'stopped: the monthly OpenCode budget is used up. Check the edits it already made' };
   if (result.timedOut) return { kind: 'timeout', reason: '10-minute timeout' };
   if (devin) {
     const text = ['stdout', 'stderr'].map(stream => (result[stream] || '').slice(-TAIL_CHARS)).join('\n');
@@ -415,8 +481,10 @@ async function run(argv, deps = {}) {
   // Read first, so a prompt file never outlives a run that fails on its settings.
   const prompt = deps.prompt ?? (options['prompt-file'] ? lib.takePrompt(options['prompt-file'], MAX_PROMPT) : lib.readStdin(MAX_PROMPT));
   const project = (deps.findProjectConfig || lib.findProjectConfig)();
-  const config = (deps.loadConfig || lib.loadConfig)(project);
+  const loadConfig = deps.loadConfig || lib.loadConfig;
+  const config = loadConfig(project);
   const selected = selection(options, config, project);
+  const metered = selected.provider.apiAccount && selected.provider.kind === 'api';
   const env = deps.env || process.env, platform = deps.platform || process.platform;
   const cwd = options.cwd === undefined ? path.resolve(project.directory) : resolveWorkdir(options.cwd, process.cwd(), deps);
   if (Buffer.byteLength(prompt) < 1 || Buffer.byteLength(prompt) > MAX_PROMPT || prompt.includes('\0')) throw new Error('Prompt on stdin must be 1 byte to 200 KiB, without NUL.');
@@ -443,12 +511,16 @@ async function run(argv, deps = {}) {
   const copilot = path.basename(String(selected.cli?.command)).replace(/\.(exe|bat|cmd)$/i, '').toLowerCase() === 'copilot';
   const copilotSession = copilot && !args.some(arg => /^(?:--session-id|--resume|--continue|-r)(?:=|$)/.test(arg)) ? crypto.randomUUID() : null;
   if (copilotSession) args.push('--session-id', copilotSession);
+  const creditFlag = copilot ? args.indexOf('--max-ai-credits') : -1;
+  if (creditFlag >= 0 && args[creditFlag + 1] === String(COPILOT_CREDITS_MIN)) args[creditFlag + 1] = String(copilotCredits(selected.cost, selected.provider));
   // Kiro's rules are written before every run; without them it must not start.
   if (kiro) (deps.kiroSetup || kiroRules.setup)();
-  const reader = kiro ? kiroRules.reader() : null;
+  const openCode = selected.provider.apiAccount ? openCodeReader(selected.apiPrice) : null;
+  const reader = kiro ? kiroRules.reader() : openCode;
   const status = deps.gitStatus || (() => gitStatus(cwd, env, platform, deps.spawnSync));
   const before = options['expect-changes'] ? status() : null;
-  const slot = await takeSlot(options.provider, selected.provider, deps);
+  const slot = await takeSlot(metered ? 'api-account-' + selected.provider.apiAccount : options.provider,
+    metered ? { ...selected.provider, maxParallel: 1 } : selected.provider, deps);
   const now = deps.now || Date.now;
   const started = now();
   // A model whose pause just ended is half-open: this run is its one probe, so other routes wait for the result.
@@ -465,11 +537,39 @@ async function run(argv, deps = {}) {
       if (breaker?.halfOpen) probe = (deps.claimProbe || lib.claimProbe)(selected.model, started);
     } catch { /* the probe lease is best effort */ }
   }
-  let result;
+  const recording = [], errors = [];
+  const record = (label, action) => { try { action(); recording.push(label); } catch { errors.push(label); } };
+  let result, usd = null;
   try {
+    // Keep the slot until the cost is booked so a waiting run sees the previous run's spend.
+    let billingConfig = config.providers;
+    if (metered && !slot.timeout) {
+      const latest = loadConfig(project);
+      const current = selection(options, latest, project);
+      if (current.model !== selected.model || current.provider.apiAccount !== selected.provider.apiAccount
+        || current.provider.kind !== 'api' || JSON.stringify(current.args) !== JSON.stringify(selected.args)) {
+        throw new Error('OpenCode account changed. Try again.');
+      }
+      billingConfig = latest.providers;
+      const limits = (deps.readProviderLimits || lib.readProviderLimits)(billingConfig, {}, started);
+      if (lib.providerContext(billingConfig, limits).usage[options.provider]?.capped) throw new Error('Monthly OpenCode budget exhausted.');
+      openCode.allow(current.provider.quota.windows.monthly.budget - (limits[options.provider]?.windows?.monthly?.counted ?? 0));
+    }
     result = slot.timeout ? { timedOut: true, status: null, stdout: '', stderr: '' }
       : await execute(spawnPlan(target, args, lib.childEnv(selected.cli.command, env, native, platform), platform, cwd, selected.stdin ? fullPrompt : undefined), { ...deps, platform, claude: selected.claude, reader,
         ...(selected.cli.settleMinutes && before !== null ? { settle: { ms: selected.cli.settleMinutes * 60000, poll: status, before } } : {}) });
+    if (openCode) {
+      const log = openCode.end();
+      result.stdout = log.text;
+      if (log.error) {
+        result.stderr += '\n' + log.error;
+        if (result.status === 0) result.status = 1;
+      }
+      if (metered && (result.pid > 0 || result.status !== null)) {
+        usd = log.usd;
+        if (usd > 0) record('usage', () => (deps.appendUsage || lib.appendUsage)(options.provider, usd, 'usd', billingConfig, now()));
+      }
+    }
   } catch (error) {
     releaseProbe();
     throw error;
@@ -499,7 +599,7 @@ async function run(argv, deps = {}) {
     } catch { /* no events file: the counter books an estimate */ }
   }
   let checked = null;
-  if (reader) {
+  if (kiro) {
     const log = reader.end();
     checked = { ...kiroRules.review(log, cwd), incomplete: log.incomplete };
     result.stdout = log.text; credits = log.credits;
@@ -537,8 +637,6 @@ async function run(argv, deps = {}) {
     const until = lib.resetHint(text, now());
     if (until) outcome.until = until;
   }
-  const recording = [], errors = [];
-  const record = (label, action) => { try { action(); recording.push(label); } catch { errors.push(label); } };
   record('timing', () => (deps.recordRun || latency.recordRun)({ t: now(), model: selected.model,
     category: options.category || null, tier: options.tier || null, ...(options.size ? { size: options.size } : {}), seconds, ok, ...(tokens ? { tokens } : {}), ...(ran.length ? { ran } : {}) }));
   const feedback = slot.timeout ? null : { limited: 'fail', unavailable: 'unavailable', structural: 'fail', context: 'fail', timeout: 'fail', 'no-work': 'fail' }[outcome.kind];
@@ -548,7 +646,7 @@ async function run(argv, deps = {}) {
     ...(outcome.until ? { until: outcome.until } : {}),
     ...(selected.effort !== '-' ? { effort: selected.effort } : {}) }, config.models, [], now()));
   releaseProbe();
-  if (selected.provider.quota?.source === 'counter' && (result.pid > 0 || result.status !== null)) {
+  if (!metered && selected.provider.quota?.source === 'counter' && (result.pid > 0 || result.status !== null)) {
     const units = Object.values(selected.provider.quota.windows).map(window => window.unit);
     const unit = units.includes('credits') ? 'credits' : units.includes('calls') ? 'calls' : units[0];
     // A metered run that spent nothing (it stopped before the first model call) books nothing.
@@ -563,6 +661,7 @@ async function run(argv, deps = {}) {
     + (tokens ? ' | tokens in ' + tokens.input + ' cached ' + tokens.cached + ' out ' + tokens.output : '')
     + (ran.length ? ' | ran ' + ran.join(', ') : '')
     + (credits !== null ? ' | AI credits ' + credits.toFixed(2) : '')
+    + (usd !== null ? ' | $' + usd.toFixed(4) : '')
     + (validNumber(result.claude?.total_cost_usd) ? ' | $' + result.claude.total_cost_usd.toFixed(4) : '')
     + ' | feedback ' + (recording.includes('feedback') ? 'recorded' : 'none');
   const lines = [first];
@@ -589,4 +688,4 @@ if (require.main === module) {
   run(process.argv.slice(2)).then(result => { process.stdout.write(result.report); process.exitCode = result.code; })
     .catch(error => { process.stderr.write('cli-run: ' + clean(error.message).replace(/\s+/g, ' ').slice(0, 500) + '\n'); process.exitCode = 2; });
 }
-module.exports = { MAX_PROMPT, MAX_INPUT, inputArgument, withInput, TIMEOUT_MS, parseArgs, selection, invocation, spawnPlan, gitStatus, execute, classify, clean, tail, run };
+module.exports = { MAX_PROMPT, MAX_INPUT, inputArgument, withInput, TIMEOUT_MS, parseArgs, selection, invocation, spawnPlan, gitStatus, execute, classify, clean, tail, openCodeReader, copilotCredits, run };

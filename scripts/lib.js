@@ -360,6 +360,27 @@ function loadConfig(project = findProjectConfig(), options = {}) {
     applyPlanCredits(providers.providers, planModels());
     require('./plans').applyCredits(providers.providers);
   }
+  const accountModule = require('./api-accounts'), apiAccounts = accountModule.read();
+  const entries = accountModule.entries(apiAccounts, options.ratings);
+  accountModule.raiseFree(providers.providers, apiAccounts);
+  const localProviders = projectUse(project);
+  for (const [id, provider] of Object.entries(entries.providers)) {
+    // A manually added provider keeps its own models and behavior when the account uses the same name.
+    let pool = id;
+    if (Object.hasOwn(providers.providers, pool)) {
+      pool = 'api-' + id.slice(0, 28);
+      for (let i = 2; Object.hasOwn(providers.providers, pool); i++) {
+        const suffix = '-' + i;
+        pool = 'api-' + id.slice(0, 28 - suffix.length) + suffix;
+      }
+    }
+    provider.enabled = !(globalUse.only && !globalUse.only.includes(pool) || localProviders.only && !localProviders.only.includes(pool)
+      || localProviders.providersOff.includes(pool));
+    providers.providers[pool] = provider;
+    for (const [modelId, model] of Object.entries(entries.models)) {
+      if (model.pool === id && !Object.hasOwn(models.models, modelId)) models.models[modelId] = { ...model, pool };
+    }
+  }
   for (const id of manualOn) {
     if (!off.has(id) && Object.hasOwn(models.models, id) && models.models[id]?.enabled === false) models.models[id] = { ...models.models[id], enabled: true };
   }
@@ -368,7 +389,7 @@ function loadConfig(project = findProjectConfig(), options = {}) {
   for (const id of off) if (id !== boss && Object.hasOwn(models.models, id) && models.models[id]) {
     models.models[id] = { ...models.models[id], enabled: false };
   }
-  return { models, thresholds: load('thresholds'), providers, ...(warning ? { warning } : {}) };
+  return { models, thresholds: load('thresholds'), providers, apiAccounts, ...(warning ? { warning } : {}) };
 }
 
 const USE_MODEL_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
@@ -1373,7 +1394,8 @@ function counterWindow(window, now) {
 }
 function validUsage(entry) {
   return entry && number(entry.t) !== undefined && entry.t >= 0 && validProviderId(entry.provider)
-    && number(entry.amount) !== undefined && entry.amount > 0 && entry.amount <= 1e9 && USAGE_UNITS.includes(entry.unit);
+    && number(entry.amount) !== undefined && entry.amount > 0 && entry.amount <= 1e9 && USAGE_UNITS.includes(entry.unit)
+    && (entry.apiAccount === undefined || entry.unit === 'usd' && validProviderId(entry.apiAccount));
 }
 const USAGE_COMPACT_BYTES = 256 * 1024;
 const MAX_USAGE_BYTES = 64 * 1024 * 1024;
@@ -1421,8 +1443,8 @@ function readUsage(now = Date.now(), readOnly = false) {
 }
 function appendUsage(id, amount, unit, config, now = Date.now()) {
   validateProviders(config);
-  const entry = { t: now, provider: id, amount, unit };
   const provider = Object.hasOwn(config.providers, id) ? config.providers[id] : null;
+  const entry = { t: now, provider: id, amount, unit, ...(provider?.apiAccount && unit === 'usd' ? { apiAccount: provider.apiAccount } : {}) };
   if (!validUsage(entry) || !provider || provider.enabled === false || !(id === 'claude' && unit === 'calls') && (provider.quota.source !== 'counter'
     || !Object.values(provider.quota.windows).some(w => w.unit === unit))) {
     throw new Error('Usage requires an enabled counter provider, amount 0 < x <= 1e9 and a configured calls|tokens|usd|credits unit.');
@@ -1465,9 +1487,12 @@ function readProviderLimits(config, live = {}, now = Date.now(), readOnly = fals
         // The balance the CLI reported holds use outside Quota Boss too: count on from there until that plan's own reset.
         const seen = name === 'monthly' && budget.unit === 'credits' ? planCredits(p.quota.seen) : null, open = seen !== null && now < seen.resetsAt;
         if (seen) { w.start = open ? seen.at + 1 : Math.max(w.start, seen.resetsAt); if (open) w.end = seen.resetsAt; }
-        const counted = usage.entries.filter(e => e.provider === id && e.unit === budget.unit && e.t >= w.start)
+        const counted = usage.entries.filter(e => (p.apiAccount ? e.apiAccount === p.apiAccount : e.apiAccount === undefined && e.provider === id)
+          && e.unit === budget.unit && e.t >= w.start)
           .reduce((sum, e) => sum + e.amount, open ? seen.used : 0);
-        const percent = Math.min(Number.MAX_VALUE, counted / budget.budget * 100);
+        const spent = p.apiAccount && budget.unit === 'usd' && counted >= budget.budget * (1 - 4 * Number.EPSILON)
+          ? Math.max(counted, budget.budget) : counted;
+        const percent = Math.min(Number.MAX_VALUE, spent / budget.budget * 100);
         const used = percent;
         windows[name] = { used_percent: used, counted, resets_at: w.end / 1000, window_minutes: w.minutes };
       }

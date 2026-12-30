@@ -8,6 +8,7 @@ const path = require('node:path');
 const child = require('node:child_process');
 const lib = require('./lib');
 const plans = require('./plans');
+const apiAccounts = require('./api-accounts');
 
 const SLUG = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/;
 const MAX_BYTES = 4 * 1024 * 1024;
@@ -118,6 +119,11 @@ function parseGrok(text) {
   return [...list.matchAll(/^[ \t]*[*-][ \t]+(\S+)/gm)].map(match => match[1]).filter(id => SLUG.test(id))
     .map(id => ({ id, billing: /^(?:grok|composer)-/.test(id) ? 'included' : 'per-token', efforts: /^grok-4\.[67]$/.test(id) ? FOUR : /^grok-4\.5$/.test(id) ? THREE : [] }));
 }
+/** `opencode models <provider> --verbose`: only a variant named free with a price of zero is free. */
+function parseOpenCode(text) {
+  return apiAccounts.modelBlocks(text).filter(({ id }) => SLUG.test(id)).map(({ id, model }) => ({ id,
+    billing: KILO_FREE.test(id) && model.cost?.input === 0 && model.cost?.output === 0 ? 'included' : 'per-token' }));
+}
 // Keyed by the CLI command, so a renamed or copied provider with the same CLI is covered too.
 const LISTERS = {
   devin: { args: ['models', 'list', '--format', 'json'], parse: parseDevin, source: 'devin models list', plan: { args: ['auth', 'status'], parse: parseDevinPlan },
@@ -211,6 +217,12 @@ function listerOf(provider, id) {
   if (Object.hasOwn(BUILTIN_LISTERS, id)) return BUILTIN_LISTERS[id];
   const command = provider?.cli?.command;
   const name = typeof command === 'string' ? path.basename(command).replace(/\.(cmd|exe|bat)$/i, '').toLowerCase() : '';
+  // Free offers added through OpenCode name their models `openrouter/...:free` or `opencode/...-free`; other free keys have a
+  // free tier for every model and mark none.
+  if (name === 'opencode') {
+    const source = provider.kind === 'free' && /^(openrouter|opencode)\//.exec(provider.cli.defaultModel ?? '')?.[1];
+    return source ? { args: ['models', source, '--verbose'], parse: parseOpenCode, source: 'opencode models ' + source } : null;
+  }
   return Object.hasOwn(LISTERS, name) ? LISTERS[name] : null;
 }
 const RUN = { encoding: 'utf8', timeout: 60 * 1000, maxBuffer: MAX_BYTES, windowsHide: true };
@@ -275,12 +287,15 @@ function version() {
 function save(file, { updates = {}, checkedAt, claimedAt, wait = 2000 } = {}) {
   const saved = lib.withLock(file, verify => {
     const latest = lib.readPlanModels(file);
+    if (claimedAt && (claimedAt - latest.claimedAt < CLAIM_MS
+      || claimedAt - latest.checkedAt < DAY_MS && latest.version === version())) return false;
     const providers = Object.assign(Object.create(null), latest.providers, updates);
     const value = { version: checkedAt ? version() : latest.version, checkedAt: checkedAt ?? latest.checkedAt, claimedAt: claimedAt ?? latest.claimedAt, providers };
     lib.atomicWrite(file, JSON.stringify(value, null, 2) + '\n', verify);
     return true;
   }, wait);
   if (saved === null) throw new Error('The plan model file is busy; retry.');
+  return saved;
 }
 
 /**
@@ -288,7 +303,8 @@ function save(file, { updates = {}, checkedAt, claimedAt, wait = 2000 } = {}) {
  * fails keeps what was stored before. Returns { changes: [{ provider, plan, on, off, new }], listings, errors }.
  */
 function refresh({ config = lib.loadConfig(undefined, { use: false, tolerant: true }), run = lib.runExecutable, find = lib.findExecutable,
-  now = Date.now(), only = null, file = lib.planModelsFile(), use = lib.readUse() } = {}) {
+  now = Date.now(), only = null, file = lib.planModelsFile(), use = lib.readUse(),
+  accountFile = file === lib.planModelsFile() ? apiAccounts.fileAt() : null } = {}) {
   const old = lib.readPlanModels(file), next = Object.create(null), changes = [], listings = {}, errors = {};
   for (const [id, provider] of Object.entries(config.providers.providers)) {
     if (only ? id !== only : provider.enabled === false || use.providersOff.includes(id)) continue;
@@ -320,21 +336,26 @@ function refresh({ config = lib.loadConfig(undefined, { use: false, tolerant: tr
       next[id] = state;
     } catch (error) { errors[id] = String(error?.message ?? error); }
   }
+  if (!only && accountFile) apiAccounts.refresh({ file: accountFile, run, find, now });
   save(file, { updates: next, ...(only ? {} : { checkedAt: now }) });
   return { changes, listings, errors };
 }
 
 /** Session start: refresh in the background once a day and after an update, never twice at once. */
-function refreshIfStale({ config, now = Date.now(), spawn = child.spawn, file = lib.planModelsFile(), use = lib.readUse() } = {}) {
+function refreshIfStale({ config, now = Date.now(), spawn = child.spawn, file = lib.planModelsFile(), use = lib.readUse(),
+  find = lib.findExecutable, accountFile = file === lib.planModelsFile() ? apiAccounts.fileAt() : null } = {}) {
+  // The test runner's children never ask the real programs and accounts of the machine they run on.
+  if (spawn === child.spawn && process.env.NODE_TEST_CONTEXT) return false;
   try {
     // Nothing to ask when no provider whose list can switch models is on: a report-only list (Codex) alone is not worth
     // a background process at every start; it is checked along with the others and in `providers models codex`.
-    if (!Object.entries(config.providers.providers).some(([id, provider]) => provider.enabled !== false && !use.providersOff.includes(id) && listerOf(provider, id) && !listerOf(provider, id).reportOnly)) return false;
+    if (!Object.entries(config.providers.providers).some(([id, provider]) => provider.enabled !== false && !use.providersOff.includes(id) && listerOf(provider, id) && !listerOf(provider, id).reportOnly)
+      && !(accountFile && (find('opencode') || apiAccounts.read(accountFile).checkedAt))) return false;
     const state = lib.readPlanModels(file);
     if (now - state.checkedAt < DAY_MS && state.version === version()) return false;
     if (now - state.claimedAt < CLAIM_MS) return false;
     // A short wait: the session start must not hang on a running refresh, which is fresh work anyway.
-    save(file, { claimedAt: now, wait: 100 });
+    if (!save(file, { claimedAt: now, wait: 100 })) return false;
     const proc = spawn(process.execPath, [__filename, '--refresh'], { cwd: __dirname, detached: true, stdio: 'ignore', windowsHide: true, shell: false });
     proc.on('error', () => {});
     proc.unref();

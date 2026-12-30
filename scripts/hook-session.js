@@ -37,8 +37,7 @@ function main() {
           if (size([...parts, ...kept, line]) > context.HOOK_BUDGET) continue;
           kept.push(line); shown.push(s);
         }
-        suggest.remember(all, shown, now);
-        return kept.join('\n');
+        return suggest.lines(suggest.remember(all, shown, now)).join('\n');
       } catch { return ''; }
     };
     // Tiny start only while Claude quota is normal: a saving boss must see the table at once to hand work down.

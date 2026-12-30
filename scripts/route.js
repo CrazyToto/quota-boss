@@ -569,6 +569,15 @@ function routeOnce({ models = {}, thresholds = {}, profile = 'balanced', limits 
         return replaced;
       };
       for (const [c, newer] of replacements(evaluated.filter(c => !c.reason))) c.reason = 'lost: replaced by ' + newer.label;
+      const metered = evaluated.filter(c => !c.reason && providers.providers[c.pool].apiAccount && providers.providers[c.pool].kind === 'api');
+      if (metered.length) {
+        const prepaid = evaluated.filter(c => !c.reason && c.P >= minimum
+          && ['subscription', 'free', 'local'].includes(providers.providers[c.pool].kind))
+          .sort((a, b) => b.utility - a.utility || probabilityOrder(a, b, previousPool))[0];
+        if (prepaid && poolPrice(prepaid.pool, limits, history, { ...thresholds, idleDiscount: 0 }, now, modes) < positive(thresholds.api?.fromPrice, 2)) {
+          for (const candidate of metered) candidate.reason = 'costs real money: used when your plans run low';
+        }
+      }
       let usable = evaluated.filter(c => !c.reason);
       let qualified = usable.filter(c => c.P >= minimum);
       // Only the boss's own critical work may consume an emergency pool, and only as a last resort.
@@ -744,7 +753,7 @@ function formatTable(result, { ladder: withLadder = true } = {}) {
     && (['self', 'reviewer', 'opus-worker', 'sonnet-worker', 'researcher', 'haiku-worker', 'codex-worker', 'codex-subagent', 'claude-worker', 'gpt-advisor', 'researcher (manual)'].includes(item.via)
       || typeof item.via === 'string' && item.via.startsWith('cli-worker:') && validProviderId(item.via.slice(11)))
     && (item.effort === null || EFFORTS.includes(item.effort))
-    && typeof item.model === 'string' && /^[A-Za-z0-9._-]{1,64}$/.test(item.model);
+    && lib.validUseModelId(item.model);
   // A large hint is a nested format: it keeps the row's consensus option on the row only.
   const format = (item, showLadder = withLadder, nested = false) => {
     const ladder = showLadder && Array.isArray(item.ladder) ? item.ladder.slice(0, 3) : [];

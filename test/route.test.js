@@ -91,6 +91,33 @@ const route = (params = {}) => routeWith({ findExecutable: installed, ...params 
 
 function select(result, tier, category) { return result.rows.find(row => row.tier === tier && row.category === category); }
 
+test('metered accounts stay out while the best usable prepaid plan has room', () => {
+  const now = Date.UTC(2026, 11, 12);
+  const monthly = { budget: 15, unit: 'usd' };
+  const cli = { command: 'opencode', args: ['run', '-m', '{model}', '{prompt}'] };
+  const providers = { providers: {
+    'test-plan': { kind: 'subscription', label: 'Plan', worker: 'cli-worker', quota: { source: 'none' }, cli },
+    'test-api': { kind: 'api', label: 'API', apiAccount: 'test-api', worker: 'cli-worker', quota: { source: 'counter', windows: { monthly } }, cli },
+  } };
+  const models = { categories: ['implementation'], models: {
+    'test-plan-model': { pool: 'test-plan', cliModel: 'plan/model', label: 'Plan Model', scores: { implementation: 8.5 }, cost: 5 },
+    'test-api-model': { pool: 'test-api', cliModel: 'api/model', label: 'API Model', scores: { implementation: 9.5 }, cost: 1 },
+  } };
+  const trial = options => route({ models, providers, host: 'generic', now, ...options });
+  const candidate = (result, tier = 'normal') => result.candidates.find(row => row.pool === 'test-api' && row.tier === tier);
+  assert.equal(candidate(trial()).reason, 'costs real money: used when your plans run low');
+  assert.match(candidate(trial(), 'critical').reason, /^probation:/);
+
+  providers.providers['test-plan'].quota = { source: 'counter', windows: { monthly: { budget: 100, unit: 'calls' } } };
+  const windows = (id, used) => ({ [id]: { windows: { monthly: { used_percent: used, resets_at: (now + 86400000 * 10) / 1000, window_minutes: 44640 } } } });
+  const low = windows('test-plan', 70);
+  assert.equal(select(trial({ limits: low }), 'normal', 'implementation').model, 'test-api-model');
+  assert.equal(candidate(trial({ limits: low, thresholds: { api: { fromPrice: 3 } } })).reason, 'costs real money: used when your plans run low');
+  assert.match(candidate(trial({ limits: { ...low, ...windows('test-api', 100) } })).reason, /capped/);
+  models.models['test-plan-model'].scores.implementation = 1;
+  assert.equal(select(trial(), 'normal', 'implementation').model, 'test-api-model');
+});
+
 test('route host override is read-only and validates its arguments', () => {
   enable({ host: 'codex' });
   const cli = require('../scripts/quota-boss');

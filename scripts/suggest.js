@@ -2,11 +2,13 @@
 const path = require('path');
 const lib = require('./lib');
 const newProviders = require('./new-providers');
+const apiAccounts = require('./api-accounts');
 
 // Few, high-confidence rules. Nothing changes automatically: the boss proposes the command to the user once.
 const MAX = 2;
 const DAY = 86400000;
 const ID = /^[a-z][a-z0-9-]{1,31}$/;
+const accountSuggestion = id => id.startsWith('api-account:');
 
 /** Used percent of a window, or undefined when unknown or already reset (stale data must not suggest anything). */
 function used(window, now) {
@@ -40,10 +42,12 @@ function suggestions(snap, now = Date.now()) {
     // Ask about unanswered providers added by an update.
     const added = newProviders.suggestion(snap?.newProviders);
     if (added) out.push(added);
+    out.push(...apiAccounts.suggestions(snap?.apiAccounts ?? {}).filter(s => !Object.hasOwn(snap?.shown ?? {}, s.id)));
     const own = hostPool(project.host);
     const candidate = id => ID.test(id) && id !== 'claude' && id !== own && Object.hasOwn(providers, id) && providers[id]?.enabled !== false;
     const off = (id, text) => {
-      if (candidate(id) && !out.some(s => s.id === 'provider-off:' + id)) out.push({ id: 'provider-off:' + id, text, command: 'use ' + id + ' off' });
+      if (candidate(id) && !out.some(s => s.id === 'provider-off:' + id)) out.push({ id: 'provider-off:' + id, text,
+        command: providers[id].apiAccount ? 'accounts ' + providers[id].apiAccount + ' off' : 'use ' + id + ' off' });
     };
     // Rule 3: repeated failures without a single pass in the last 7 days.
     const stats = {};
@@ -77,7 +81,7 @@ function lines(list) {
   return list.map(s => '[quota-boss] Suggestion: ' + s.text + (s.command ? '. Propose to the user: quota-boss ' + s.command : ''));
 }
 
-// Session starts repeat a suggestion only after a day, or after its condition went away and came back. status shows all.
+// Most session suggestions can return after a day or when their condition comes back. An account is offered once.
 const shownFile = () => path.join(lib.getPaths().quotaBossHome, 'suggestions.json');
 function readShown() {
   const value = lib.readJson(shownFile(), {});
@@ -87,15 +91,27 @@ function readShown() {
 /** The suggestions a session start may show now. */
 function due(list, now = Date.now()) {
   const shown = readShown();
-  return list.filter(s => s.id === 'new-providers' || !(Object.hasOwn(shown, s.id) && shown[s.id] <= now && now - shown[s.id] < DAY));
+  return list.filter(s => s.id === 'new-providers' || !(Object.hasOwn(shown, s.id)
+    && (accountSuggestion(s.id) || shown[s.id] <= now && now - shown[s.id] < DAY)));
 }
 /** Remember what a session start showed. Ids whose condition went away are forgotten, so they show again when it returns. */
-function remember(current, shown, now = Date.now()) {
-  const ids = new Set(current.map(s => s.id)), stored = readShown();
-  const next = Object.fromEntries(Object.entries(stored).filter(([id]) => ids.has(id)));
-  for (const s of shown) next[s.id] = now;
-  if (JSON.stringify(next) === JSON.stringify(stored)) return;
-  lib.withLock(shownFile(), verify => { lib.atomicWrite(shownFile(), JSON.stringify({ shown: next }) + '\n', verify); return true; });
+function remember(current, shown, now = Date.now(), { accountOnly = false } = {}) {
+  const ids = new Set(current.map(s => s.id)), file = shownFile();
+  const record = (stored, filter) => {
+    const next = Object.fromEntries(Object.entries(stored).filter(([id]) => accountOnly || ids.has(id) || accountSuggestion(id)));
+    for (const s of filter) if (!accountOnly || accountSuggestion(s.id)) next[s.id] = now;
+    return next;
+  };
+  const stored = readShown();
+  const pending = shown.filter(s => !accountSuggestion(s.id) || !Object.hasOwn(stored, s.id));
+  if (JSON.stringify(record(stored, pending)) === JSON.stringify(stored)) return pending;
+  return lib.withLock(file, verify => {
+    const latest = readShown();
+    const available = shown.filter(s => !accountSuggestion(s.id) || !Object.hasOwn(latest, s.id));
+    const next = record(latest, available);
+    if (JSON.stringify(next) !== JSON.stringify(latest)) lib.atomicWrite(file, JSON.stringify({ shown: next }) + '\n', verify);
+    return available;
+  }) ?? shown.filter(s => !accountSuggestion(s.id));
 }
 
 /** Reads the stored data the rules need. Only local files and a PATH lookup, never a CLI call or the network. */
@@ -108,12 +124,16 @@ function gather(project, config, now = Date.now()) {
   const untested = Object.entries(providers).filter(([id, p]) => p?.enabled !== false && p?.evidence === 'docs' && !['free', 'local'].includes(p?.kind) && typeof p?.cli?.command === 'string'
     && Object.values(config.models?.models ?? {}).some(m => m?.pool === id && m.enabled !== false)
     && !missing.includes(id) && !evidenceStatus(id, config.models, selfTests, p.cli.command).startsWith('self-test passed')).map(([id]) => id);
-  return { project, config, limits, outcomes: lib.readOutcomes(now, config.thresholds), missing, untested, newProviders: newProviders.pending() };
+  return { project, config, limits, outcomes: lib.readOutcomes(now, config.thresholds), missing, untested, newProviders: newProviders.pending(),
+    apiAccounts: config.apiAccounts, shown: readShown() };
 }
 
 /** Suggestion lines for a project, e.g. for quota-boss status. Never throws. */
 function statusLines(project = lib.findProjectConfig(), now = Date.now()) {
-  try { return lines(suggestions(gather(project, lib.loadConfig(project, { tolerant: true }), now), now)); }
+  try {
+    const current = suggestions(gather(project, lib.loadConfig(project, { tolerant: true }), now), now);
+    return lines(remember(current, current, now, { accountOnly: true }));
+  }
   catch { return []; }
 }
 

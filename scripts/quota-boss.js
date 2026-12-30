@@ -9,6 +9,7 @@ const settings = require('./settings');
 const suggest = require('./suggest');
 const tools = require('./tools');
 const addApi = require('./add-api');
+const apiAccounts = require('./api-accounts');
 const local = require('./local');
 const providerHelp = require('./provider-help');
 const setupWizard = require('./setup-wizard');
@@ -125,6 +126,9 @@ function useReport(active, config) {
   const global = lib.readUse(), local = active.use;
   const lines = ['Subscriptions'];
   const raw = rawProviders(active);
+  for (const [id, provider] of Object.entries(config.providers.providers)) {
+    if (provider.apiAccount) raw.providers[id] = { ...provider, enabled: true };
+  }
   lib.applyPlanCredits(raw.providers, lib.readPlanModels());
   const now = Date.now();
   const limits = lib.readProviderLimits(raw, { claude: lib.readState().claude, codex: lib.readCodexLimits(now, config.thresholds) }, now);
@@ -170,6 +174,8 @@ function useCommand(command, rest, { interactive = !!(process.stdin.isTTY && pro
   if (project) rest = rest.slice(0, -1);
   if (rest.includes('--project') || !rest.length) throw new Error(usage(command));
   const [id, action] = rest;
+  const account = Object.hasOwn(config.providers.providers, id) ? config.providers.providers[id].apiAccount : null;
+  if (account) throw new Error('Change this OpenCode account with quota-boss accounts ' + account + '.');
   const raw = rawProviders(active);
   const provider = lib.validProviderId(id) && Object.hasOwn(raw.providers, id);
   const checkId = value => {
@@ -346,6 +352,7 @@ function providerCommand(command, rest, options) {
     if (rest.length !== 3 || projectFlags > 1) throw new Error(usage(command));
     const [id, window, value] = rest;
     checkId(id);
+    if (config.providers.providers[id].apiAccount) throw new Error('Change this OpenCode budget with quota-boss accounts ' + config.providers.providers[id].apiAccount + '.');
     if (!Object.hasOwn(lib.QUOTA_WINDOWS, window) || value !== 'off' && !/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(value)) throw new Error(usage(command));
     const cap = value === 'off' ? null : Number(value);
     if (cap !== null && (!Number.isFinite(cap) || cap < 1 || cap > 100)) throw new Error('Cap must be 1-100 or off.');
@@ -414,7 +421,11 @@ function resolveModel(registry, name) {
 function run(args = process.argv.slice(2), options) {
   let [command, ...rest] = args;
   if (command === 'worktree') return require('./worktree').run(rest);
-  if (command === 'help') { if (rest.length) throw new Error(usage(command)); return HELP; }
+  if (command === 'help') {
+    if (rest.length) throw new Error(usage(command));
+    return apiAccounts.rows(apiAccounts.read()).length
+      ? HELP.replace('  add-api, remove-api', '  accounts                         manage your paid OpenCode accounts\n  add-api, remove-api') : HELP;
+  }
   const setting = command === 'set' ? rest[0] : null;
   if (setting !== null) {
     if (Object.hasOwn(REMOVED_SETTINGS, setting)) throw new Error(setting + ' was removed in 0.2.0: ' + REMOVED_SETTINGS[setting]);
@@ -466,6 +477,7 @@ function run(args = process.argv.slice(2), options) {
   if (['statusline-style', 'statusline-logos', 'statusline-names'].includes(command)) return statuslineLookCommand(command, rest);
   if (command === 'tools') return tools.command(rest, lib.loadConfig());
   if (command === 'add-api') return addApi.add(rest);
+  if (command === 'accounts') return apiAccounts.command(rest);
   if (command === 'remove-api') return addApi.remove(rest);
   if (command === 'local') {
     const output = local.command(rest, lib.loadConfig());

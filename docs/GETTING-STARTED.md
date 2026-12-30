@@ -74,6 +74,15 @@ A project can also opt out with `quota-boss set training off --project`.
 | OpenCode Zen DeepSeek (needs OpenCode, no key) | choose it in the setup | none published, free for a limited time | no |
 | Kilo Auto Free (needs Kilo CLI, no key) | choose it in the setup or `quota-boss use kilo-free on` | 200 anonymous requests per hour per IP address | yes; providers may log prompts and outputs for improvement, so do not send personal or confidential data |
 
+### Paid OpenCode accounts
+
+If you already pay for a provider through OpenCode, run `quota-boss accounts` to see which accounts Quota Boss found. They also appear in setup and interactive settings. Each starts off.
+
+- For a flat plan, run `quota-boss accounts opencode-go on`.
+- For an account that bills per token, set a monthly USD budget. For example, `quota-boss accounts openrouter 10 monthly`. OpenRouter and OpenCode Zen require paid credit in the account. A key alone is insufficient.
+
+Quota Boss routes rated models and uses per-token accounts when your plans are running low or cannot take the job. Turn an account off with `quota-boss accounts <id> off`.
+
 ### Any other API
 
 The setup asks whether you want to add one. Later, run **/boss-add-api**, or directly:

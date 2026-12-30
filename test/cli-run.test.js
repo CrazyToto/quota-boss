@@ -58,6 +58,56 @@ function harness(result = {}, cfg = config()) {
   return { deps, records, cfg, project };
 }
 
+const openCodeLine = (type, part) => JSON.stringify({ type, part });
+const stepCost = cost => openCodeLine('step_finish', { cost });
+
+test('OpenCode cost reader handles chunks, bad lines, metered steps, tokens and missing data', () => {
+  const reader = runner.openCodeReader({ input: 2, output: 4 });
+  const first = stepCost(0.1);
+  reader.push(first.slice(0, 7));
+  reader.push(first.slice(7) + '\n{broken\n' + stepCost(0.2) + '\n'
+    + openCodeLine('step_finish', { cost: 'invalid', tokens: { input: 20000, cache: { read: 10000, write: 10000 }, output: 5000, reasoning: 5000 } })
+    + '\n' + openCodeLine('text', { text: 'answer' }));
+  const result = reader.end();
+  assert.equal(result.text.trim(), 'answer');
+  assert.ok(Math.abs(result.usd - 0.42) < 1e-12);
+  const missing = runner.openCodeReader({ input: 2, output: 4 });
+  missing.push('{truncated');
+  assert.equal(missing.end().usd, 0.25);
+  const zero = runner.openCodeReader({ input: 2, output: 4 });
+  zero.push(stepCost(0));
+  assert.equal(zero.end().usd, 0);
+});
+
+function openCodeConfig() {
+  const cfg = config(), provider = cfg.providers.providers.trial;
+  provider.apiAccount = 'trial';
+  provider.quota.windows = { monthly: { budget: 1, unit: 'usd' } };
+  provider.cli = { command: 'opencode', args: ['run', '--format', 'json', '-m', '{model}', '--variant', '{effort}', '{prompt}'], defaultModel: 'vendor/tiny' };
+  Object.assign(cfg.models.models.tiny, { apiPrice: { input: 2, output: 4 }, efforts: ['medium', 'high'] });
+  return cfg;
+}
+
+test('metered OpenCode runs book all steps even when they fail and stop at budget with an explicit model', async t => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'quota-boss-opencode-run-'));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const { deps, records } = harness({ stdout: [stepCost(0.25), openCodeLine('text', { text: 'partial answer' }), stepCost(0.75)].join('\n'), status: 1 }, openCodeConfig());
+  deps.getPaths = () => ({ quotaBossHome: home });
+  deps.sleep = () => new Promise(resolve => setImmediate(resolve));
+  const args = ['--provider', 'trial', '--model', 'tiny', '--effort', 'high'];
+  deps.readProviderLimits = () => ({ trial: { windows: { monthly: { used_percent: records.usage.reduce((sum, item) => sum + item[1] * 100, 0) } } } });
+  const first = runner.run(args, deps);
+  const blocked = assert.rejects(runner.run(args, deps), /budget exhausted/i);
+  const result = await first;
+  assert.equal(result.code, 1);
+  assert.match(result.report, /\$1\.0000[\s\S]*partial answer/);
+  assert.doesNotMatch(result.report, /step_finish/);
+  assert.deepEqual(records.usage.map(item => item.slice(0, 3)), [['trial', 1, 'usd']]);
+  assert.ok(records.spawns[0].args.includes('--variant'));
+  await blocked;
+  assert.equal(records.spawns.length, 1);
+});
+
 test('built-in Claude template uses registry model IDs, optional effort and persistent sessions', () => {
   const cfg = claudeConfig();
   for (const model of Object.keys(cfg.models.models)) for (const effort of [undefined, 'low', 'medium', 'high', 'xhigh']) {
@@ -1205,4 +1255,35 @@ test('labels are case-insensitive and a wrong tier names the valid values', () =
   // The size only labels timing, so a wrong one is dropped instead of failing the run.
   assert.equal(runner.parseArgs(['--provider', 'trial', '--size', 'huge']).size, undefined);
   assert.throws(() => runner.parseArgs(['--provider', 'trial', '--size', '--tier', 'normal']), /Usage/);
+});
+
+test('an OpenCode run stops at the step that uses up the budget and books it, but its last step may finish', async t => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'quota-boss-opencode-stop-'));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const step = (cost, reason) => openCodeLine('step_finish', { cost, reason });
+  const go = async (lines, counted) => {
+    const { deps, records } = harness({ stdout: lines.join('\n') + '\n', status: 0 }, openCodeConfig());
+    deps.getPaths = () => ({ quotaBossHome: home });
+    deps.readProviderLimits = () => ({ trial: { windows: { monthly: { used_percent: counted * 100, counted } } } });
+    const killed = []; deps.kill = pid => killed.push(pid);
+    const result = await runner.run(['--provider', 'trial', '--model', 'tiny', '--effort', 'high'], deps);
+    return { result, killed, records };
+  };
+  const over = await go([step(0.2, 'tool-calls'), step(0.4, 'tool-calls')], 0.5);
+  assert.equal(over.result.code, 1);
+  assert.match(over.result.report, /monthly OpenCode budget is used up/);
+  assert.deepEqual(over.records.usage.map(item => item.slice(0, 3)), [['trial', 0.6000000000000001, 'usd']]);
+  const last = await go([step(0.2, 'tool-calls'), step(0.4, 'stop')], 0.5);
+  assert.equal(last.result.code, 0, 'a finished run is paid for and keeps its result');
+  const reader = runner.openCodeReader(null, 1);
+  reader.push(step(0.9, 'tool-calls') + '\n'); assert.equal(reader.over(), false);
+  reader.push(step(0.1, 'tool-calls') + '\n'); assert.equal(reader.over(), true);
+});
+
+test('Copilot gets a credit limit that fits the model, at most a fifth of the month', () => {
+  const plan = budget => ({ quota: { windows: { monthly: { budget, unit: 'credits' } } } });
+  assert.equal(runner.copilotCredits(0.68, plan(200)), 30);
+  assert.equal(runner.copilotCredits(10, plan(1500)), 300);
+  assert.equal(runner.copilotCredits(10, plan(7000)), 400);
+  assert.equal(runner.copilotCredits(undefined, {}), 30);
 });

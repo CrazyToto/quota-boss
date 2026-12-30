@@ -27,6 +27,7 @@ const GRAPH = 'graphify';
 const graph = require('./graph');
 const newProviders = require('./new-providers');
 const plans = require('./plans');
+const apiAccounts = require('./api-accounts');
 const CHOICES = ['claude', ...OWN, LITE, DEVIN, KIRO, ...OTHER, MEDIA, ...FREE, GRAPH];
 const USABLE = new Set(['ok', 'outdated']);
 const STEPS = ['Look', 'Work', 'Providers', 'Finish'];
@@ -99,6 +100,7 @@ function apiKeys(w) {
 /** Everything chosen that may send project data to a provider allowed to train on it. */
 function trainers(w) {
   return [...chosen(w, [...FREE, MEDIA]).filter(id => inScope(w, id) && mayTrain(id)).map(id => nameOf(id)),
+    ...w.accounts.filter(row => w.state.accountChoices[row.id] && row.trains).map(row => row.label),
     ...activeApis(w).filter(api => api.trains).map(api => api.id),
     ...keptApis(w).filter(([id, p]) => !w.update && w.state.choices[apiChoice(id)] && p.trainsOnData === true).map(([id]) => id)];
 }
@@ -212,6 +214,12 @@ async function providerPage(w) {
         ...(PLAN_NAMES[id] ? [planRow(id)] : []),
       ];
     })] : []);
+    if (w.accounts.length) all.push({ heading: 'Your OpenCode accounts' }, ...w.accounts.map(row => {
+      const value = w.state.accountChoices[row.id];
+      const id = 'api-account:' + row.id;
+      const details = { note: row.kind === 'metered' ? value ? '$' + value + ' a month' : 'off, set a monthly budget' : 'flat plan', help: row.help };
+      return row.kind === 'plan' ? toggle(id, row.label, Boolean(value), details) : { ...action(id, row.label, row.help), note: details.note };
+    }));
     all.push(toggle('training', w.text.trainingLabel, w.state.training, {
       hidden: !trainers(w).length, help: w.text.trainingHelp,
     }));
@@ -220,6 +228,7 @@ async function providerPage(w) {
       if (apis.length) all.push({ heading: 'Your APIs' }, ...apis.map(api => toggle(apiChoice(api.id), api.id, choices[apiChoice(api.id)], { note: note(OPENCODE, api.trains) })));
       all.push(action('add', '+ Add an API through OpenCode', w.text.apiHelp));
     }
+    if (w.update && w.accounts.length) all.push(action('next', 'Continue'));
     return all;
   };
   for (;;) {
@@ -227,9 +236,17 @@ async function providerPage(w) {
     const result = await tui.list(w.io, screen, row => {
       if (row.id.startsWith('plan:')) plans[row.id.slice(5)] = row.value;
       else if (row.id === 'training') w.state.training = row.value;
+      else if (row.id.startsWith('api-account:')) w.state.accountChoices[row.id.slice('api-account:'.length)] = row.value;
       else choices[row.id] = row.value;
       screen.rows = rows();
     });
+    if (result.startsWith('api-account:')) {
+      const row = w.accounts.find(item => 'api-account:' + item.id === result);
+      const value = await apiAccounts.askBudget(w.io, { ...row, on: Boolean(w.state.accountChoices[row.id]) }, () => { w.quit = true; });
+      if (w.quit) return 'quit';
+      if (value !== null) w.state.accountChoices[row.id] = value;
+      continue;
+    }
     if (result !== 'add') return result;
     const before = w.state.apis.length;
     await askApi(w);
@@ -265,6 +282,11 @@ function summaryPage(w) {
   const on = [...chosen(w, choicesOf(w)).map(nameOf), ...activeApis(w).map(api => api.id)];
   if (!w.update && w.state.host === 'claude-code' && w.config.providers.providers.claude && !enabledNow(w.config, 'claude')) on.push(nameOf('claude'));
   const off = choicesOf(w).filter(id => !w.state.choices[id]).map(nameOf);
+  for (const row of w.accounts) {
+    const value = w.state.accountChoices[row.id];
+    if (value) on.push(row.label + (row.kind === 'metered' ? ' ($' + value + ' a month)' : ''));
+    else if (row.on) off.push(row.label);
+  }
   if (!w.update) {
     off.push(...retiredApis(w.config).map(({ id }) => id));
     for (const [id] of keptApis(w)) (w.state.choices[apiChoice(id)] ? on : off).push(id);
@@ -335,6 +357,11 @@ function buildCommands(w, usable) {
   }
   if (usable(OPENCODE)) {
     for (const api of activeApis(w)) commands.push(['add-api', api.id, api.model, '--trains', api.trains ? 'yes' : 'no', ...(api.free ? ['--free'] : [])]);
+  }
+  for (const row of w.accounts) {
+    const value = state.accountChoices[row.id];
+    const before = row.on ? row.kind === 'plan' ? true : row.value : false;
+    if (value !== before) commands.push(['accounts', row.id, ...apiAccounts.choiceArgs(row, value)]);
   }
   // Training counts for all projects, so both the global value and this project's own one must match the answer.
   if (trainers(w).length && (!w.update || w.trainingChanged) && (state.training !== project.allowTrainingProviders || state.training !== w.defaultTraining)) commands.push(['set', 'training', state.training ? 'on' : 'off']);
@@ -509,7 +536,11 @@ async function setup(args, run, deps = {}) {
   const config = deps.config || lib.loadConfig(active);
   const project = lib.normalizeProject(active);
   const state = initialState(config, project, active, deps.userProviders || userProviders());
+  const detected = deps.config ? config.apiAccounts : apiAccounts.refreshIfDue();
+  const accounts = apiAccounts.offered(detected ?? {}).filter(row => !update || row.value === undefined);
+  state.accountChoices = Object.fromEntries(accounts.map(row => [row.id, row.on && (row.kind === 'plan' ? true : row.value)]));
   const w = { directory: active.directory || process.cwd(), text: TEXT, run, config, project, update, saved, state,
+    accounts,
     options: { ...deps.options, scripts: true }, setupGraph: deps.setupGraph || graph.setupGraph, tools: deps.tools || tools,
     refreshPlans: deps.refreshPlans || (() => require('./discover-models').refresh()),
     readLook: deps.readLook || (() => ({ ...lib.statuslineLook(), always: lib.showsWithoutBoss() })),
@@ -523,7 +554,7 @@ async function setup(args, run, deps = {}) {
     w.shown.delete(hostPool(w));
     for (const id of [DEVIN, KIRO, MEDIA]) if (!config.providers.providers[id]) w.shown.delete(id);
   }
-  if (update && !look && !w.shown.size && !w.planOnly.size) return w.text.upToDate(lib.selfCommand('config'));
+  if (update && !look && !w.shown.size && !w.planOnly.size && !accounts.length) return w.text.upToDate(lib.selfCommand('config'));
 
   state.plans = Object.fromEntries(PLAN_IDS.map(id => [id, Object.hasOwn(PLAN_NAMES[id], saved.plans?.[id]) ? saved.plans[id] : 'free']));
   for (const [id] of keptApis(w)) state.choices[apiChoice(id)] = enabledNow(config, id);
@@ -532,7 +563,7 @@ async function setup(args, run, deps = {}) {
     const pages = [
       ...(look ? [() => lookPage(w)] : []),
       ...(!update ? [() => workPage(w)] : []),
-      ...(!update || w.shown.size || w.planOnly.size ? [() => {
+      ...(!update || w.shown.size || w.planOnly.size || accounts.length ? [() => {
         if (!update) w.shown = new Set(CHOICES.filter(id => id !== hostPool(w) && (id === GRAPH ? asksForGraph(w)
           : FREE.includes(id) || Object.hasOwn(config.providers.providers, id))));
         return providerPage(w);

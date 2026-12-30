@@ -144,6 +144,33 @@ test('statusLines never throws', () => {
   assert.ok(Array.isArray(statusLines({ host: 'claude-code', profile: 'balanced', providers: 5 })));
 });
 
+test('a detected account is offered once, and a recorded no is never suggested', () => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const saved = process.env.QUOTA_BOSS_HOME, home = fs.mkdtempSync(path.join(os.tmpdir(), 'quota-boss-account-suggest-'));
+  process.env.QUOTA_BOSS_HOME = home;
+  try {
+    const input = snap();
+    assert.deepEqual(suggestions(input, NOW), []);
+    input.apiAccounts = { accounts: { openrouter: { kind: 'metered' }, deepseek: { kind: 'metered' }, 'opencode-go': { kind: 'plan' } }, choices: {} };
+    const offers = suggestions(input, NOW);
+    assert.deepEqual(ids(offers), ['api-account:deepseek', 'api-account:opencode-go'], 'a key that may be free is no offer');
+    assert.match(offers[0].text, /monthly budget.*accounts deepseek .*monthly.*accounts deepseek off/);
+    assert.match(offers[1].text, /accounts opencode-go on.*accounts opencode-go off/);
+    assert.deepEqual(remember(offers, offers, NOW), offers);
+    remember([], [], NOW + DAY);
+    assert.deepEqual(due(offers, NOW + 2 * DAY), []);
+    assert.deepEqual(remember(offers, offers, NOW), []);
+    input.shown = { 'api-account:opencode-go': NOW };
+    assert.deepEqual(ids(suggestions(input, NOW + DAY)), ['api-account:deepseek']);
+    input.apiAccounts.choices.deepseek = 'off';
+    assert.deepEqual(suggestions(input, NOW + DAY), []);
+  } finally {
+    if (saved === undefined) delete process.env.QUOTA_BOSS_HOME;
+    else process.env.QUOTA_BOSS_HOME = saved;
+    fs.rmSync(home, { recursive: true, force: true });
+  }
+});
+
 test('unknown or null window values are unknown, never 0', () => {
   for (const value of [null, '', '50', true, NaN]) {
     assert.deepEqual(suggestions(snap({ profile: 'frugal', c5h: value, cWeek: 10 }), NOW), [], 'rule 2 with 5h ' + value);
