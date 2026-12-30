@@ -25,7 +25,7 @@ to work on the same task. It is a harness around **Claude Code** or **Codex**: i
 live quota numbers that turn your agent into an orchestrator. Your best model plans, decides and checks the results.
 Everything else goes, often at the same time, to a subagent on one of your subscriptions (**Claude**, **ChatGPT / Codex**, **GitHub Copilot**, **Grok**,
 **Google Antigravity / Gemini**, **JetBrains AI**), to **Perplexity** for research, or to a free offer such as
-**Junie Lite**, **Devin's free model** or a local model you have switched on. Outside critical work, when a free route is about as likely to succeed as a paid
+**Junie Lite**, **Devin's free model**, **Kiro's free plan** or a local model you have switched on. Outside critical work, when a free route is about as likely to succeed as a paid
 worker, it gets the job, so your paid limits last longer. An untested free route can get a few trivial jobs to prove itself;
 its own results decide after that.
 
@@ -131,7 +131,7 @@ You ─► Claude Code (Opus = boss: plan, classify, delegate, verify)
         ├─► scout         ─► Haiku, code search
         ├─► Explore       ─► Haiku, replaces the built-in search agent
         ├─► reviewer      ─► Sonnet, reviews diffs
-        ├─► cli-worker    ─► another official CLI: Copilot, Grok, Antigravity, Junie, Devin, Kilo, OpenCode
+        ├─► cli-worker    ─► another official CLI: Copilot, Grok, Antigravity, Junie, Devin, Kiro, Kilo, OpenCode
         ├─► self-worker   ─► the boss model in a separate context for large or parallel jobs
         └─► researcher    ─► web search, or a ready-made prompt for Perplexity
 ```
@@ -184,12 +184,12 @@ in [bench/](https://github.com/CrazyToto/quota-boss/blob/main/bench/README.md), 
 |---|---|---|
 | Subscriptions | Claude, ChatGPT / Codex, GitHub Copilot, Grok, Google Antigravity (Gemini), JetBrains AI | Through each provider's official CLI, signed in as you |
 | Research | Perplexity Pro | The boss writes the prompt and copies it to your clipboard; you paste the answer back with `/pplx-result` |
-| Free CLI offers | Junie Lite, Devin, Kilo, Gemini media | Junie Lite is preselected in setup. Devin starts with SWE-2 Flash on free accounts. Gemini media (Google's `gemini-api` CLI) is the route for video, audio and YouTube links |
+| Free CLI offers | Junie Lite, Devin, Kiro, Kilo, Gemini media | Junie Lite is preselected in setup. Devin starts with SWE-2 Flash on free accounts. Kiro runs Qwen3 Coder Next on its 50 free credits a month. Gemini media (Google's `gemini-api` CLI) is the route for video, audio and YouTube links |
 | Free API offers | OpenCode Zen, OpenRouter, Cloudflare, Cohere, Gemini, NVIDIA, Z.ai | Off until you choose them; each shows its limit and data warning first |
 | Local models | Ollama | `/boss-local` |
 | Anything else | Any API with a key | `/boss-add-api` |
 
-Claude, ChatGPT / Codex, Junie Lite and Devin are tested end to end. Copilot, Grok, Antigravity and JetBrains AI are
+Claude, ChatGPT / Codex, Junie Lite, Devin and Kiro are tested end to end. Copilot, Grok, Antigravity and JetBrains AI are
 built from their official documentation and stay off until you turn them on; Grok has not been run by the maintainer
 yet, and Antigravity gets no work until you allow training providers. A paid one gets work only after its self-test
 passes on your machine (setup runs it for you); a free one starts with small jobs and earns more with each verified pass.

@@ -1,0 +1,6 @@
+# scripts/cli-run.js: kiro; stream-json events as the CLI 3.14 writes them; exit 0
+{"type":"runStarted","data":{"sessionId":"sess_1"}}
+{"type":"sessionUpdate","data":{"update":{"sessionUpdate":"tool_call","toolCallId":"call_1","title":"Write File","kind":"edit","status":"in_progress","locations":[{"path":"expected.txt"}],"rawInput":{"path":"expected.txt","text":"OK"}}}}
+{"type":"sessionUpdate","data":{"update":{"sessionUpdate":"tool_call_update","toolCallId":"call_1","status":"completed","title":"Write File","locations":[{"path":"expected.txt"}],"rawInput":{"path":"expected.txt","text":"OK"}}}}
+{"type":"sessionUpdate","data":{"update":{"sessionUpdate":"session_info_update","_meta":{"kiro":{"kind":"session_usage","credits":[{"usage":0.0291}]}}}}}
+{"type":"runFinished","data":{"sessionId":"sess_1","status":"success","stopReason":"end_turn","finalText":"OK","finalTextTruncated":false}}

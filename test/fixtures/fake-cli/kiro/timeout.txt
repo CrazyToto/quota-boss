@@ -1,0 +1,1 @@
+# scripts/cli-run.js: kiro; hang until killed

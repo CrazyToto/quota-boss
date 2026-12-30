@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { discover, parseDevin, parseTabList, parseKilo, parseCodex, selectedModel, matches } = require('../scripts/discover-models');
+const { discover, parseDevin, parseKiro, parseTabList, parseKilo, parseCodex, selectedModel, matches } = require('../scripts/discover-models');
 
 const config = () => ({
   providers: { providers: {
@@ -88,6 +88,15 @@ test('Codex lists only visible slugs and matches table IDs without a CLI model',
   assert.deepEqual(rows.off.map(r => r.id), ['gpt-6.2-sol']);
   assert.deepEqual(rows.missing.map(r => r.id), ['gpt-6.2-astra']);
   assert.deepEqual(rows.unknown, []);
+});
+
+test('Kiro JSON: only cheap credit multipliers count as included', () => {
+  const list = (...models) => parseKiro(JSON.stringify({ models })).map(m => m.id + ':' + m.billing);
+  assert.deepEqual(list({ model_id: 'qwen3-coder-next', rate_multiplier: 0.05 }, { model_id: 'claude-sonnet-4.5', rate_multiplier: 1.3 },
+    { model_id: 'no-rate' }, { model_id: 'text-rate', rate_multiplier: '0.1' }, { model_id: 'bad id', rate_multiplier: 0.1 }, null),
+  ['qwen3-coder-next:included', 'claude-sonnet-4.5:per-token', 'no-rate:per-token', 'text-rate:per-token']);
+  assert.deepEqual(parseKiro('{}'), []);
+  assert.throws(() => parseKiro('not json'));
 });
 
 test('Devin JSON: a price means per-token, none or Free means included, bad ids are dropped', () => {

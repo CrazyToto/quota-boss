@@ -369,6 +369,35 @@ writing it. Sonnet passed everything it finished. Claude and GPT-OSS share one A
 from Gemini's; it ran out after these 16 runs ("Third-party quota reached", reset in 7 days), so Claude Opus 4.6
 Thinking measured nothing.
 
+### Kiro Qwen3 Coder Next (2026-12-30)
+
+Kiro CLI 3.14.0, Qwen3 Coder Next on the free plan, `bench/run.js --host kiro --arm off`, with the rules of `scripts/kiro.js`
+(files in the working folder only, no shell, so it never ran its own tests):
+
+| Task | Runs | Hidden checks | Time per run | Kiro credits |
+| --- | --- | --- | --- | --- |
+| small | 2 | 10/10 | 15 s, 12 s | 0.03, 0.03 |
+| medium | 2 | 31/36 | 102 s, 64 s | 0.15, 0.17 |
+| mixed | 2 | 43/44 | 46 s, 151 s | 0.10, 0.36 |
+| bugfix | 2 | 18/18 | 25 s, 13 s | 0.07, 0.04 |
+| refactor | 2 | 20/20 | 32 s, 33 s | 0.05, 0.07 |
+| docs | 2 | 14/14 | 34 s, 20 s | 0.11, 0.07 |
+| large | 2 | 55/64 | 184 s, 138 s | 0.44, 0.45 |
+| xlarge | 1 | 34/44 | 267 s | 1.61 |
+
+As good as Junie Lite and Devin SWE-2 Flash on the small tasks, weaker from medium up. The 15 runs used 3.7 of the 50 free
+credits a month. No run touched anything outside its folder; tools it asked for and does not have were refused.
+MiniMax M2.5, the next model on that plan, solved small and bugfix too but took about 0.35 credits for each, so it is not in the table.
+
+Published results for Qwen3 Coder Next (checked 2026-12-30):
+
+| Benchmark | Result | Source |
+| --- | --- | --- |
+| SWE-rebench, tasks of February 2026 | 54.4%, 24th of 34 | [SWE-rebench](https://swe-rebench.com/), independent |
+| Terminal-Bench 2.1 | 38.2% | [Artificial Analysis](https://artificialanalysis.ai/models/qwen3-coder-next), independent |
+| Terminal-Bench 4.1 | 0% | [Artificial Analysis](https://artificialanalysis.ai/models/qwen3-coder-next), independent |
+| SWE-Bench Verified | 70.6% | [technical report](https://arxiv.org/abs/2603.00729), vendor |
+
 ### Claude Code with Junie Lite on (2026-11-19)
 
 Claude host, Opus 5.5 boss, Junie Lite on and the routing table naming it for trivial implementation and mechanical work,

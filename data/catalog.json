@@ -121,6 +121,12 @@
       "routes": { "grok-build": "grok-cli" },
       "aliases": { "vals": ["Grok Build 0.1"] }
     },
+    "qwen3-coder-next": {
+      "vendor": "alibaba",
+      "released": "2026-02-03",
+      "routes": {},
+      "aliases": { "artificial-analysis": ["Qwen3 Coder Next"], "swe-rebench": ["Qwen3-Coder-Next"], "openrouter": ["qwen/qwen3-coder-next"] }
+    },
     "swe-2-flash": {
       "vendor": "cognition",
       "routes": { "devin-swe-2-flash": "devin-cli" },
@@ -176,6 +182,7 @@
   "unrated": {
     "perplexity-manual": "Manual bridge through the Perplexity web app; no agent benchmark applies.",
     "copilot-default": "Copilot picks the model itself, so it changes without notice.",
+    "kiro-qwen3-coder-next": "Its only current result is 0% on Terminal-Bench 4.1: weak on long tasks, but not how weak. Our own bench sets the scores.",
     "junie-lite": "JetBrains names GPT-6 Luna, but runs on 2026-11-19 used Qwen 3.6 27B; the model behind it is not fixed.",
     "kilo-free": "Auto pick: the free model behind it changes.",
     "ollama-example": "An example for the user's own local model."

@@ -4,6 +4,12 @@ This format follows Keep a Changelog, and the project uses Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.6.6] - 2026-12-30
+
+### Added
+
+- Kiro (AWS) as a free provider, off by default. It runs Qwen3 Coder Next through the official Kiro CLI on the 50 free credits a month, and Quota Boss books the credits Kiro reports for each run. Kiro may only read and edit files in the working folder: other folders, shell commands, deleting, Git hooks, the web and `.env` files are blocked, and Quota Boss checks after each run what it changed. Kiro counts as a training provider, and its terms do not name use from another tool, so read the note in setup first.
+
 ## [0.6.5] - 2026-12-30
 
 ### Changed

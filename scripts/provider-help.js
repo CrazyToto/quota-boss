@@ -39,6 +39,11 @@ const PROVIDER_HELP = Object.freeze({
     on: 'Small coding tasks that cost none of your paid limits.', off: 'Small tasks use your paid limits instead.',
     catch: 'No limit is published and Quota Boss cannot see your Devin usage. It edits files without asking you first, and shell commands are refused.',
     needs: 'A free Devin account. Quota Boss only uses the free model, never a paid one. Setup shows the install command and starts `devin auth login`.' },
+  kiro: { group: more, name: 'Kiro (free)', what: 'Amazon\'s Kiro through its official command-line program, on the cheap open models of the free plan.',
+    on: 'Small coding tasks that cost none of your paid limits.', off: 'Small tasks use your paid limits instead.',
+    catch: 'The free plan has 50 credits a month; a small task costs a few hundredths of one. It edits files in the project folder without asking you first. Everything else is blocked: other folders, shell commands, deleting, Git hooks and .env files. Quota Boss checks after each run what Kiro changed. Kiro allows automation in software development but not third-party automation harnesses that go around its own programs. Quota Boss starts Kiro\'s own program, but Kiro does not name this case, and some users report locked accounts.',
+    needs: 'A free Kiro account. Setup shows the install command and starts `kiro-cli login`.',
+    warning: 'On the free plan Kiro may use your prompts and code to improve its service. Quota Boss turns that off in the settings it runs Kiro with, but still counts Kiro as a training provider, so it works only when those are allowed. Kiro may keep inputs for up to 60 days to detect abuse.' },
   antigravity: { group: more, name: 'Google Antigravity', what: 'Google Gemini through the Antigravity program, which replaced Gemini CLI for free and Google One users.',
     on: 'One more limit for normal coding tasks and research.', off: 'Nothing is lost if you do not use Google\'s AI.',
     catch: 'You install it by hand. Quota Boss runs it in auto mode, so it can edit files without you approving each step. Google\'s terms allow this: its own program, started by another tool. Reusing its login elsewhere or sharing accounts is not allowed.', needs: 'A Google account.',
@@ -135,7 +140,7 @@ function guide(config) {
 
 // Benched by the maintainer. A paid docs-only provider stays gated by its self-test, which also proves the CLI and
 // login work on this machine; a free one proves itself with its first real trivial jobs.
-const MAINTAINER_TESTED = new Set(['junie-lite', 'devin']);
+const MAINTAINER_TESTED = new Set(['junie-lite', 'devin', 'kiro']);
 function evidenceNotice(id) {
   const provider = require('./lib').BUILTIN_PROVIDERS.providers[id];
   if (provider?.evidence !== 'docs') return '';

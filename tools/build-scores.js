@@ -59,6 +59,10 @@ function transform(value, benchmark) {
   return Math.log(fraction / (1 - fraction));
 }
 
+// 0% or 100% only says "beyond what this test can measure", not how far. As a number it would stretch the scale of the
+// whole benchmark and move every other model on it.
+const boundOnly = (row, benchmark) => benchmark.scale === 'fraction' && (row.value <= 0 || row.value >= 1);
+
 function weight(row, benchmark, policy, today, ownHarness) {
   const runner = row.runner === 'independent' && ownHarness ? 'independent-our-harness' : row.runner;
   const ageDays = (Date.parse(today) - Date.parse(row.date)) / day;
@@ -74,7 +78,8 @@ function collectUnits(input, today) {
   const harnessFirst = (a, b) => Number(b.ownHarness) - Number(a.ownHarness);
   const recent = (a, b) => compare(b.date, a.date) || compare(a.id, b.id);
   const preferred = (a, b) => harnessFirst(a, b) || rank(a.effort) - rank(b.effort) || recent(a, b);
-  const rows = activeRows(evidenceText).filter(row => !row.sameAs && Object.hasOwn(benchmarks.benchmarks, row.benchmark));
+  const rows = activeRows(evidenceText).filter(row => !row.sameAs && Object.hasOwn(benchmarks.benchmarks, row.benchmark)
+    && !boundOnly(row, benchmarks.benchmarks[row.benchmark]));
   const grouped = groupBy(rows, row => JSON.stringify([row.benchmark, row.version, row.source]));
   const units = [];
   const dropped = [];

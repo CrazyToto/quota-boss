@@ -545,6 +545,18 @@ test('a failed clean-up step keeps the program installed and on record', t => {
   assert.deepEqual(tools.readInstalled(file), ['graphify']);
 });
 
+test('Kiro is a paste-only CLI whose login is read from kiro-cli whoami', () => {
+  assert.deepEqual(tools.enabledIds({ providers: { providers: { kiro: { enabled: true, cli: { command: 'kiro-cli' } } } } }), ['kiro']);
+  const [kiro] = tools.check(['kiro'], { ...machine({}).options, find: () => null, platform: 'win32' });
+  assert.equal(kiro.state, 'manual');
+  assert.match(kiro.note, /irm https:\/\/cli\.kiro\.dev\/install\.ps1 \| iex/);
+  const loggedIn = machine({ have: { 'kiro-cli': '3.14.0' }, status: { 'kiro-cli': 'Logged in with Google\nEmail: someone@example.invalid\n' } });
+  assert.equal(tools.logins(['kiro'], loggedIn.options), '- kiro: logged in');
+  assert.deepEqual(loggedIn.calls.at(-1), ['kiro-cli', 'whoami']);
+  const out = machine({ have: { 'kiro-cli': '3.14.0' }, status: { 'kiro-cli': 'Not logged in\n' } });
+  assert.equal(tools.logins(['kiro'], out.options), '- kiro: NOT logged in, run: kiro-cli login');
+});
+
 test('Devin is a paste-only CLI whose login is read from devin auth status', () => {
   assert.deepEqual(tools.enabledIds({ providers: { providers: { devin: { enabled: true, cli: { command: 'devin' } } } } }), ['devin']);
   const [devin] = tools.check(['devin'], { ...machine({}).options, find: () => null, platform: 'win32' });

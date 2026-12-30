@@ -35,6 +35,7 @@
     "gemini-3.8-flash": {"architecture":5,"debugging":5,"implementation":6,"review":5,"research":6,"mechanical":7},
     "antigravity-claude-sonnet-4-6": {"architecture":7,"debugging":8,"implementation":8,"review":7,"research":6,"mechanical":8},
     "gemini-media-3.8-flash": {"research":7},
+    "kiro-qwen3-coder-next": {"architecture":3,"debugging":4,"implementation":5,"review":3,"research":3,"mechanical":7},
     "junie-lite": {"architecture":3,"debugging":4,"implementation":6,"review":3,"research":3,"mechanical":8},
     "jetbrains-gpt-6-luna": {"architecture":4,"debugging":4,"implementation":5,"review":4,"research":5,"mechanical":8},
     "jetbrains-gpt-6.2-sol": {"architecture":9,"debugging":9,"implementation":9,"review":8,"research":8,"mechanical":8},

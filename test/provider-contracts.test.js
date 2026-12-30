@@ -35,13 +35,15 @@ test('every shipped CLI template against local executables', { concurrency: true
     const full = 'Your working directory is ' + path.resolve(dir) + ' and every file is inside it. Use relative file paths.\n\n' + prompt;
     const stdin = original.cli.promptVia === 'stdin';
     const expected = require('../scripts/lib').dropInput(original.cli.args).map(arg => arg.replaceAll('{effort}', 'high').replaceAll('{model}', original.cli.defaultModel || '').replaceAll('{prompt}', full));
-    for (const [scenario, [kind, feedback]] of Object.entries(cases)) {
+    // Kiro's answer is a log that proves what it changed: a torn one is not accepted.
+    const expectedCases = id === 'kiro' ? { ...cases, 'bad-output': ['failed', null] } : cases;
+    for (const [scenario, [kind, feedback]] of Object.entries(expectedCases)) {
       const observed = path.join(dir, 'argv.json'), output = path.join(dir, 'expected.txt');
       fs.rmSync(output, { force: true }); fs.rmSync(observed, { force: true });
       const journals = { timing: [], feedback: [], usage: [] };
       let spawned, killed = false, clock = 0, input, sessionArgs = [];
       const result = await runner.run(['--provider', id, '--effort', 'high', '--expect-changes'], {
-        prompt, env: {}, findProjectConfig: () => ({ directory: dir, allowTrainingProviders: true }), loadConfig: () => config, homedir: () => dir,
+        prompt, env: {}, findProjectConfig: () => ({ directory: dir, allowTrainingProviders: true }), loadConfig: () => config, homedir: () => dir, kiroSetup: () => dir,
         findExecutable: command => { assert.equal(command, original.cli.command); return process.execPath; },
         gitStatus: () => fs.existsSync(output) ? fs.readFileSync(output, 'utf8') : 'before', now: () => (clock += 1000),
         recordRun: value => journals.timing.push(value), appendOutcome: value => journals.feedback.push(value), appendUsage: (...args) => journals.usage.push(args),

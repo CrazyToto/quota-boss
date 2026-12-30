@@ -4,7 +4,7 @@ Boss mode on versus off on a fresh fixture with hidden acceptance tests. Every r
 Quota Boss (`node install.js` first), so it spends real quota. The folder is not part of the npm package.
 
 ```
-node bench/run.js --host claude|codex|junie|devin|agy --arm off|on|on:<profile> --task <task> [--model <id>] [--effort <level>] [--claude-mode normal|save|emergency] [--hint <sentence>] [--label <name>] [--n <k>] [--reps <k>] [--out <dir>]
+node bench/run.js --host claude|codex|junie|devin|agy|kiro --arm off|on|on:<profile> --task <task> [--model <id>] [--effort <level>] [--claude-mode normal|save|emergency] [--hint <sentence>] [--label <name>] [--n <k>] [--reps <k>] [--out <dir>]
 ```
 
 - `small`: one function and its tests (5 hidden checks).
@@ -14,7 +14,7 @@ node bench/run.js --host claude|codex|junie|devin|agy --arm off|on|on:<profile> 
 
 `--claude-mode` simulates 10%, 75% or 90% Claude five-hour usage respectively. `--hint` adds text to the prompt.
 
-Defaults: `opus` for `--host claude`, `gpt-6.1-sol` at `medium` for `--host codex`, `junie-lite`, `swe-2-flash-medium` and `gemini-4-hydrogen-medium` for the worker CLIs `junie`, `devin` and `agy` (off arm only, solo quality), results in
+Defaults: `opus` for `--host claude`, `gpt-6.1-sol` at `medium` for `--host codex`, `junie-lite`, `swe-2-flash-medium` `gemini-4-hydrogen-medium` and `qwen3-coder-next` for the worker CLIs `junie`, `devin`, `agy` and `kiro` (off arm only, solo quality), results in
 `<tmp>/quota-boss-bench`. Each run appends one line to `results.jsonl` there: time, hidden and own test results, Claude
 cost per model from the `claude -p` result, and every Codex session started in the fixture with its tokens and an
 estimated USD price. `bench/run.js` uses GPT-6.1 Sol rates for models missing from its price table, including GPT-6.2 Sol and GPT-6.3 Astra.

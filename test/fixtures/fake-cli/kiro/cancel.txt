@@ -1,0 +1,2 @@
+# scripts/cli-run.js: kiro; generic exit 130 convention
+Cancelled

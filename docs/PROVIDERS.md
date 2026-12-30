@@ -73,7 +73,7 @@ classify stderr first, then the stdout tail, with invalid requests taking priori
 The runner refuses sandbox/permission bypass flags and argument prompts over 24 KiB on Windows or 100 KiB elsewhere
 (including the directory prefix); stdin remains capped at 200 KiB. These refusals launch nothing and record nothing.
 For non-credit counters the runner records one configured unit per started call, even on failure.
-For Copilot it records metered AI credits, or an estimate when the meter is missing. A metered zero adds no usage.
+For Copilot and Kiro it records metered credits, or an estimate when the meter is missing. A metered zero adds no usage.
 Claude and Junie token counts, when available, appear in the run report and timing journal.
 
 ## User caps
@@ -112,7 +112,7 @@ nothing, and routing skips them by itself when they are spent.
 
 ## Model discovery and catalog
 
-`quota-boss providers models <id>` compares the account listing with the table for `devin`, `antigravity`, `kilo-free` or `codex`.
+`quota-boss providers models <id>` compares the account listing with the table for `devin`, `kiro`, `antigravity`, `kilo-free` or `codex`.
 Discovery runs at setup, after updates and daily in the background. Manual switches take precedence.
 Codex discovery reports models without changing the shipped model switches. Kilo counts only models marked free.
 
@@ -147,6 +147,7 @@ every provider it showed as answered.
 | graphify (optional, not a provider) | `uv tool install graphifyy`, then `graphify install`; asked in setup | no | not needed |
 | grok | xAI's install script | no | none |
 | devin | Cognition's install script | no | `devin auth status` |
+| kiro | Kiro's install script | no | `kiro-cli whoami` |
 | antigravity | by hand from Google's guide | no | Windows Credential Manager |
 | gemini-media | Google's Gemini API CLI install script | no | none |
 | junie (junie-lite, jetbrains) | JetBrains' install script | no | Windows: a saved login in the folder `~/.junie/dpapi_credentials`; elsewhere none |
@@ -216,6 +217,41 @@ a session and the web dashboard), so the status line has no Devin numbers.
 - The CLI can keep running after it writes the work. Once files change, the runner stops Devin after five minutes
   without further changes (`cli.settleMinutes`). The overall limit is ten minutes. See [Benchmarks](BENCHMARKS.md).
 
+## Kiro
+
+Kiro runs AWS's official [Kiro CLI](https://kiro.dev/docs/cli/headless/) headless (`kiro-cli chat --no-interactive --v3`), with the
+task on stdin and your saved login. The free plan has 50 credits a month. Quota Boss uses Qwen3 Coder Next there, the model with
+the lowest credit rate (0.05). See [Benchmarks](BENCHMARKS.md#kiro-qwen3-coder-next-2026-12-30) for its results and credits per task. Tested on Windows.
+
+What Kiro may do is fixed in `scripts/kiro.js`. Before every run Quota Boss writes these rules to its own Kiro home
+(`~/.claude/quota-boss/kiro`, passed as `KIRO_HOME`), and without them Kiro does not start. Your own `~/.kiro` is not used or changed.
+
+- **Allowed:** read and edit files inside the working folder.
+- **Blocked:** every other folder (also through `../`, absolute paths and links), shell commands, deleting files, web, MCP servers,
+  subagents and skills. Inside the folder it cannot change `.git`, `.kiro`, `.claude`, `.codex`, `.vscode`, `.idea`, `.husky`, `.githooks`,
+  `.devcontainer`, `node_modules`, `.mcp.json` and `.envrc`, and can neither read nor change `.env`, `.pem` and `.key` files.
+  `--workspace-trust untrusted` keeps the project's own Kiro hooks, agents and MCP servers from loading.
+- **Checked:** the runner compares Kiro's event log with the same rules and lists the files it changed. A forbidden change, read or
+  command, or a tool the check does not know, fails the run with a warning. So does a log that is cut off.
+  Files left empty are named, because Kiro can empty a file it may not delete. `quota-boss providers test kiro` runs the same check.
+- **Fixed:** a config that adds `--trust-tools`, which trusts a tool on every path, or drops one of the safety arguments does not start.
+- **Limits:** Kiro itself enforces the rules, not the operating system, and the check runs after the work. Kiro can change files that run when
+  you start them, such as `package.json` scripts, tests and CI files, so read the diff first. If a file in the folder is a hard link,
+  its other name changes too; the check reports that.
+
+More about it:
+
+- Credits: Kiro names the credits of a run and the runner books that number. A run without it (for example a timeout) books 0.5.
+  The counter starts again on the 1st of the month (UTC), as Kiro's does. Kiro used outside Quota Boss is not counted; `/usage`
+  in a Kiro session shows the balance. On a paid plan set `quota.windows.monthly.budget`.
+- `quota-boss providers models kiro` compares the table with your account. A model the account lists at up to 0.3 credits goes on, a
+  dearer or missing one goes off.
+- Data: on the free plan Kiro may use your prompts and code to improve its service. Quota Boss turns that off
+  (`codeWhisperer.shareCodeWhispererContentWithAWS`) and telemetry too in the home it runs Kiro with. The preset still says it trains on data,
+  so Kiro gets no work until you allow that (`quota-boss set training on`), or until you set `"kiro": { "trainsOnData": false }` in
+  `~/.claude/quota-boss/config/providers.json`. Kiro may store inputs for up to 60 days to detect abuse.
+- It stays off until you turn it on. Read [Provider terms](#provider-terms) first.
+
 ## Antigravity
 
 Google's [terms](https://antigravity.google/terms) allow "calling it as a tool or subagent from another harness" and "using the
@@ -246,7 +282,7 @@ Example scores and training flags are conservative configuration declarations; c
 
 ## Untested providers
 
-Grok, Devin, Antigravity, Gemini media, Junie Lite and JetBrains AI carry `"evidence": "docs"`.
+Grok, Devin, Kiro, Antigravity, Gemini media, Junie Lite and JetBrains AI carry `"evidence": "docs"`.
 Run `quota-boss providers test <id> [--model <registry-id>] [--effort <level>]` to verify file editing.
 Each model test spends quota, runs in a disposable directory with a 180-second limit, and requires the expected file contents.
 Disabled providers can be tested. Gemini media reads inputs and has no file-writing test. Self-tests do not count as verified quality feedback.
@@ -284,6 +320,10 @@ get an account suspended. This is a summary from December 2026, not legal advice
   another harness" (checked 2026-12-30). Not allowed: using its login outside Google's program, turning it into a model
   proxy, or sharing accounts. A breach can suspend Antigravity access, not your Google account. By default Google uses your
   prompts and code to improve its products, and people may read them.
+- **Kiro** allows ["automation in software development"](https://kiro.dev/faq/) but not "third-party automation harnesses (such as
+  OpenClaw) that route requests outside of Kiro's native interfaces" (checked 2026-12-30). Quota Boss starts Kiro's own unmodified
+  CLI in its documented headless mode, but Kiro does not name this case, and some users report accounts locked for unusual
+  activity. Do not use an account you cannot lose.
 - **GitHub Copilot** uses AI credits. Each worker run gets its own session id. Quota Boss reads the credits from
   `~/.copilot/session-state/<id>/events.jsonl`. Copilot used outside Quota Boss is not counted.
   The preset passes `--max-ai-credits 30` and `--disable-builtin-mcps`.

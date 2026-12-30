@@ -8,6 +8,7 @@ const crypto = require('node:crypto');
 const childProcess = require('node:child_process');
 const lib = require('./lib');
 const latency = require('./latency');
+const kiroRules = require('./kiro');
 const { resolveWorkdir } = require('./worktree');
 
 const MAX_PROMPT = 200 * 1024;
@@ -24,9 +25,17 @@ const DEVIN_LIMIT = /^(?:You've reached your monthly usage limit|Your organizati
 // A CLI with settleMinutes is stopped once it has changed files and the work tree then stays the same that long:
 // Devin sometimes keeps running for half an hour after its last edit.
 const SETTLE_POLL_MS = 30 * 1000;
+// Kiro exits 1 on every failure and names the cause in its event log or on stderr (texts from the CLI 3.14, 2026-12-30).
+const KIRO_FAILURES = [
+  [/^(?:error:\s*)?(?:You are not logged in|Not logged in)\b/mi, { kind: 'unavailable', reason: 'not logged in' }],
+  [/monthly usage limit has been reached|MonthlyLimitReached|MONTHLY_REQUEST_COUNT/i, { kind: 'limited', reason: 'provider limit', cause: 'quota' }],
+  [/ModelOverloaded|selected is temporarily unavailable/i, { kind: 'limited', reason: 'provider limit', cause: 'outage' }],
+  [/InvalidModel(?:Error|Id)|The model '[^'\n]{1,128}' is not available/i, { kind: 'unavailable', reason: 'model not available' }],
+];
 const COPILOT_EVENTS_MAX = 32 * 1024 * 1024;
 // Booked when a credit counter has no meter reading: about a median Copilot worker job (4.6-10 credits seen).
 const CREDIT_ESTIMATE = 5;
+const KIRO_CREDIT_ESTIMATE = 0.5;
 const CLAUDE_CLI = { command: 'claude', args: ['-p', '--model', '{model}', '--effort', '{effort}', '--output-format', 'json', '--permission-mode', 'acceptEdits'] };
 const USAGE = 'Usage: cli-run.js --provider <id> [--model <registry-id>] [--effort <level>] [--category <c> --tier <t>] [--size small|medium|large] [--cwd <dir>] [--expect-changes] [--prompt-file <name>] [--input <file|YouTube URL>] < prompt';
 // The Gemini API CLI sends a file inline only up to 14 MB; bigger files need its upload step.
@@ -158,6 +167,8 @@ function selection(options, config, project) {
   })) {
     throw new Error('CLI template disables sandbox or permission checks.');
   }
+  const problem = kiroRules.isKiro(cli.command) ? kiroRules.argsProblem(args) : null;
+  if (problem) throw new Error(problem);
   const levelless = Array.isArray(entry.efforts) && !entry.efforts.length;
   return { provider, cli, claude, model, args, stdin: claude || cli.promptVia === 'stdin', effort: levelless ? '-' : options.effort || cli.defaultEffort || '-' };
 }
@@ -246,6 +257,7 @@ function execute(plan, deps = {}) {
     };
     const collect = (stream, data) => {
       const text = String(data);
+      if (deps.reader && stream === 'stdout') { deps.reader.push(text); return; }
       const scan = windows[stream] + text;
       if ((!deps.claude || stream === 'stderr') && NO_WORK.test(scan)) result.noWork = true;
       if (stream === 'stderr') for (const [kind, pattern] of FAILURES) if (pattern.test(scan)) result.stderrMatches.add(kind);
@@ -299,7 +311,7 @@ function execute(plan, deps = {}) {
   });
 }
 
-function classify(result, expectChanges, before, after, env, claude = false, junie = false, devin = false) {
+function classify(result, expectChanges, before, after, env, claude = false, junie = false, devin = false, kiro = false) {
   if (result.timedOut) return { kind: 'timeout', reason: '10-minute timeout' };
   if (devin) {
     const text = ['stdout', 'stderr'].map(stream => (result[stream] || '').slice(-TAIL_CHARS)).join('\n');
@@ -308,7 +320,7 @@ function classify(result, expectChanges, before, after, env, claude = false, jun
   }
   // Stopped after its edits settled: the exit code is the kill, and the boss's checks judge the work.
   if (result.settled) return before !== null && after !== null && before === after ? { kind: 'no-work', reason: 'git fingerprint unchanged' } : { kind: 'ok', reason: '' };
-  if (result.noWork || (!claude && NO_WORK.test(result.stdout || '')) || NO_WORK.test(result.stderr || '')) return { kind: 'no-work', reason: 'permission rejected' };
+  if (result.noWork || (!claude && !kiro && NO_WORK.test(result.stdout || '')) || NO_WORK.test(result.stderr || '')) return { kind: 'no-work', reason: 'permission rejected' };
   if (result.error) return { kind: 'failed', reason: 'could not run CLI' + (result.error.code ? ' (' + result.error.code + ')' : '') };
   // Junie prints its login hint and still exits 0, so this one exact line counts even on success.
   if (junie && ['stdout', 'stderr'].some(stream => AUTH_MISSING.test(result[stream] || ''))) return { kind: 'unavailable', reason: 'not logged in' };
@@ -327,6 +339,10 @@ function classify(result, expectChanges, before, after, env, claude = false, jun
     envelopeError = { kind: kind || 'failed', reason: reason && reason !== 'success' ? reason : 'error',
       ...(kind === 'limited' && Number.isFinite(status) ? { cause: status === 429 ? 'quota' : 'outage' } : {}) };
     if (kind) return envelopeError;
+  }
+  if (kiro && result.status !== 0) {
+    const hit = KIRO_FAILURES.find(([pattern]) => pattern.test((result.stderr || '').slice(-TAIL_CHARS)));
+    if (hit) return { ...hit[1] };
   }
   if (result.status !== 0) {
     for (const stream of claude ? ['stderr'] : ['stderr', 'stdout']) for (const [kind, pattern, reason] of FAILURES) {
@@ -415,6 +431,7 @@ async function run(argv, deps = {}) {
   const args = withInput(selected.args.map(arg => arg.replaceAll('{prompt}', () => fullPrompt)), options.input, cwd, deps, selected.cli.inputs || []);
   const junie = path.basename(String(selected.cli?.command)).replace(/\.(exe|bat|cmd)$/i, '').toLowerCase() === 'junie';
   const devin = path.basename(String(selected.cli?.command)).replace(/\.(exe|bat|cmd)$/i, '').toLowerCase() === 'devin';
+  const kiro = kiroRules.isKiro(selected.cli.command);
   // With --output-format=json Junie writes its result (errors, models used, tokens) to a private temp file and stdout
   // keeps the readable answer. A user CLI with text output or its own output file is left as it is.
   const junieReport = junie && args.includes('--output-format=json') && !args.some(arg => arg.startsWith('--json-output-file'))
@@ -425,6 +442,9 @@ async function run(argv, deps = {}) {
   const copilot = path.basename(String(selected.cli?.command)).replace(/\.(exe|bat|cmd)$/i, '').toLowerCase() === 'copilot';
   const copilotSession = copilot && !args.some(arg => /^(?:--session-id|--resume|--continue|-r)(?:=|$)/.test(arg)) ? crypto.randomUUID() : null;
   if (copilotSession) args.push('--session-id', copilotSession);
+  // Kiro's rules are written before every run; without them it must not start.
+  if (kiro) (deps.kiroSetup || kiroRules.setup)();
+  const reader = kiro ? kiroRules.reader() : null;
   const status = deps.gitStatus || (() => gitStatus(cwd, env, platform, deps.spawnSync));
   const before = options['expect-changes'] ? status() : null;
   const slot = await takeSlot(options.provider, selected.provider, deps);
@@ -447,7 +467,7 @@ async function run(argv, deps = {}) {
   let result;
   try {
     result = slot.timeout ? { timedOut: true, status: null, stdout: '', stderr: '' }
-      : await execute(spawnPlan(target, args, lib.childEnv(selected.cli.command, env, native, platform), platform, cwd, selected.stdin ? fullPrompt : undefined), { ...deps, platform, claude: selected.claude,
+      : await execute(spawnPlan(target, args, lib.childEnv(selected.cli.command, env, native, platform), platform, cwd, selected.stdin ? fullPrompt : undefined), { ...deps, platform, claude: selected.claude, reader,
         ...(selected.cli.settleMinutes && before !== null ? { settle: { ms: selected.cli.settleMinutes * 60000, poll: status, before } } : {}) });
   } catch (error) {
     releaseProbe();
@@ -477,6 +497,13 @@ async function run(argv, deps = {}) {
       }
     } catch { /* no events file: the counter books an estimate */ }
   }
+  let checked = null;
+  if (reader) {
+    const log = reader.end();
+    checked = { ...kiroRules.review(log, cwd), incomplete: log.incomplete };
+    result.stdout = log.text; credits = log.credits;
+    if (log.error) result.stderr += '\n' + log.error + (log.errorType ? ' ' + log.errorType : '');
+  }
   if (selected.claude && !result.stdoutTruncated) {
     try {
       const value = JSON.parse(result.stdout);
@@ -494,7 +521,10 @@ async function run(argv, deps = {}) {
   // The model the vendor really ran (Junie Lite does not pin one).
   const ran = [...new Set([...junieUsage.map(item => item.model), copilotModel].filter(name => typeof name === 'string' && /^[\w./:@-]{1,100}$/.test(name)))].slice(0, 3);
   const outcome = slot.timeout ? { kind: 'timeout', reason: slot.timeout }
-    : classify(result, options['expect-changes'], before, after, env, selected.claude, junie, devin);
+    : classify(result, options['expect-changes'], before, after, env, selected.claude, junie, devin, kiro);
+  // The rules did not hold: the work is not accepted, whatever the exit code says.
+  if (checked?.violations.length) Object.assign(outcome, { kind: 'failed', reason: 'Kiro did something its rules forbid' });
+  else if (checked?.incomplete && outcome.kind === 'ok') Object.assign(outcome, { kind: 'failed', reason: 'Kiro\'s log is incomplete, so its changes could not be checked' });
   const ok = outcome.kind === 'ok';
   // Quota and outage pauses are told apart, and a reset time the provider names (OpenRouter's daily free counter,
   // Retry-After, "try again in ...") sets how long the route sits out.
@@ -521,7 +551,7 @@ async function run(argv, deps = {}) {
     const units = Object.values(selected.provider.quota.windows).map(window => window.unit);
     const unit = units.includes('credits') ? 'credits' : units.includes('calls') ? 'calls' : units[0];
     // A metered run that spent nothing (it stopped before the first model call) books nothing.
-    const amount = unit !== 'credits' ? 1 : credits === null ? CREDIT_ESTIMATE : credits;
+    const amount = unit !== 'credits' ? 1 : credits === null ? (kiro ? KIRO_CREDIT_ESTIMATE : CREDIT_ESTIMATE) : credits;
     if (amount > 0) record('usage', () => (deps.appendUsage || lib.appendUsage)(options.provider, amount, unit, config.providers, now()));
   }
   const problem = ok ? 'failed: recording ' + errors.join(', ') : outcome.kind + ': ' + outcome.reason;
@@ -536,6 +566,13 @@ async function run(argv, deps = {}) {
     + ' | feedback ' + (recording.includes('feedback') ? 'recorded' : 'none');
   const lines = [first];
   if (errors.length) lines.push('Recording failed: ' + errors.join(', ') + '.');
+  if (checked) {
+    const names = files => files.slice(0, 20).map(file => clean(file, env)).join(', ') + (files.length > 20 ? ' and ' + (files.length - 20) + ' more' : '');
+    if (checked.violations.length) lines.push('WARNING, tell the user and check this first: Kiro ' + names(checked.violations) + '. Its rules should have refused that. Turn it off with quota-boss use kiro off.');
+    lines.push('Files Kiro changed (its own log): ' + (checked.changed.length ? names(checked.changed) : 'none') + (checked.blocked ? ' | failed or refused tool calls: ' + checked.blocked : '')
+      + (checked.incomplete ? ' | the log is incomplete, check git status yourself' : ''));
+    if (checked.emptied.length) lines.push('Now empty, maybe meant as a delete: ' + names(checked.emptied));
+  }
   const denials = result.claude?.permission_denials;
   if (Array.isArray(denials) && denials.length) {
     const tools = [...new Set(denials.map(denial => denial?.tool_name).filter(name => typeof name === 'string' && name))].slice(0, 5);

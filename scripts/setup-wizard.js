@@ -17,6 +17,8 @@ const LITE = 'junie-lite';
 const JUNIE = 'junie';
 // Free model only, through its own program; no paid plan needed.
 const DEVIN = 'devin';
+// Free monthly credits through its own program.
+const KIRO = 'kiro';
 const OTHER = ['copilot', 'grok', 'antigravity', 'jetbrains'];
 // Free like the offers below, but its own program and only for video, audio and long PDFs.
 const MEDIA = 'gemini-media';
@@ -24,7 +26,7 @@ const FREE = ['zen-deepseek', 'openrouter-free', 'cloudflare', 'cohere', 'gemini
 const GRAPH = 'graphify';
 const graph = require('./graph');
 const newProviders = require('./new-providers');
-const CHOICES = ['claude', ...OWN, LITE, DEVIN, ...OTHER, MEDIA, ...FREE, GRAPH];
+const CHOICES = ['claude', ...OWN, LITE, DEVIN, KIRO, ...OTHER, MEDIA, ...FREE, GRAPH];
 const USABLE = new Set(['ok', 'outdated']);
 const STEPS = ['Look', 'Work', 'Providers', 'Finish'];
 const PLAN_NAMES = {
@@ -174,11 +176,11 @@ function providerGroups(w) {
   return [
     ['Your subscriptions', ['codex', 'claude', 'perplexity']],
     ['Paid plans you may have', OTHER],
-    ['Free with a login', [LITE, DEVIN, MEDIA]],
+    ['Free with a login', [LITE, DEVIN, KIRO, MEDIA]],
     ['Free, no sign-up', FREE.filter(keyless)],
     ['Free with a free key', FREE.filter(id => !keyless(id))],
   ].map(([heading, ids]) => [heading, ids.filter(id => id !== hostPool(w) && (w.shown.has(id)
-    || w.planOnly.has(id)) && (![DEVIN, MEDIA].includes(id) || w.config.providers.providers[id]))]);
+    || w.planOnly.has(id)) && (![DEVIN, KIRO, MEDIA].includes(id) || w.config.providers.providers[id]))]);
 }
 
 function checkPrograms(w, ids) {
@@ -312,7 +314,7 @@ function buildCommands(w, usable) {
   const { state, project, config } = w;
   const commands = w.update ? [] : [['on', '--host', state.host, state.profile]];
   if (!w.update && state.host === 'claude-code' && config.providers.providers.claude && !enabledNow(config, 'claude') && usable('claude')) commands.push(['use', 'claude', 'on']);
-  for (const id of [...['claude', ...OWN].filter(id => id !== hostPool(w)), LITE, DEVIN, ...OTHER, MEDIA, 'kilo-free']) {
+  for (const id of [...['claude', ...OWN].filter(id => id !== hostPool(w)), LITE, DEVIN, KIRO, ...OTHER, MEDIA, 'kilo-free']) {
     if (!inScope(w, id)) continue;
     const want = !!state.choices[id] && usable(toolOf(id));
     // Setup counts for every project. A project switch left off here would still block a yes, so that one goes too.
@@ -485,7 +487,7 @@ function liteDefault(config, active, userProviders) {
 
 function initialState(config, project, active, userProviders) {
   const choices = {};
-  for (const id of ['claude', ...OWN, DEVIN, ...OTHER, MEDIA, ...FREE]) choices[id] = enabledNow(config, id);
+  for (const id of ['claude', ...OWN, DEVIN, KIRO, ...OTHER, MEDIA, ...FREE]) choices[id] = enabledNow(config, id);
   choices[LITE] = liteDefault(config, active, userProviders);
   choices[GRAPH] = false;
   return { profile: project.profile, host: project.host, choices, apis: [], training: project.allowTrainingProviders };
@@ -528,7 +530,7 @@ async function setup(args, run, deps = {}) {
   };
   if (update) {
     w.shown.delete(hostPool(w));
-    for (const id of [DEVIN, MEDIA]) if (!config.providers.providers[id]) w.shown.delete(id);
+    for (const id of [DEVIN, KIRO, MEDIA]) if (!config.providers.providers[id]) w.shown.delete(id);
   }
   if (update && !look && !w.shown.size && !w.planOnly.size) return w.text.upToDate(lib.selfCommand('config'));
 

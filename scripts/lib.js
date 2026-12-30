@@ -956,8 +956,8 @@ function resetHint(text, now = Date.now()) {
     const day = new Date(now);
     return valid(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate() + 1));
   }
-  // Devin's monthly limit names no date, only "next month": the route sits out until the 1st (UTC).
-  if (/monthly (?:usage|acu) limit[^\n]{0,120}reset next month/i.test(value)) {
+  // Devin's monthly limit names no date, only "next month", and Kiro's names none at all: the route sits out until the 1st (UTC).
+  if (/monthly (?:usage|acu) limit[^\n]{0,120}reset next month|monthly usage limit has been reached|MonthlyLimitReached/i.test(value)) {
     const day = new Date(now), next = Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 1, 1);
     if (next > now && next <= now + 32 * 86400000) return next;
   }
@@ -1553,6 +1553,8 @@ function childEnv(command, env, native, platform = process.platform) {
   const drop = Object.hasOwn(CHILD_ENV_DROP, command) ? CHILD_ENV_DROP[command] : [];
   const same = (a, b) => platform === 'win32' ? a.toUpperCase() === b.toUpperCase() : a === b;
   const clean = drop.length ? Object.fromEntries(Object.entries(env).filter(([key]) => !drop.some(name => same(key, name)))) : env;
+  // Kiro always runs in the home that holds Quota Boss's rules for it.
+  if (require('./kiro').isKiro(command)) return require('./kiro').environment(clean);
   return native ? mergeEnv(clean, native.env, platform) : clean;
 }
 function nativeLauncher(name, env = process.env, platform = process.platform, cwd = process.cwd()) {

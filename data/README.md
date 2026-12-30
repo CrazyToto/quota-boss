@@ -119,6 +119,9 @@ One JSON object per line.
 | `replaces` | no | The id of an earlier line this one corrects; the build ignores the old line. |
 | `note` | no | At most 300 characters. |
 
+A fraction of exactly 0 or 1 is kept as a record, but the build skips it: it only says the model is beyond what the test can
+measure, and as a number it would move every other model on that benchmark.
+
 Lines are never changed or removed. A correction is a new line with `replaces`. A line can be replaced only once, and the
 replacing line comes later in the file. `sameAs` and `replaces` must point to earlier lines; `sameAs` must name the same
 model, benchmark and version.

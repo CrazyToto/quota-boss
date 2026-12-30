@@ -1,0 +1,2 @@
+# scripts/cli-run.js: kiro; failure without a known cause; exit 1
+CLI failed

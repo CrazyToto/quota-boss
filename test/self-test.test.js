@@ -65,6 +65,25 @@ test.describe('provider self-tests', () => {
     assert.equal(fs.existsSync(lib.getPaths().outcomesFile), false);
     assert.equal(fs.existsSync(path.join(lib.getPaths().quotaBossHome, 'runs.jsonl')), false);
   });
+  test('Kiro passes only with a complete log that kept to its rules', () => {
+    const kiroArgs = require('../config/providers.json').providers.kiro.cli.args;
+    const done = JSON.stringify({ type: 'runFinished', data: { finalText: 'OK' } });
+    const wrote = file => JSON.stringify({ type: 'sessionUpdate', data: { update: { sessionUpdate: 'tool_call', toolCallId: '1', title: 'Write File', kind: 'edit', status: 'completed', locations: [{ path: file }] } } }) + '\n';
+    const start = (stdout, args = kiroArgs) => {
+      config.providers.providers.trial.cli = { command: 'kiro-cli', args: [...args, '{prompt}'], defaultEffort: 'high' };
+      let setups = 0;
+      const report = selfTest('trial', { ...options({ status: 0, stdout, stderr: '' }), kiroSetup: () => { setups++; } });
+      return { report, setups };
+    };
+    const good = start(wrote('quota-boss-self-test.txt') + done);
+    assert.match(good.report, /PASS tiny/); assert.equal(good.setups, 1);
+    assert.match(start(wrote('../elsewhere.txt') + done).report, /FAIL tiny: Kiro did something its rules forbid: changed /);
+    assert.equal(lib.readState().selfTests.tiny, undefined);
+    assert.match(start(wrote('quota-boss-self-test.txt')).report, /FAIL tiny: Kiro's log is incomplete/);
+    const before = calls.length;
+    assert.throws(() => start(done, [...kiroArgs, '--trust-tools=write']), /must not trust tools/);
+    assert.equal(calls.length, before, 'Kiro never started');
+  });
   for (const [name, result, write, reason, retained, usage] of [
     ['no file', { status: 0 }, false, 'exit 0 but the work was not done (often a missing edit permission)', false, 1],
     ['wrong content', { status: 0 }, 'wrong', 'exit 0 but the work was not done (often a missing edit permission)', false, 1],

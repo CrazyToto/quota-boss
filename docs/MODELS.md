@@ -176,13 +176,14 @@ Each gets several models and, where its CLI allows it, a reasoning level. A CLI 
 | Grok | `grok-4.7` (cost 10, 37.6% on Terminal-Bench 4.0 at xhigh with Grok Build) and `grok-build-0.1` (cost 4.2, no benchmark found) | `--effort` | No, the CLI is not installed. Flags are from xAI's reference. |
 | Google Antigravity | Gemini 4 Argon (cost 10, 64 on the Coding Agent Index), Gemini 4 Hydrogen (cost 1.4, on once `agy models` lists it for your account; Google reports 57% on Terminal-Bench 4.1), Gemini 4 Neon (cost 3.3, paid Pro and Ultra, the same way; Google reports 65.2% on Terminal-Bench 4.1), Gemini 4 Carbon (cost 9.6, Ultra only, the same way; 65.2% on Terminal-Bench 4.0 in Google's table, 63.1% on Vals) Gemini 3.8 Flash (cost 4.9, 19.1% on Terminal-Bench 4.0 from one site) and Claude Sonnet 4.6 (cost 8, own bench: every hidden check until the quota ran out; Claude and GPT-OSS share a third-party quota apart from Gemini) | part of the slug, for example `gemini-4-argon-high`: Argon takes `medium` and `high`, Hydrogen `low` to `xhigh`, Neon and Carbon `low` to `high`; Claude Sonnet 4.6 takes no level | No, the CLI is not installed. Slugs are from Google's headless docs. |
 | Devin | SWE-2 Flash (free), plus SWE-2.1, SWE-2 and Claude Opus 5.5, Claude Sonnet 5.5 and GPT-6.2-Sol through Devin, off by default because only paid plans include them. SWE-2.1 and SWE-2 use Cognition's own numbers (Terminal-Bench 4.1 50.0% and 24.2%); the others reuse the scores of the same model | part of the slug, fixed at `medium` | Yes, the free plan |
+| Kiro | Qwen3 Coder Next (free plan credits). [SWE-rebench](https://swe-rebench.com/): 54.4% on tasks of February 2026, 24th of 34. [Artificial Analysis](https://artificialanalysis.ai/models/qwen3-coder-next): Terminal-Bench 2.1 38.2%, 4.1 0%. Rated by our [own bench](BENCHMARKS.md#kiro-qwen3-coder-next-2026-12-30) for small, clear jobs | none | Yes, the free plan |
 | GitHub Copilot | `auto`, plus `gpt-6.1-sol` and `gpt-6-luna`, which are off by default because they depend on the plan | `--reasoning-effort` on pinned models; `auto` refuses it | Yes, `auto` only |
 
 Costs for Gemini use the prices that apply from 2026-12-01 (Argon) and 2027-01-01 (Flash), when both double.
 
 A test account on a limited Copilot plan rejected every pinned model tried. With `auto`, `--auto-tier intelligence` selected GPT-5.6 Luna,
 and the `efficiency` tier no longer exists. So `copilot-default` is priced like GPT-5.6 Luna but rated lower, because `auto` may pick another model; logged outcomes raise it on better plans.
-Models that only some plans include ship off. For Devin, Kilo and Antigravity, Quota Boss asks the CLI what your account offers, at setup, once
+Models that only some plans include ship off. For Devin, Kiro, Kilo and Antigravity, Quota Boss asks the CLI what your account offers, at setup, once
 a day and after an update. Models your account lists without a price then go on and the ones it lacks go off, with no switch
 needed. A Devin model shown with a price stays off until you turn it on, because Devin reports no usage that could stop it
 before billing beyond the allowance.

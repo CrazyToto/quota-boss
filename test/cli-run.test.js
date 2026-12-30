@@ -1088,6 +1088,69 @@ test('Claude context errors override structural status without scanning successf
   }
 });
 
+test('Kiro failures are told apart by the stderr text, only on a failed run', () => {
+  const kiro = (stderr, status = 1) => runner.classify({ status, stderr }, false, null, null, {}, false, false, false, true);
+  const model = 'Error: The model \'x\' is not available. Please select a different model and try again. (code -32000): {"errorType":"InvalidModelError"}';
+  assert.deepEqual(kiro('[sandbox] Sandbox is off.\nYou are not logged in. Please log in with `kiro-cli login`.'), { kind: 'unavailable', reason: 'not logged in' });
+  assert.deepEqual(kiro('error: The monthly usage limit has been reached'), { kind: 'limited', reason: 'provider limit', cause: 'quota' });
+  assert.deepEqual(kiro('{"errorType":"ModelOverloadedError"}'), { kind: 'limited', reason: 'provider limit', cause: 'outage' });
+  assert.deepEqual(kiro(model), { kind: 'unavailable', reason: 'model not available' });
+  assert.equal(kiro('Too many requests have been sent recently, please wait and try again later').kind, 'limited');
+  assert.deepEqual(kiro('something else'), { kind: 'failed', reason: 'exit 1' });
+  assert.equal(kiro('The monthly usage limit has been reached', 0).kind, 'ok', 'a finished run that quotes the text counts');
+  assert.deepEqual(runner.classify({ status: 1, stderr: 'You are not logged in.' }), { kind: 'failed', reason: 'exit 1' }, 'another CLI keeps the general rules');
+});
+
+const KIRO_ARGS = require('../config/providers.json').providers.kiro.cli.args;
+
+test('Kiro runs book the credits of their log and are checked against the rules', async () => {
+  const kiroRun = async (stdout, { unit = 'credits', ...more } = {}) => {
+    const h = harness({ stdout, ...more });
+    const trial = h.cfg.providers.providers.trial;
+    trial.quota = { source: 'counter', windows: { monthly: { budget: 50, unit } } };
+    trial.cli = { ...trial.cli, command: 'kiro-cli', args: KIRO_ARGS };
+    let setups = 0; h.deps.kiroSetup = () => { setups++; };
+    const result = await runner.run(['--provider', 'trial'], h.deps);
+    assert.equal(setups, 1, 'the rules are written before the run');
+    return { usage: h.records.usage.map(u => u.slice(0, 3)), report: result.report, code: result.code };
+  };
+  const update = value => JSON.stringify({ type: 'sessionUpdate', data: { update: value } }) + '\n';
+  const wrote = file => update({ sessionUpdate: 'tool_call', toolCallId: '1', title: 'Write File', kind: 'edit', status: 'completed', locations: [{ path: file }] });
+  const spent = update({ sessionUpdate: 'session_info_update', _meta: { kiro: { kind: 'session_usage', credits: [{ usage: 0.0355 }] } } });
+  const end = JSON.stringify({ type: 'runFinished', data: { finalText: 'Fixed it. auto-rejecting is only a word here.' } });
+  const good = await kiroRun(wrote('src/new-file.js') + spent + end);
+  assert.equal(good.code, 0); assert.deepEqual(good.usage, [['trial', 0.0355, 'credits']]); assert.match(good.report, /AI credits 0\.04/);
+  assert.match(good.report, /Files Kiro changed \(its own log\): src\/new-file\.js\n/); assert.match(good.report, /Fixed it\./); assert.doesNotMatch(good.report, /toolCallId/);
+  assert.deepEqual((await kiroRun(end)).usage, [['trial', 0.5, 'credits']], 'no credits named: a small estimate');
+  assert.deepEqual((await kiroRun(spent + end, { unit: 'calls' })).usage, [['trial', 1, 'calls']]);
+  for (const file of ['../escaped.js', '.git/hooks/pre-commit']) {
+    const bad = await kiroRun(wrote(file) + end);
+    assert.equal(bad.code, 1); assert.match(bad.report, /FAILED \(failed: Kiro did something its rules forbid\)/); assert.match(bad.report, /WARNING, tell the user and check this first: Kiro changed /);
+  }
+  const torn = await kiroRun(wrote('a.js') + spent);
+  assert.equal(torn.code, 1); assert.match(torn.report, /log is incomplete, so its changes could not be checked/); assert.match(torn.report, /check git status yourself/);
+  const limit = await kiroRun(JSON.stringify({ type: 'runError', data: { message: 'The monthly usage limit has been reached', errorType: 'MonthlyLimitReached' } }), { status: 1 });
+  assert.match(limit.report, /FAILED \(limited: provider limit\)/);
+});
+
+test('Kiro never starts without its rules or with arguments that weaken them', async () => {
+  const start = (args, kiroSetup = () => {}, command = 'kiro-cli') => {
+    const h = harness();
+    h.cfg.providers.providers.trial.cli = { ...h.cfg.providers.providers.trial.cli, command, args };
+    h.deps.kiroSetup = kiroSetup;
+    return { h, run: runner.run(['--provider', 'trial'], h.deps) };
+  };
+  for (const [args, setup, command, message] of [
+    [KIRO_ARGS, () => { throw new Error('rules not written'); }, 'kiro-cli', /rules not written/],
+    [[...KIRO_ARGS, '--trust-tools=write'], undefined, 'Kiro-CLI.exe', /must not trust tools/],
+    [['chat', '--model', '{model}'], undefined, 'kiro-cli', /must contain exactly once: --v3/],
+  ]) {
+    const { h, run } = start(args, setup, command);
+    await assert.rejects(run, message);
+    assert.equal(h.records.spawns.length, 0);
+  }
+});
+
 test('Copilot runs book the AI credits from their own session events', async t => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'qb-copilot-'));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));

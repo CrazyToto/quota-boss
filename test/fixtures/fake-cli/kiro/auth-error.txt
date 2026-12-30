@@ -1,0 +1,2 @@
+# scripts/cli-run.js: kiro; texts from the CLI 3.14 (exit 1 on every failure); exit 1
+You are not logged in. Please log in with `kiro-cli login`.

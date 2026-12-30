@@ -73,6 +73,20 @@ test('filter corrections and copies, drop sparse units, and select harness, effo
   assert.equal(collectUnits(input, today).units[0].observations[0].id, 'better');
 });
 
+test('a result of exactly 0% or 100% stays out of the build, so it moves no other model', () => {
+  const picked = value => {
+    const input = fixture();
+    const base = row('alpha', 'one', 0.7);
+    input.evidenceText += jsonl([{ ...base, id: 'edge', effort: 'high', value }]);
+    return collectUnits(input, today).units[0].observations.map(entry => entry.id);
+  };
+  assert.ok(picked(0.5).includes('edge'), 'a normal value counts');
+  assert.ok(!picked(0).includes('edge')); assert.ok(!picked(1).includes('edge'));
+  assert.equal(picked(0).length, picked(0.5).length, 'the older result still counts');
+  const shipped = collectUnits(readInput(repo).input, require('../data/scores.generated.json').today);
+  assert.ok(!shipped.units.some(unit => unit.observations.some(entry => entry.model === 'qwen3-coder-next')));
+});
+
 test('weights combine age, runner, harness and version', () => {
   const { benchmarks } = fixture();
   const old = row('alpha', 'one', 0.5, { version: '1', date: '2025-09-02' });

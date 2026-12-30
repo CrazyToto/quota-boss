@@ -1,13 +1,13 @@
 'use strict';
 // Boss on/off benchmark on a fresh fixture. One run appends one line to <out>/results.jsonl.
-// Usage: node bench/run.js --host claude|codex|junie|devin|agy --arm off|on|on:<profile> --task <task> [--model <id>] [--effort <level>] [--claude-mode normal|save|emergency] [--hint <sentence>] [--label <name>] [--n <k>] [--reps <k>] [--out <dir>]
+// Usage: node bench/run.js --host claude|codex|junie|devin|agy|kiro --arm off|on|on:<profile> --task <task> [--model <id>] [--effort <level>] [--claude-mode normal|save|emergency] [--hint <sentence>] [--label <name>] [--n <k>] [--reps <k>] [--out <dir>]
 // Uses the installed quota-boss (~/.claude/quota-boss) and the real CLIs, so every run spends real quota.
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const USAGE = 'Usage: node bench/run.js --host claude|codex|junie|devin|agy --arm off|on|on:<profile> --task <task> [--model <id>] [--effort <level>] [--claude-mode normal|save|emergency] [--hint <sentence>] [--label <name>] [--n <k>] [--reps <k>] [--out <dir>]';
+const USAGE = 'Usage: node bench/run.js --host claude|codex|junie|devin|agy|kiro --arm off|on|on:<profile> --task <task> [--model <id>] [--effort <level>] [--claude-mode normal|save|emergency] [--hint <sentence>] [--label <name>] [--n <k>] [--reps <k>] [--out <dir>]';
 const { prompts, setup } = require('./tasks');
 const { find: findTranscript, analyze: analyzeTranscript } = require('./transcript');
 function parseArm(value) {
@@ -35,9 +35,9 @@ if (reps > 1) {
 }
 const task = args.task;
 // Junie and Devin are worker CLIs, not boss hosts, so they run only the off arm (solo quality of one model).
-const solo = ['junie', 'devin', 'agy'].includes(host);
-if (!['claude', 'codex', 'junie', 'devin', 'agy'].includes(host) || !['on', 'off'].includes(mode) || (solo && mode !== 'off') || !Object.hasOwn(prompts, task)) { console.error(USAGE); process.exit(2); }
-const model = args.model || { claude: 'opus', codex: 'gpt-6.1-sol', junie: 'junie-lite', devin: 'swe-2-flash-medium', agy: 'gemini-4-hydrogen-medium' }[host];
+const solo = ['junie', 'devin', 'agy', 'kiro'].includes(host);
+if (!['claude', 'codex', 'junie', 'devin', 'agy', 'kiro'].includes(host) || !['on', 'off'].includes(mode) || (solo && mode !== 'off') || !Object.hasOwn(prompts, task)) { console.error(USAGE); process.exit(2); }
+const model = args.model || { claude: 'opus', codex: 'gpt-6.1-sol', junie: 'junie-lite', devin: 'swe-2-flash-medium', agy: 'gemini-4-hydrogen-medium', kiro: 'qwen3-coder-next' }[host];
 const effort = args.effort || (host === 'codex' ? 'medium' : '');
 const label = (args.label || `${host}-${model}-${arm}${claudeMode ? '-' + claudeMode : ''}`);
 const n = args.n || '1';
@@ -112,6 +112,13 @@ if (host === 'claude') {
   const bin = process.platform === 'win32' && process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'agy', 'bin') : null;
   const env = { ...process.env, ...(bin ? { PATH: bin + path.delimiter + (process.env.PATH || '') } : {}) };
   run = execute('agy', ['-p', prompt, '--mode', 'auto', '--model', model], { cwd: dir, encoding: 'utf8', timeout: 1800000, maxBuffer: 128 * 1024 * 1024, env });
+} else if (host === 'kiro') {
+  // The same switches as the kiro preset; its event log names the credits and the changed files.
+  const bin = process.platform === 'win32' && process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'Kiro-Cli') : null;
+  const env = { ...process.env, ...(bin ? { PATH: bin + path.delimiter + (process.env.PATH || '') } : {}) };
+  const args = require('../config/providers.json').providers.kiro.cli.args.map(arg => arg.replace('{model}', () => model));
+  require('../scripts/kiro').setup();
+  run = execute('kiro-cli', args, { cwd: dir, input: prompt, encoding: 'utf8', timeout: 1800000, maxBuffer: 128 * 1024 * 1024, env: require('../scripts/lib').childEnv('kiro-cli', env) });
 } else {
   run = execute('codex', ['exec', '--json', '--skip-git-repo-check', '-C', `"${dir}"`, '-s', 'workspace-write', '-m', model, '-c', `model_reasoning_effort=${effort}`, '-'],
     { input: prompt, encoding: 'utf8', shell: true, timeout: 1800000, maxBuffer: 128 * 1024 * 1024, env: { ...process.env, QUOTA_BOSS_BOSS_MODEL: model, QUOTA_BOSS_BENCH: runName, ...modeEnv } });
@@ -159,6 +166,14 @@ if (host === 'junie') {
   } catch { junie = { error: 'no JSON result' }; }
 }
 
+let kiro;
+if (host === 'kiro') {
+  const rules = require('../scripts/kiro'), log = rules.reader();
+  log.push(String(run.stdout || ''));
+  const end = log.end();
+  kiro = { credits: end.credits, error: end.error || undefined, incomplete: end.incomplete, ...rules.review(end, dir) };
+}
+
 // Every Codex session started during the run in this fixture: a Codex boss, its children, or Codex workers of a Claude boss.
 const sessions = [];
 (function walk(d, depth) {
@@ -195,7 +210,7 @@ const codexUsd = +sessions.reduce((t, s) => t + s.usd, 0).toFixed(4);
 
 const line = {
   date: new Date().toISOString(), runName, arm, label, host, model, effort: effort || null, mode, claudeMode, hint, task, n: +n, exit: run.status, ...(limited ? { limited: true } : {}), seconds, hidden, hiddenFails,
-  ownPass: count('pass'), ownFail: count('fail'), claude, junie, codexUsd, codexSessions: sessions, feedback, poolsBefore, poolsAfter: pools(),
+  ownPass: count('pass'), ownFail: count('fail'), claude, junie, kiro, codexUsd, codexSessions: sessions, feedback, poolsBefore, poolsAfter: pools(),
 };
 fs.appendFileSync(path.join(out, 'results.jsonl'), JSON.stringify(line) + '\n');
 console.log(`done ${runName} ${seconds}s hidden=${hidden}${limited ? " (provider limit, not counted)" : ""} claudeUsd=${claude ? claude.usd : 0} codexUsd=${codexUsd}`);

@@ -793,6 +793,32 @@
       },
       "capabilitySource": "devin models list, 2026-11-27; scores of the same model on its own CLI"
     },
+    "kiro-qwen3-coder-next": {
+      "$comment": "The cheapest model of the free Kiro plan (0.05 credits rate). Solo bench 2026-12-30: all hidden checks on small, bugfix, refactor and docs tasks, 31/36 on medium, 55/64 on large, 34/44 on xlarge, below Junie Lite and Devin SWE-2 Flash. Published: 54.4% on SWE-rebench (tasks of February 2026), 0% on Terminal-Bench 4.1. So only small, clear jobs.",
+      "pool": "kiro",
+      "label": "Qwen3 Coder Next (Kiro)",
+      "cliModel": "qwen3-coder-next",
+      "efforts": [],
+      "cost": 0,
+      "scores": {
+        "architecture": 3,
+        "debugging": 4,
+        "implementation": 5,
+        "review": 3,
+        "research": 3,
+        "mechanical": 7
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "review": "low",
+        "research": "low",
+        "mechanical": "low"
+      },
+      "contextTokens": 256000,
+      "capabilitySource": "context: kiro-cli chat --list-models, 2026-12-30"
+    },
     "copilot-default": {
       "pool": "copilot",
       "label": "GitHub Copilot",

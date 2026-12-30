@@ -11,13 +11,16 @@
   `quota-boss tools` asks npm for the newest version of installed npm-based provider CLIs.
 - **Installs only with consent, only from a fixed list.** `tools install` runs commands hard-coded in `scripts/tools.js`,
   never from config or repository files, only for enabled providers and only after the user agreed. Package managers
-  run without a shell; a vendor that publishes only an install script (for example Grok, Junie or Devin) gets that
+  run without a shell; a vendor that publishes only an install script (for example Grok, Junie, Devin or Kiro) gets that
   fixed script run through PowerShell on Windows or Bash elsewhere. npm and uv are pinned to the public registries and their environment overrides are removed.
 - **API keys stay out.** `add-api` providers run through OpenCode, which stores keys itself. Quota Boss never asks for one.
 - **Provider logins.** Quota Boss never reads `~/.codex/auth.json`, `~/.claude/.credentials.json` or any token.
   To check the Copilot login, setup opens `~/.copilot/config.json`
   and checks only whether `loggedInUsers` lists anyone. The result is yes or no; nothing from the file is kept, shown or sent.
   On Windows, setup checks only whether a saved Junie login file or Antigravity credential entry exists, without reading it.
+- **Kiro gets tight rules and a check.** It may read and edit files in the working folder, without a shell. Quota Boss rewrites the rules
+  before each run, does not start Kiro without them and fails a run whose event log shows anything they forbid. Kiro enforces the rules
+  itself, so this is not a sandbox of the operating system. See [Kiro](docs/PROVIDERS.md#kiro).
 - **Zero runtime dependencies.** Node.js built-ins only.
 - **Only official CLIs.** Work is delegated through the providers' official CLIs, signed in as you.
   Quota Boss does not proxy, share or re-use subscription tokens and does not automate any website.

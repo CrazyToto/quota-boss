@@ -1,0 +1,3 @@
+# scripts/cli-run.js: kiro; runError of the CLI 3.14 (exit 1 on every failure); exit 1
+{"type":"runStarted","data":{"sessionId":"sess_1"}}
+{"type":"runError","data":{"message":"The monthly usage limit has been reached","errorType":"MonthlyLimitReached"}}

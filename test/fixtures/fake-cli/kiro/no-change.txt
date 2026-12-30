@@ -1,0 +1,4 @@
+# scripts/cli-run.js: kiro; stream-json events without an edit, exit 0; --expect-changes requires a changed Git fingerprint.
+{"type":"runStarted","data":{"sessionId":"sess_1"}}
+{"type":"sessionUpdate","data":{"update":{"sessionUpdate":"session_info_update","_meta":{"kiro":{"kind":"session_usage","credits":[{"usage":0.0291}]}}}}}
+{"type":"runFinished","data":{"sessionId":"sess_1","status":"success","stopReason":"end_turn","finalText":"OK","finalTextTruncated":false}}

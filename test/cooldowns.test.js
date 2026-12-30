@@ -31,6 +31,7 @@ test('reset hints: OpenRouter daily counter, headers, Retry-After, durations and
   assert.equal(lib.resetHint('free-models-per-day "X-RateLimit-Reset":"' + (T0 + 3 * MIN) + '"', T0), T0 + 3 * MIN);
   assert.equal(lib.resetHint('x-ratelimit-reset: ' + Math.round((T0 + 120000) / 1000), T0), T0 + 120000);
   assert.equal(lib.resetHint("You've reached your monthly usage limit. Wait for the limit to reset next month.", T0), Date.UTC(2026, 11, 1));
+  assert.equal(lib.resetHint('The monthly usage limit has been reached', T0), Date.UTC(2026, 11, 1), 'Kiro names no date');
   assert.equal(lib.resetHint('monthly usage limit', T0), null);
   // Antigravity's weekly quota: classified as a limit through the JSON error code, the reset read from "Resets in".
   const agy = 'error: Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 167h35m59s.\n'

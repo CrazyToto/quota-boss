@@ -55,6 +55,10 @@ const REGISTRY = Object.freeze({
   devin: { label: 'Devin CLI', binary: 'devin', source: 'https://docs.devin.ai/cli', install: {},
     paste: { win32: 'irm https://static.devin.ai/cli/setup.ps1 | iex', all: 'curl -fsSL https://cli.devin.ai/install.sh | bash' },
     login: { command: 'devin auth login', run: ['auth', 'login'], check: ['auth', 'status'], loggedIn: /^Logged in\b/m } },
+  // The Windows script installs for the current user, into %LOCALAPPDATA%\Kiro-Cli.
+  kiro: { label: 'Kiro CLI', binary: 'kiro-cli', source: 'https://kiro.dev/docs/getting-started/installation/', install: {},
+    paste: { win32: 'irm https://cli.kiro.dev/install.ps1 | iex', all: 'curl -fsSL https://cli.kiro.dev/install | bash' },
+    login: { command: 'kiro-cli login', run: ['login'], check: ['whoami'], loggedIn: /^Logged in\b/m } },
   // One CLI and account login for both Junie Lite and JetBrains AI.
   // On Windows the login is saved as encrypted files in one folder, so a non-empty file there is the check; elsewhere it sits in the OS keychain.
   junie: { label: 'Junie CLI', binary: 'junie', source: 'https://junie.jetbrains.com/docs/junie-headless.html', install: {},

@@ -4,6 +4,7 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const lib = require('./lib');
+const kiro = require('./kiro');
 const { PROVIDER_HELP } = require('./provider-help');
 const EFFORTS = ['low', 'medium', 'high', 'xhigh'];
 const RESULT_FILE = 'quota-boss-self-test.txt';
@@ -82,22 +83,35 @@ function selfTest(id, options = {}) {
       let result;
       if (!cli) result = { status: null, error: Object.assign(new Error('Not installed'), { code: 'ENOENT' }) };
       else {
+        if (kiro.isKiro(provider.cli.command)) {
+          const problem = kiro.argsProblem(args);
+          if (problem) throw new Error(problem);
+          (options.kiroSetup || kiro.setup)();
+        }
         const stdin = provider.cli.promptVia === 'stdin', native = lib.nativeLauncher(provider.cli.command, env, platform, directory);
         try { result = lib.runExecutable(executable, args, { platform, env: lib.childEnv(provider.cli.command, env, native, platform), spawnSync: run, workingDirectory: directory,
           stdio: [stdin ? 'pipe' : 'ignore', 'pipe', 'pipe'], ...(stdin ? { input: prompt } : {}), encoding: 'utf8', timeout: options.timeout ?? 180000, maxBuffer: 1024 * 1024 }); }
         catch (error) { result = { status: null, error }; }
       }
+      let log = null;
+      if (kiro.isKiro(provider.cli.command)) { const reader = kiro.reader(); reader.push(String(result.stdout || '')); log = reader.end(); }
       const ran = result.status != null || result.pid > 0 || result.error?.code === 'ETIMEDOUT';
       if (ran && provider.quota.source === 'counter') {
         const units = Object.values(provider.quota.windows).map(w => w.unit);
         const unit = units.includes('calls') ? 'calls' : units[0];
-        lib.appendUsage(id, 1, unit, { ...config.providers, providers: { ...config.providers.providers, [id]: { ...provider, enabled: true } } }, now());
+        // Kiro names the credits of the run; one call is far less than one credit.
+        const spent = log?.credits ?? null;
+        if (spent !== 0) lib.appendUsage(id, unit === 'credits' && spent !== null ? spent : 1, unit, { ...config.providers, providers: { ...config.providers.providers, [id]: { ...provider, enabled: true } } }, now());
       }
       let correct = false;
       try { correct = lib.readBounded(path.join(directory, RESULT_FILE), 4096).trim() === nonce; } catch {}
       // A CLI may repeat the prompt, and its own words must not look like an error.
       const output = (String(result.stdout || '') + '\n' + String(result.stderr || '')).split(nonce).join('').split(RESULT_FILE).join('');
       reason = result.status === 0 && correct ? null : failure(result, output, correct);
+      // The first run on a new machine or version is where rules that do not hold must show.
+      const violations = log ? kiro.review(log, directory).violations : [];
+      if (violations.length) reason = 'Kiro did something its rules forbid: ' + violations.slice(0, 5).join(', ');
+      else if (!reason && log?.incomplete) reason = 'Kiro\'s log is incomplete, so its changes could not be checked';
       if (!reason || !['not installed', 'timed out', 'rate limited'].includes(reason)) {
         lib.updateState(state => {
           const selfTests = { ...state.selfTests };

@@ -42,6 +42,14 @@ function kiloBilling(model, id) {
   if ([input, output].some(price => price !== undefined && (typeof price !== 'number' || price !== 0))) return 'per-token';
   return input === 0 && output === 0 ? 'included' : 'unknown';
 }
+// Kiro takes credits for every model. A cheap one fits the free plan's 50 credits a month; a dearer one would empty it.
+const KIRO_CHEAP = 0.3;
+/** `kiro-cli chat --list-models --format json`: the models of the account's plan with their credit multipliers. */
+function parseKiro(text) {
+  const data = JSON.parse(text);
+  return (Array.isArray(data?.models) ? data.models : []).filter(model => typeof model?.model_id === 'string' && SLUG.test(model.model_id))
+    .map(model => ({ id: model.model_id, billing: typeof model.rate_multiplier === 'number' && model.rate_multiplier <= KIRO_CHEAP ? 'included' : 'per-token' }));
+}
 /** `kilo models kilo --verbose`: a full slug followed by a pretty-printed JSON object. */
 function parseKilo(text) {
   const lines = text.split(/\r?\n/), listed = [];
@@ -75,6 +83,7 @@ const LISTERS = {
   devin: { args: ['models', 'list', '--format', 'json'], parse: parseDevin, source: 'devin models list', plan: { args: ['auth', 'status'], parse: parseDevinPlan } },
   // `agy models` lists only what the account's plan includes, so a listed model counts as included.
   agy: { args: ['models'], parse: parseTabList, source: 'agy models', listedIsIncluded: true },
+  'kiro-cli': { args: ['chat', '--list-models', '--format', 'json'], parse: parseKiro, source: 'kiro-cli chat --list-models' },
   kilo: { args: ['models', 'kilo', '--verbose'], parse: parseKilo, source: 'kilo models kilo --verbose' },
 };
 const BUILTIN_LISTERS = {
@@ -289,4 +298,4 @@ if (require.main === module && process.argv[2] === '--refresh') {
   try { refresh(); } catch { /* the next session start tries again */ }
 }
 
-module.exports = { discover, refresh, refreshIfStale, planState, changeLines, compare, parseDevin, parseDevinPlan, parseTabList, parseKilo, parseCodex, selectedModel, matches, LISTERS };
+module.exports = { discover, refresh, refreshIfStale, planState, changeLines, compare, parseDevin, parseDevinPlan, parseTabList, parseKiro, parseKilo, parseCodex, selectedModel, matches, LISTERS };
