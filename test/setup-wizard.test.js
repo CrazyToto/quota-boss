@@ -280,12 +280,12 @@ test('leaving Look in update mode records it before confirmation', async () => {
   assert.deepEqual(commands, [['set', 'statusline-style', 'rounded']]);
 });
 
-test('paid plans enable pool models and free disables only models tracked by setup', async () => {
+test('setup stores the plan for the plan check; models an older version switched follow it', async () => {
   const providers = { copilot: provider(true) };
   const models = {
     'copilot-default': { pool: 'copilot', enabled: false },
-    'copilot-extra': { pool: 'copilot', enabled: false },
-    'copilot-manual': { pool: 'copilot', enabled: true },
+    'copilot-luna': { pool: 'copilot', cliModel: 'gpt-6-luna', enabled: false },
+    'copilot-sol': { pool: 'copilot', cliModel: 'gpt-6.1-sol', enabled: true },
     'junie-extra': { pool: 'jetbrains', enabled: false },
   };
   const paid = await play(['right', ...enter], {
@@ -293,10 +293,12 @@ test('paid plans enable pool models and free disables only models tracked by set
   });
   assert.match(paid.said, /Free or Student/);
   assert.match(paid.said, /\bPro\b/);
-  assert.deepEqual(paid.commands, [['use', 'copilot-extra', 'on']]);
+  assert.deepEqual(paid.commands, [], 'the plan check turns the models on, not a manual switch');
   assert.deepEqual(paid.state.plans, { copilot: 'pro' });
-  const free = await play([...enter, 'down', 'left', ...enter], { providers, models, state: paid.state });
-  assert.deepEqual(free.commands, [boss, ['use', 'copilot-extra', 'off']]);
+  const planModels = { copilot: ['copilot-luna', 'copilot-sol', 'gone'] };
+  const free = await play([...enter, 'down', 'left', ...enter], { providers, models, state: { ...paid.state, planModels } });
+  assert.deepEqual(free.commands, [boss, ['use', 'copilot-sol', 'off']]);
   assert.deepEqual(free.state.plans, { copilot: 'free' });
-  assert.deepEqual(free.state.planModels, { copilot: [] });
+  const again = await play([...enter, ...enter], { providers, models, state: { ...paid.state, planModels } });
+  assert.deepEqual(again.commands.filter(command => command[0] === 'use'), [['use', 'copilot-luna', 'on'], ['use', 'copilot-sol', 'off']], 'Pro has Luna but not Sol');
 });

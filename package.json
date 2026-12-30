@@ -57,6 +57,7 @@
     "config/",
     "data/catalog.json",
     "data/provisional.json",
+    "data/ratings.json",
     "docs/*.md",
     "install.js",
     "scripts/",

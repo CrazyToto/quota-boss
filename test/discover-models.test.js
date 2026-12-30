@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const lib = require('../scripts/lib');
-const { discover, parseDevin, parseKiro, parseKiroPlan, parseTabList, parseKilo, parseCodex, selectedModel, matches } = require('../scripts/discover-models');
+const { discover, parseDevin, parseKiro, parseKiroPlan, parseTabList, parseKilo, parseCodex, parseCopilot, parseJunie, parseGrok, selectedModel, matches } = require('../scripts/discover-models');
 const { refresh, refreshIfStale, planState, parseDevinPlan, changeLines } = require('../scripts/discover-models');
 
 const config = () => ({
@@ -15,7 +15,9 @@ const config = () => ({
     antigravity: { cli: { command: 'agy', args: ['-p', '{prompt}', '--model', '{model}-{effort}'] } },
     copilot: { cli: { command: 'copilot', args: ['-p', '{prompt}'] } },
     'kilo-free': { cli: { command: 'kilo', args: ['-m', 'kilo/kilo-auto/free'] } },
-    codex: {},
+    codex: {}, acme: { cli: { command: 'acme', args: ['-p', '{prompt}'] } },
+    grok: { enabled: false, cli: { command: 'grok', args: ['-p', '{prompt}', '-m', '{model}', '--effort', '{effort}'] } },
+    jetbrains: { cli: { command: 'junie', args: ['--model={model}', '--effort={effort}'] } },
   } },
   models: { models: {
     flash: { pool: 'devin' },
@@ -27,6 +29,12 @@ const config = () => ({
     'kilo-free': { pool: 'kilo-free' },
     'gpt-6.2-sol': { pool: 'codex', enabled: false },
     'gpt-6.2-astra': { pool: 'codex' },
+    'copilot-default': { pool: 'copilot' },
+    'copilot-sol': { pool: 'copilot', cliModel: 'gpt-6.1-sol', enabled: false },
+    'copilot-luna': { pool: 'copilot', cliModel: 'gpt-6-luna', enabled: false },
+    'jet-luna': { pool: 'jetbrains', cliModel: 'gpt-6-luna' },
+    'grok-old': { pool: 'grok', cliModel: 'grok-build-0.1' },
+    'grok-new': { pool: 'grok', cliModel: 'grok-4.7' },
   } },
 });
 const devinJson = JSON.stringify({ families: [
@@ -226,7 +234,7 @@ test('the report sorts table models into routed, off and missing and names the r
 });
 
 test('a provider without a list command, a failed run or unreadable output gives a short error', () => {
-  assert.throws(() => discover('copilot', { config: config(), run: run(''), find: () => 'copilot' }), /no command that lists/);
+  assert.throws(() => discover('acme', { config: config(), run: run(''), find: () => 'acme' }), /no command that lists/);
   assert.throws(() => discover('devin', { config: config(), run: () => ({ status: 1, stdout: '' }), find: () => 'devin' }), /devin models list failed \(exit 1\)\. Is the CLI installed and signed in\?/);
   assert.throws(() => discover('devin', { config: config(), run: () => ({ status: null, error: new Error('ENOENT') }), find: () => null }), /failed: ENOENT/);
   assert.throws(() => discover('devin', { config: config(), run: run('<html>'), find: () => 'devin' }), /cannot read/);
@@ -280,11 +288,12 @@ test('refresh stores each provider, reports what changed and keeps the old state
   const run = (exe, args) => exe === 'agy' ? agyRun(exe, args) : devinRun('Pro')(exe, args);
   const first = refresh({ config: config(), run, find: command => ['devin', 'agy'].includes(command) ? command : null, file, use, now: 1000 });
   assert.deepEqual(first.changes.map(c => c.provider + ':' + c.plan + ':' + c.on.join(',') + ':' + c.off.join(',')),
-    ['devin:paid:flash:gone,goneOff,swe21', 'antigravity:null:hydrogen:argon']);
-  assert.deepEqual(changeLines(first.changes), ['devin (paid plan): on flash; off gone, goneOff, swe21; new in your plan, not routed yet: kimi-k3-1-pro', 'antigravity: on hydrogen; off argon']);
+    ['devin:paid:flash,swe21:gone,goneOff', 'antigravity:null:hydrogen:argon']);
+  assert.deepEqual(changeLines(first.changes), ['devin (paid plan): on flash, swe21; off gone, goneOff; new in your plan, routed once public benchmarks rate them: kimi-k3-1-pro', 'antigravity: on hydrogen; off argon']);
   const saved = lib.readPlanModels(file);
   assert.equal(saved.checkedAt, 1000);
-  assert.deepEqual(saved.providers.devin, { plan: 'paid', on: ['flash'], off: ['gone', 'goneOff', 'swe21'], listedAt: 1000, new: ['kimi-k3-1-pro'], newIds: ['kimi-k3-1-pro-high'] });
+  assert.deepEqual(saved.providers.devin, { plan: 'paid', on: ['flash', 'swe21'], off: ['gone', 'goneOff'], listedAt: 1000, new: ['kimi-k3-1-pro'], newIds: ['kimi-k3-1-pro-high'],
+    rates: { 'kimi-k3-1-pro-high': 0 } }, 'the quota of a paid plan pays for priced models, and a model without a price is free');
   const failing = refresh({ config: config(), run: (exe, args) => exe === 'agy' ? { status: 1, stdout: '' } : devinRun('Pro')(exe, args), find: c => c, file, use, now: 2000 });
   assert.deepEqual(failing.changes, []);
   assert.match(failing.errors.antigravity, /agy models failed/);
@@ -297,7 +306,7 @@ test('refresh stores each provider, reports what changed and keeps the old state
   assert.deepEqual(downgraded.changes, []);
   assert.equal(lib.readPlanModels(file).providers.devin.plan, 'paid', 'an off provider is not asked');
   const free = refresh({ config: config(), run: devinRun('Free'), find: c => c === 'agy' ? null : c, file, use, now: 4000 });
-  assert.deepEqual(changeLines(free.changes), ['devin (free plan): no model changed']);
+  assert.deepEqual(changeLines(free.changes), ['devin (free plan): off swe21']);
 });
 
 test('Codex refresh stores new families and reports only additions without model switches', () => {
@@ -375,4 +384,74 @@ test('a slower refresh keeps what another run stored meanwhile', () => {
   const saved = lib.readPlanModels(file);
   assert.deepEqual(Object.keys(saved.providers).sort(), ['antigravity', 'devin']);
   assert.equal(saved.checkedAt, 5000);
+});
+
+const copilotHelp = `Configuration Settings:
+
+  \`logLevel\`: log level for CLI
+    - Change it in the dialog
+
+  \`model\`: AI model to use for Copilot CLI; can be changed with /model command.
+    - "gpt-6.1-sol"
+    - "gpt-6-luna"
+    - "claude-opus-4.8-fast"
+    - "gemini-4-argon"
+    - "bad id"
+    - "nova-9"
+
+  \`contextTier\`: context window tier
+    - "default"
+`;
+const junieJson = JSON.stringify({ models: [{ id: 'gpt-6-luna', efforts: ['none', 'low', 'max'] }, { id: 'nova-9', efforts: ['low', 'high'] }, { id: 'junie-lite', efforts: ['high'] }, { id: 7 }, null] });
+const grokText = 'You are logged in with grok.com.\n\nDefault model: grok-4.7\n\nAvailable models:\n  * grok-4.7 (default)\n  - composer-2.5\n  - claude-opus-9\n';
+
+test('Copilot, Junie and Grok lists: ids and effort levels, never a plan', () => {
+  const copilot = Object.fromEntries(parseCopilot(copilotHelp).map(row => [row.id, row]));
+  assert.deepEqual(copilot['nova-9'], { id: 'nova-9', billing: 'unknown', efforts: ['low', 'medium', 'high', 'xhigh'] });
+  assert.deepEqual(copilot['kimi-k3.1-pro'].efforts, ['low', 'high'], 'documented models count even when an older CLI misses them');
+  assert.ok(!copilot['bad id'] && !copilot.default);
+  assert.throws(() => parseCopilot('usage: copilot'), /model list/);
+  assert.deepEqual(parseJunie(junieJson).slice(0, 2), [{ id: 'gpt-6-luna', billing: 'unknown', efforts: ['low', 'max'] }, { id: 'nova-9', billing: 'unknown', efforts: ['low', 'high'] }]);
+  assert.equal(parseJunie(junieJson).length, 3);
+  assert.deepEqual(parseGrok(grokText), [{ id: 'grok-4.7', billing: 'included', efforts: ['low', 'medium', 'high', 'xhigh'] },
+    { id: 'composer-2.5', billing: 'included', efforts: [] }, { id: 'claude-opus-9', billing: 'per-token', efforts: [] }]);
+  assert.throws(() => parseGrok('You are not authenticated.'), /model list/);
+});
+
+test('Copilot and JetBrains: the plan chosen in setup decides, without a paid one nothing changes', t => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'qb-chosen-')), before = process.env.QUOTA_BOSS_HOME;
+  process.env.QUOTA_BOSS_HOME = home;
+  t.after(() => { if (before === undefined) delete process.env.QUOTA_BOSS_HOME; else process.env.QUOTA_BOSS_HOME = before; fs.rmSync(home, { recursive: true, force: true }); });
+  const file = tempFile(), use = lib.normalizeUse({}), find = command => ['copilot', 'junie'].includes(command) ? command : null;
+  const outputs = { copilot: copilotHelp, junie: junieJson };
+  const go = (plans, now) => { lib.writeState({ plans }); return refresh({ config: config(), run: exe => ({ status: 0, stdout: outputs[exe] }), find, file, use, now }); };
+  assert.deepEqual(go({}, 1000).changes, []);
+  assert.deepEqual({ ...lib.readPlanModels(file).providers }, {}, 'no chosen plan stores nothing');
+  assert.deepEqual(go({ copilot: 'free', jetbrains: 'free' }, 1500).changes, []);
+  go({ copilot: 'pro', jetbrains: 'ultimate' }, 2000);
+  const pro = lib.readPlanModels(file).providers;
+  assert.deepEqual([pro.copilot.plan, pro.copilot.on, pro.copilot.off], ['paid', ['copilot-luna'], ['copilot-sol']]);
+  assert.ok(pro.copilot.newIds.includes('claude-sonnet-5.6') && !pro.copilot.newIds.includes('claude-opus-5.6') && !pro.copilot.newIds.includes('nova-9'), 'Pro gets only the models GitHub documents for it');
+  assert.deepEqual([pro.jetbrains.on, pro.jetbrains.newIds, pro.jetbrains.efforts], [['jet-luna'], ['junie-lite', 'nova-9'], { 'junie-lite': ['high'], 'nova-9': ['low', 'high'] }]);
+  go({ copilot: 'max' }, 3000);
+  const max = lib.readPlanModels(file).providers;
+  assert.deepEqual([max.copilot.on, max.copilot.off], [['copilot-luna', 'copilot-sol'], []]);
+  assert.ok(['nova-9', 'claude-opus-5.6'].every(id => max.copilot.newIds.includes(id)));
+  assert.ok(!['gemini-4-argon', 'claude-opus-4.8-fast'].some(id => max.copilot.newIds.includes(id)), 'retired models stay out');
+  assert.deepEqual([max.jetbrains.on, max.jetbrains.off, max.jetbrains.newIds], [[], [], []], 'a plan that is gone leaves the table as it ships');
+});
+
+test('Grok: its own models are in the plan, the ones of other makers are not, and a retired one goes off', () => {
+  const file = tempFile(), cfg = config();
+  cfg.providers.providers.grok.enabled = true;
+  refresh({ config: cfg, run: () => ({ status: 0, stdout: grokText }), find: command => command === 'grok' ? command : null, file, use: lib.normalizeUse({}), now: 1000 });
+  assert.deepEqual(lib.readPlanModels(file).providers.grok, { on: ['grok-new'], off: ['grok-old'], listedAt: 1000, new: ['composer-2.5'], newIds: ['composer-2.5'] });
+});
+
+test('speed variants of a listed model are left out, a model whose name only ends that way stays', () => {
+  const file = tempFile(), uids = ['opus-9-medium', 'opus-9-max', 'opus-9-high-fast', 'opus-9-high', 'qwen-9-max'];
+  const run = (exe, args) => args[0] === 'auth' ? { status: 0, stdout: 'Plan: Max\n' }
+    : { status: 0, stdout: JSON.stringify({ families: [{ variants: uids.map(model_uid => ({ model_uid, cost_summary: '$4 / 1M' })) }] }) };
+  refresh({ config: config(), run, find: command => command === 'devin' ? command : null, file, use: lib.normalizeUse({}), now: 1000 });
+  assert.deepEqual(lib.readPlanModels(file).providers.devin.newIds, ['opus-9-high', 'opus-9-medium', 'qwen-9-max']);
 });

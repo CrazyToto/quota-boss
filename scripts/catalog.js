@@ -192,14 +192,20 @@ function clientVersion() {
   return core && SEMVER.test(core) ? core : null;
 }
 
+/** Refuses a file made for a newer Quota Boss; without a known own version, every file that names one. */
+function checkClient(minClient, version = clientVersion()) {
+  if (minClient !== undefined && (!version || compareVersions(minClient, version) > 0)) reject('needs Quota Boss ' + minClient + ' or newer');
+}
+
 function canonicalBase64(value, max) {
   if (typeof value !== 'string' || !value.length || value.length > max || !BASE64.test(value)) return null;
   const bytes = Buffer.from(value, 'base64');
   return bytes.toString('base64') === value ? bytes : null;
 }
 
-/** Verifies the envelope and returns the parsed payload. Signed message: `quota-boss-catalog:<epoch>:<base64 payload>`. */
-function openEnvelope(envelopeText, { publicKey = PUBLIC_KEY, epoch = EPOCH } = {}) {
+/** Verifies the envelope and returns the parsed payload. Signed message: `<domain>:<epoch>:<base64 payload>`; every kind of
+ *  file has its own domain, so a signature made for one never fits another. */
+function openEnvelope(envelopeText, { publicKey = PUBLIC_KEY, epoch = EPOCH, domain = 'quota-boss-catalog' } = {}) {
   if (!publicKey) reject('no public key in this release');
   if (typeof envelopeText !== 'string' || !/^[\t\n\r\x20-\x7e]*$/.test(envelopeText)) reject('the envelope is not ASCII text');
   const envelope = strictJson(envelopeText);
@@ -214,7 +220,7 @@ function openEnvelope(envelopeText, { publicKey = PUBLIC_KEY, epoch = EPOCH } = 
   try { key = crypto.createPublicKey({ key: Buffer.from(publicKey, 'base64'), format: 'der', type: 'spki' }); }
   catch { reject('the public key is invalid'); }
   if (key.asymmetricKeyType !== 'ed25519') reject('the public key is not Ed25519');
-  const message = Buffer.from('quota-boss-catalog:' + epoch + ':' + envelope.payload, 'ascii');
+  const message = Buffer.from(domain + ':' + epoch + ':' + envelope.payload, 'ascii');
   if (!crypto.verify(null, message, key, signature)) reject('the signature does not verify');
   let payloadText;
   try { payloadText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(payload); }
@@ -225,7 +231,7 @@ function openEnvelope(envelopeText, { publicKey = PUBLIC_KEY, epoch = EPOCH } = 
 /** Everything a download must pass before it may be stored or used. Returns the payload. */
 function accept(envelopeText, { publicKey = PUBLIC_KEY, epoch = EPOCH, now = Date.now(), shipped = EMPTY, table = {}, version = clientVersion() } = {}) {
   const payload = validatePayload(openEnvelope(envelopeText, { publicKey, epoch }), { table, remote: true });
-  if (payload.minClient !== undefined && (!version || compareVersions(payload.minClient, version) > 0)) reject('needs Quota Boss ' + payload.minClient + ' or newer');
+  checkClient(payload.minClient, version);
   checkTime(payload, now);
   if (payload.sequence <= shipped.sequence) reject('not newer than the shipped catalog');
   return payload;
@@ -497,6 +503,17 @@ async function refresh({ fetch = globalThis.fetch, now = Date.now(), publicKey =
   }
 }
 
+/** The catalog and the benchmark ratings in one check. Ratings that fail are tried again after six hours, like the catalog. */
+async function refreshAll(options = {}) {
+  const now = options.now ?? Date.now();
+  const result = await refresh(options), ratings = await require('./ratings').refresh(options);
+  if (result.ok && !ratings.ok) {
+    try { updateState((state, verify) => { writeState({ ...state, nextAt: Math.min(state.nextAt, now + RETRY_MS) }, verify); return true; }); }
+    catch { /* the next weekly check tries again */ }
+  }
+  return { ...result, ratings };
+}
+
 /** Session start: at most one detached check a week (plus jitter), six hours after a failure, never two at once. */
 function refreshIfDue({ now = Date.now(), spawn = child.spawn, publicKey = PUBLIC_KEY, env = process.env } = {}) {
   try {
@@ -523,13 +540,14 @@ function command(rest = []) {
   if (rest.length > 1) throw new Error('Usage: quota-boss catalog [refresh|on|off]');
   if (rest[0] === 'on' || rest[0] === 'off') {
     saveEnabled(rest[0] === 'on');
-    return rest[0] === 'on' ? 'Catalog on: Quota Boss checks once a week for provisional entries of new models.'
-      : 'Catalog off: no download, and only the provisional entries shipped with this release count.';
+    return rest[0] === 'on' ? 'Catalog on: Quota Boss checks once a week for new benchmark ratings and provisional entries of new models.'
+      : 'Catalog off: no download, and only the ratings and provisional entries shipped with this release count.';
   }
   if (rest[0] === 'refresh') {
-    return refresh().then(result => result.ok
+    return refreshAll().then(result => (result.ok
       ? (result.changed ? 'Catalog updated to sequence ' + result.sequence + '.' : 'Catalog unchanged (sequence ' + result.sequence + ').') + '\n' + report()
-      : 'Catalog not updated: ' + result.reason + '. The ' + module.exports.effective({ table: lib.shippedModels }).source + ' entries stay in use.');
+      : 'Catalog not updated: ' + result.reason + '. The ' + module.exports.effective({ table: lib.shippedModels }).source + ' entries stay in use.')
+      + (result.ratings.ok || !result.ok ? '' : '\nRatings not updated: ' + result.ratings.reason + '. The numbers in use stay.'));
   }
   if (rest.length) throw new Error('Usage: quota-boss catalog [refresh|on|off]');
   return report();
@@ -542,6 +560,7 @@ function report() {
     + ', issued ' + (payload.issued ?? '-') + ', expires ' + (payload.expires ?? '-')];
   lines.push('Download: ' + (set.off ? 'off (' + set.off + ')'
     : 'weekly from ' + CATALOG_URL + ', last check ' + day(state.checkedAt) + (state.error ? ', last failure ' + day(state.failedAt) + ': ' + state.error : '')));
+  lines.push(require('./ratings').summary());
   if (set.error) lines.push('Stored catalog not used: ' + set.error);
   if (set.shippedError) lines.push('Shipped file not used: ' + set.shippedError);
   const ids = Object.keys(set.entries);
@@ -554,9 +573,9 @@ function report() {
 }
 
 if (require.main === module && process.argv[2] === '--refresh') {
-  refresh().catch(() => {}).finally(() => { process.exitCode = 0; });
+  refreshAll().catch(() => {}).finally(() => { process.exitCode = 0; });
 }
 
 module.exports = { EPOCH, PUBLIC_KEY, CATALOG_URL, SAFE_AUTO_ACTIVATE, MAX_BYTES, NOT_SAFE, CatalogError, strictJson, validatePayload, validateEntry, storedSequence,
-  checkTime, openEnvelope, accept, readShipped, loadStored, effective, evaluate, mergeInto, status, download, store, refresh, refreshIfDue,
+  checkTime, checkClient, openEnvelope, accept, readShipped, loadStored, effective, evaluate, mergeInto, status, download, store, refresh, refreshAll, refreshIfDue,
   readState, offReason, enabled, saveEnabled, command, report, catalogFile, stateFile, settingFile, shippedFile, clientVersion };

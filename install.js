@@ -402,7 +402,7 @@ function installLocked(options = {}, verifyInstaller = () => {}) {
   }
   // Provisional entries for new models, and the version: a signed catalog names the oldest Quota Boss it is for.
   // The model catalog names the table entries that cannot be rated: a provisional entry may not use one as its template.
-  for (const name of ['provisional.json', 'catalog.json']) {
+  for (const name of ['provisional.json', 'catalog.json', 'ratings.json']) {
     const source = path.join(repo, 'data', name);
     if (!exists(source)) continue;
     const target = path.join(dirs.home, 'defaults', name);

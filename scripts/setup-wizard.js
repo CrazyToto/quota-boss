@@ -26,13 +26,11 @@ const FREE = ['zen-deepseek', 'openrouter-free', 'cloudflare', 'cohere', 'gemini
 const GRAPH = 'graphify';
 const graph = require('./graph');
 const newProviders = require('./new-providers');
+const plans = require('./plans');
 const CHOICES = ['claude', ...OWN, LITE, DEVIN, KIRO, ...OTHER, MEDIA, ...FREE, GRAPH];
 const USABLE = new Set(['ok', 'outdated']);
 const STEPS = ['Look', 'Work', 'Providers', 'Finish'];
-const PLAN_NAMES = {
-  copilot: { free: 'Free or Student', pro: 'Pro', 'pro-plus': 'Pro+' },
-  jetbrains: { free: 'AI Free', pro: 'AI Pro', ultimate: 'AI Ultimate' },
-};
+const PLAN_NAMES = Object.fromEntries(Object.entries(plans.PLANS).map(([id, plan]) => [id, plan.names]));
 const PLAN_IDS = Object.keys(PLAN_NAMES);
 const SETUP_ITEMS = ['look', ...PLAN_IDS.map(id => 'plan:' + id)];
 const YES = ['y', 'yes'], NO = ['n', 'no'];
@@ -399,30 +397,23 @@ async function dropUnkeyed(w, usable, failedAddApi) {
   return dropped;
 }
 
+/** Stores the chosen plans. The plan check that follows turns the models of a paid plan on (scripts/plans.js). Models an older
+ *  version switched here by hand (planModels) follow the new choice too, because a manual switch beats the plan check. */
 async function applyPlans(w, usable, failedOn, problems) {
-  const plans = {}, planModels = {};
+  const chosenPlans = {}, models = w.config.models?.models ?? {};
   for (const id of PLAN_IDS) {
     if ((!w.shown.has(id) && !w.planOnly.has(id)) || !w.state.choices[id] || !usable(toolOf(id)) || failedOn.has(id)) continue;
-    const value = w.state.plans[id], tracked = new Set(listOf(w.saved.planModels?.[id]));
-    const provider = w.config.providers.providers[id];
-    const models = w.config.models?.models ?? {};
-    const changes = value === 'free' ? [...tracked] : Object.keys(models).filter(model => {
-      const entry = models[model];
-      return entry.pool === id && entry.enabled === false && !tracked.has(model) && model !== id + '-default'
-        && !(provider?.cli?.defaultModel && entry.cliModel === provider.cli.defaultModel);
-    });
-    for (const model of changes) {
-      if (models[model]?.pool !== id) { tracked.delete(model); continue; }
-      const command = ['use', model, value === 'free' ? 'off' : 'on'];
-      try {
-        await withTerminal(w, () => w.run(command, { interactive: false }));
-        if (value === 'free') tracked.delete(model); else tracked.add(model);
-      } catch (error) { problems.push(w.text.problem(command.join(' '), error.message)); }
+    const value = chosenPlans[id] = w.state.plans[id];
+    for (const model of listOf(w.saved.planModels?.[id])) {
+      if (models[model]?.pool !== id) continue;
+      const on = plans.includes(id, value, models[model].cliModel);
+      if (on === (models[model].enabled !== false)) continue;
+      const command = ['use', model, on ? 'on' : 'off'];
+      try { await withTerminal(w, () => w.run(command, { interactive: false })); }
+      catch (error) { problems.push(w.text.problem(command.join(' '), error.message)); }
     }
-    plans[id] = value;
-    planModels[id] = [...tracked];
   }
-  if (Object.keys(plans).length) w.updateState(state => ({ plans: { ...state.plans, ...plans }, planModels: { ...state.planModels, ...planModels } }));
+  if (Object.keys(chosenPlans).length) w.updateState(state => ({ plans: { ...state.plans, ...chosenPlans } }));
 }
 
 async function finish(w) {

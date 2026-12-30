@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
+const { isDeepStrictEqual } = require('node:util');
 const MAX_LOG_BYTES = 512 * 1024;
 const CATEGORIES = ['architecture', 'debugging', 'implementation', 'review', 'research', 'mechanical'];
 const TIERS = ['critical', 'normal', 'trivial'];
@@ -318,7 +319,13 @@ function loadConfig(project = findProjectConfig(), options = {}) {
     const user = object(readJson(path.join(paths.quotaBossHome, 'config', name + '.json'), {}));
     if (name === 'thresholds') return deepMerge(base, user);
     const merged = { ...base, ...user };
-    if (name === 'models') merged.models = { ...object(base.models), ...object(user.models) };
+    // Downloaded ratings move shipped numbers only. A fresh install copies the shipped table into the user's file, so an
+    // entry equal to the shipped one is no edit and does not hold back newer ratings.
+    if (name === 'models') {
+      const shipped = object(base.models), edited = Object.entries(object(user.models))
+        .filter(([id, model]) => !(Object.hasOwn(shipped, id) && isDeepStrictEqual(model, shipped[id])));
+      merged.models = { ...require('./ratings').applyRoutes(shipped), ...Object.fromEntries(edited) };
+    }
     return merged;
   };
   const models = load('models');
@@ -344,10 +351,14 @@ function loadConfig(project = findProjectConfig(), options = {}) {
   const planModels = () => plans ??= readPlanModels();
   // Active provisional entries of the catalog join before the plan models and use switches, so `use <id> off` works.
   // The table without use switches leaves them out, so the model discovery that feeds them never sees its own output.
-  if (options.use !== false) require('./catalog').mergeInto(models.models, { shipped: shippedModels, providers: providers.providers, providersOff: globalUse.providersOff, planModels });
+  if (options.use !== false) {
+    require('./catalog').mergeInto(models.models, { shipped: shippedModels, providers: providers.providers, providersOff: globalUse.providersOff, planModels });
+    require('./listed-models').mergeInto(models.models, { plans: planModels(), providers: providers.providers, providersOff: globalUse.providersOff });
+  }
   if (options.use !== false || options.plans === true) {
     applyPlanModels(models.models, planModels(), manualOn, off);
     applyPlanCredits(providers.providers, planModels());
+    require('./plans').applyCredits(providers.providers);
   }
   for (const id of manualOn) {
     if (!off.has(id) && Object.hasOwn(models.models, id) && models.models[id]?.enabled === false) models.models[id] = { ...models.models[id], enabled: true };
@@ -400,6 +411,7 @@ function applyPlanCredits(providers, plans) {
 }
 
 /** What each provider's CLI last said about the account's models (written by discover-models refresh). */
+const NEW_IDS_MAX = 500;
 function planModelsFile() { return path.join(getPaths().quotaBossHome, 'plan-models.json'); }
 function readPlanModels(file = planModelsFile()) {
   const raw = object(readJson(file, {}));
@@ -417,7 +429,13 @@ function readPlanModels(file = planModelsFile()) {
       typeof name === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/.test(name)))].sort().slice(0, 50);
     // Exact slugs of those models: a provisional catalog entry needs its own slug listed, not only its family.
     if (Array.isArray(item.newIds)) providers[id].newIds = [...new Set(item.newIds.filter(name =>
-      typeof name === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/.test(name)))].sort().slice(0, 200);
+      typeof name === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/.test(name)))].sort().slice(0, NEW_IDS_MAX);
+    // Credits per unit of work, for the new models of a plan that bills in credits (Kiro); 0 is free on this plan (Devin).
+    const rates = Object.entries(object(item.rates)).filter(([name, rate]) => providers[id].newIds?.includes(name) && Number.isFinite(rate) && rate >= 0 && rate <= 1000);
+    if (rates.length) providers[id].rates = Object.fromEntries(rates);
+    const efforts = Object.entries(object(item.efforts)).filter(([name, levels]) => providers[id].newIds?.includes(name) && Array.isArray(levels))
+      .map(([name, levels]) => [name, CLI_EFFORTS.filter(level => levels.includes(level))]).filter(([, levels]) => levels.length);
+    if (efforts.length) providers[id].efforts = Object.fromEntries(efforts);
   }
   return { version: typeof raw.version === 'string' ? raw.version.slice(0, 40) : '', checkedAt: time(raw.checkedAt), claimedAt: time(raw.claimedAt), providers };
 }
@@ -1797,7 +1815,7 @@ function clipMiddle(text, limit = OUTPUT_CAP) {
   return text.slice(0, head) + '\n[... ' + (text.length - limit) + ' characters cut]\n' + text.slice(-tail);
 }
 
-module.exports = { planCredits, applyPlanCredits, counterWindow, object, ownCommand, DEFAULT_FIELDS, readDefaults, saveDefaults, defaultsFile, dropInput, savePrompt, takePrompt, promptsDir, OUTPUT_CAP, clipMiddle, NATIVE_LAUNCHERS, nativeLauncher, childEnv, envValue, mergeEnv, cliFingerprint, shimTarget, systemLink, normalizeUse, projectUse, readUse, useFile, validUseModelId, planModelsFile, readPlanModels, applyPlanModels, delegationBoss, revisionFingerprint, verifyCommand, shellCommand, projectHash, recordBossModel, EFFORT_ORDER, CONTEXT_SUGGEST_MIN, CONTEXT_SUGGEST_MAX, askLine, runInNewWindow, childProcessOptions, findExecutable, npmCommand, selfCommand, executableInvocation, runExecutable, systemCmd, trustedHomeText, substituteHome, checkParents, regularStat, openRegular, appendRegular, withLock, projectKey, readProjects, updateProjects, saveProject, ignoredProjectFiles, MAX_PROJECT_BYTES, tightenCaps, detectCodeIntel, HOSTS, newestLogs, updateState, BUILTIN_PROVIDERS, PROVIDER_ID, QUOTA_WINDOWS, USAGE_UNITS, validProviderId, validCliModel, cliArgsForModel, validateCaps, validateProviders, mergeProviders, mergeCaps, readProviderConfig, loadProviders, retiredProviders, counterWindow, validUsage, readUsage, appendUsage, readProviderLimits, providerWindows, providerContext, providerWarnings, formatProvidersCompact, TIERS, SIZES, RESULTS, FAILURE_KINDS, qualityFailure, failedHere, historySettings, recordUsageHistory, validOutcome, recentOutcomes, readOutcomes, TRIAL_OFFER_MS, markTrials, appendOutcome, unavailableModels, rateLimitedModels, transientOutcome, resetHint, cooldowns, activeProbe, claimProbe, releaseProbe, PROBE_LEASE_MS, CATEGORIES, PROFILES, MAX_LOG_BYTES, getPaths, readJson, readBounded,
+module.exports = { NEW_IDS_MAX, planCredits, applyPlanCredits, counterWindow, object, ownCommand, DEFAULT_FIELDS, readDefaults, saveDefaults, defaultsFile, dropInput, savePrompt, takePrompt, promptsDir, OUTPUT_CAP, clipMiddle, NATIVE_LAUNCHERS, nativeLauncher, childEnv, envValue, mergeEnv, cliFingerprint, shimTarget, systemLink, normalizeUse, projectUse, readUse, useFile, validUseModelId, planModelsFile, readPlanModels, applyPlanModels, delegationBoss, revisionFingerprint, verifyCommand, shellCommand, projectHash, recordBossModel, EFFORT_ORDER, CONTEXT_SUGGEST_MIN, CONTEXT_SUGGEST_MAX, askLine, runInNewWindow, childProcessOptions, findExecutable, npmCommand, selfCommand, executableInvocation, runExecutable, systemCmd, trustedHomeText, substituteHome, checkParents, regularStat, openRegular, appendRegular, withLock, projectKey, readProjects, updateProjects, saveProject, ignoredProjectFiles, MAX_PROJECT_BYTES, tightenCaps, detectCodeIntel, HOSTS, newestLogs, updateState, BUILTIN_PROVIDERS, PROVIDER_ID, QUOTA_WINDOWS, USAGE_UNITS, validProviderId, validCliModel, cliArgsForModel, validateCaps, validateProviders, mergeProviders, mergeCaps, readProviderConfig, loadProviders, retiredProviders, counterWindow, validUsage, readUsage, appendUsage, readProviderLimits, providerWindows, providerContext, providerWarnings, formatProvidersCompact, TIERS, SIZES, RESULTS, FAILURE_KINDS, qualityFailure, failedHere, historySettings, recordUsageHistory, validOutcome, recentOutcomes, readOutcomes, TRIAL_OFFER_MS, markTrials, appendOutcome, unavailableModels, rateLimitedModels, transientOutcome, resetHint, cooldowns, activeProbe, claimProbe, releaseProbe, PROBE_LEASE_MS, CATEGORIES, PROFILES, MAX_LOG_BYTES, getPaths, readJson, readBounded,
   atomicWrite, writeJson, loadConfig, shippedModels, statuslineFile, showsWithoutBoss, statuslineLook, saveStatusline, STATUSLINE_STYLES, normalizeProject, findProjectConfig, readState, writeState, logTail,
   sanitizeLabel, updateClaudeLimits, readCodexLimits, readCodexModels, readCodexBossModel, currentBossModel, currentBossEffort, cleanModelId, bossScore, pickBoss, newerFirst, familyKey, limitValues,
   computeModes, formatMode, formatReset, formatLimits, readStdin, readInput };

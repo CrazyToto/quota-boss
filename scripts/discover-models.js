@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const child = require('node:child_process');
 const lib = require('./lib');
+const plans = require('./plans');
 
 const SLUG = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/;
 const MAX_BYTES = 4 * 1024 * 1024;
@@ -91,14 +92,46 @@ function parseDevinPlan(text) {
   const plan = match[1].trim();
   return /^free\b/i.test(plan) ? 'free' : /^(?:pro|max|core|plus|teams?|business|enterprise)\b(?!.*\b(?:trial|expired|cancel\w*|inactive)\b)/i.test(plan) ? 'paid' : null;
 }
+/** The effort levels a listed model takes, as far as Quota Boss passes them on. */
+const levels = value => lib.EFFORT_ORDER.filter(level => Array.isArray(value) && value.includes(level));
+const FOUR = ['low', 'medium', 'high', 'xhigh'], THREE = FOUR.slice(0, 3);
+/** `copilot help config`: the `model` setting with one `- "<id>"` line per model. The help of an older CLI misses models GitHub
+ *  already serves, so the ids GitHub documents count too. It names no effort levels: these are the ones models.dev lists. */
+function parseCopilot(text) {
+  const block = /^[ \t]*`model`:[^\n]*\n((?:[ \t]*- "[^"\n]+"[ \t]*\r?\n)+)/m.exec(String(text));
+  if (!block) throw new Error('Expected the model list');
+  const ids = [...block[1].matchAll(/"([^"]+)"/g)].map(match => match[1]).filter(id => SLUG.test(id));
+  const efforts = id => /^kimi-/.test(id) ? ['low', 'high'] : /^(?:claude-(?:sonnet|haiku)-4|gemini-(?:3|4-(?:argon|carbon))|grok-4\.5)/.test(id) ? THREE : FOUR;
+  return [...new Set([...ids, ...plans.COPILOT_PRO, ...plans.COPILOT_PLUS])].map(id => ({ id, billing: 'unknown', efforts: efforts(id) }));
+}
+/** `junie list-models`: every model Junie knows, with its effort levels, whatever the account may use. */
+function parseJunie(text) {
+  const data = JSON.parse(text);
+  return (Array.isArray(data?.models) ? data.models : []).filter(model => typeof model?.id === 'string' && SLUG.test(model.id))
+    .map(model => ({ id: model.id, billing: 'unknown', efforts: levels(model.efforts) }));
+}
+/** `grok models`: `  * <id> (default)` and `  - <id>` after "Available models:". Only xAI's own models draw from the plan's weekly
+ *  pool; the ones of other makers always cost credit. */
+function parseGrok(text) {
+  const list = String(text).replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').split(/^Available models:[ \t]*$/m)[1];
+  if (list === undefined) throw new Error('Expected the model list');
+  return [...list.matchAll(/^[ \t]*[*-][ \t]+(\S+)/gm)].map(match => match[1]).filter(id => SLUG.test(id))
+    .map(id => ({ id, billing: /^(?:grok|composer)-/.test(id) ? 'included' : 'per-token', efforts: /^grok-4\.[67]$/.test(id) ? FOUR : /^grok-4\.5$/.test(id) ? THREE : [] }));
+}
 // Keyed by the CLI command, so a renamed or copied provider with the same CLI is covered too.
 const LISTERS = {
-  devin: { args: ['models', 'list', '--format', 'json'], parse: parseDevin, source: 'devin models list', plan: { args: ['auth', 'status'], parse: parseDevinPlan } },
+  devin: { args: ['models', 'list', '--format', 'json'], parse: parseDevin, source: 'devin models list', plan: { args: ['auth', 'status'], parse: parseDevinPlan },
+    // The quota of a paid plan pays for every model, and Devin stops when it is used up unless the user bought extra usage.
+    pricedOnPaid: true },
   // `agy models` lists only what the account's plan includes, so a listed model counts as included.
   agy: { args: ['models'], parse: parseTabList, source: 'agy models', listedIsIncluded: true },
   'kiro-cli': { args: ['chat', '--list-models', '--format', 'json'], parse: parseKiro, source: 'kiro-cli chat --list-models',
     plan: { args: ['chat', '--no-interactive', '/usage'], parse: parseKiroPlan }, creditsOnPaid: true },
   kilo: { args: ['models', 'kilo', '--verbose'], parse: parseKilo, source: 'kilo models kilo --verbose' },
+  grok: { args: ['models'], parse: parseGrok, source: 'grok models' },
+  // These two print what the program knows, not what the account has: the plan chosen in setup decides (scripts/plans.js).
+  copilot: { args: ['help', 'config'], parse: parseCopilot, source: 'copilot help config', chosenPlan: true },
+  junie: { args: ['list-models'], parse: parseJunie, source: 'junie list-models', chosenPlan: true },
 };
 const BUILTIN_LISTERS = {
   codex: { command: 'codex', args: ['debug', 'models'], parse: parseCodex, source: 'codex debug models', reportOnly: true },
@@ -125,6 +158,12 @@ function family(id) {
   return base || id;
 }
 function families(ids) { return [...new Set(ids.map(family))]; }
+// Dearer or odd variants of a model that is listed anyway; Devin alone has hundreds of them.
+const SPARE = /-(?:none|minimal|max|lightning|fast|priority|1m)$/;
+function newIdsOf(rows) {
+  const ids = [...new Set(rows.unknownIncluded)], plain = new Set(ids.filter(id => !SPARE.test(id)).map(family));
+  return ids.filter(id => !SPARE.test(id) || !plain.has(family(id))).sort().slice(0, lib.NEW_IDS_MAX);
+}
 
 function compare(providerId, listed, config) {
   const provider = config.providers.providers[providerId];
@@ -146,6 +185,8 @@ function compare(providerId, listed, config) {
   const unknown = listed.filter(item => !used.has(item.id) && !knownFamilies.has(family(item.id)));
   rows.unknown = unknown.map(item => item.id);
   rows.unknownIncluded = unknown.filter(item => item.billing === 'included').map(item => item.id);
+  rows.unknownEfforts = Object.fromEntries(unknown.filter(item => item.billing === 'included' && item.efforts?.length).map(item => [item.id, item.efforts]));
+  rows.unknownRates = Object.fromEntries(unknown.filter(item => item.billing === 'included' && Number.isFinite(item.rate)).map(item => [item.id, item.rate]));
   rows.unknownPriced = families(unknown.filter(item => item.billing === 'per-token').map(item => item.id)).length;
   return rows;
 }
@@ -190,6 +231,11 @@ function list(providerId, config, run, find, knownPlan = null) {
   // stays off, so a future provider can never bill beyond its plan without the user's own use <model> on.
   if (lister.listedIsIncluded) listed = listed.map(row => row.billing === 'unknown' ? { ...row, billing: 'included' } : row);
   let plan = null, credits = null;
+  if (lister.chosenPlan) {
+    const chosen = plans.chosen(providerId);
+    plan = plans.paid(chosen) ? 'paid' : 'free';
+    listed = listed.map(row => plans.includes(providerId, chosen, row.id) ? { ...row, billing: 'included' } : row);
+  }
   if (lister.plan) {
     try {
       const status = run(executable, lister.plan.args, RUN);
@@ -200,13 +246,14 @@ function list(providerId, config, run, find, knownPlan = null) {
       plan ??= knownPlan;
       if (plan === 'paid') listed = listed.map(row => row.rate ? { ...row, billing: 'included' } : row);
     }
+    // What such a list shows without a price is free on top of the quota: rate 0.
+    if (lister.pricedOnPaid && plan === 'paid') listed = listed.map(row => row.billing === 'per-token' ? { ...row, billing: 'included' } : { ...row, rate: 0 });
   }
   return { listed, plan, credits, lister };
 }
 
-/** Which table models of a provider its account has. Every listed model the plan includes goes on; a priced or unknown one stays off
- *  on every plan, because no usage is visible to stop it before billing beyond the allowance starts: only
- *  `use <model> on` turns it on. null when nothing in the list matches the table: that is a changed CLI, not a plan. */
+/** Which table models of a provider its account has. Every listed model the plan includes goes on; a priced or unknown one stays
+ *  off, because no usage is visible to stop it before billing beyond the allowance starts: only `use <model> on` turns it on. null when nothing in the list matches the table: that is a changed CLI, not a plan. */
 function planState(providerId, listed, plan, config, rows = compare(providerId, listed, config)) {
   const found = [...rows.routed, ...rows.off];
   if (!found.length) return null;
@@ -251,6 +298,11 @@ function refresh({ config = lib.loadConfig(undefined, { use: false, tolerant: tr
       const before = old.providers[id] ?? { on: [], off: [] };
       const { listed, plan, credits } = list(id, config, run, find, before.plan);
       listings[id] = { listed, source: lister.source };
+      // Without a paid plan from setup such a list says nothing about the account: the table stays as it ships.
+      if (lister.chosenPlan && plan !== 'paid') {
+        if (Object.hasOwn(old.providers, id)) next[id] = { on: [], off: [], new: [], newIds: [], listedAt: now };
+        continue;
+      }
       const rows = compare(id, listed, config);
       const detected = lister.reportOnly ? { on: [], off: [] } : planState(id, listed, plan, config, rows);
       const names = families(rows.unknownIncluded).sort().slice(0, 50);
@@ -260,7 +312,7 @@ function refresh({ config = lib.loadConfig(undefined, { use: false, tolerant: tr
         continue;
       }
       const balance = credits ?? before.credits;
-      const state = { ...(detected ?? before), ...(balance ? { credits: balance } : {}), new: names, newIds: [...new Set(rows.unknownIncluded)].sort().slice(0, 200), listedAt: now };
+      const state = { ...(detected ?? before), ...(balance ? { credits: balance } : {}), new: names, newIds: newIdsOf(rows), rates: rows.unknownRates, efforts: rows.unknownEfforts, listedAt: now };
       const on = state.on.filter(model => !before.on.includes(model)), off = state.off.filter(model => !before.off.includes(model));
       const added = names.filter(name => !before.new?.includes(name));
       if (on.length || off.length || added.length || !lister.reportOnly && before.plan !== state.plan)
@@ -296,7 +348,7 @@ function changeLines(changes) {
     const parts = [];
     if (change.on.length) parts.push('on ' + change.on.join(', '));
     if (change.off.length) parts.push('off ' + change.off.join(', '));
-    if (change.new?.length) parts.push('new in your plan, not routed yet: ' + change.new.join(', '));
+    if (change.new?.length) parts.push('new in your plan, ' + (Object.hasOwn(BUILTIN_LISTERS, change.provider) ? 'not routed yet: ' : 'routed once public benchmarks rate them: ') + change.new.join(', '));
     return change.provider + (change.plan ? ' (' + change.plan + ' plan)' : '') + ': ' + (parts.join('; ') || 'no model changed');
   });
 }
@@ -320,4 +372,4 @@ if (require.main === module && process.argv[2] === '--refresh') {
   try { refresh(); } catch { /* the next session start tries again */ }
 }
 
-module.exports = { discover, refresh, refreshIfStale, planState, changeLines, compare, parseDevin, parseDevinPlan, parseTabList, parseKiro, parseKiroPlan, parseKilo, parseCodex, selectedModel, matches, LISTERS };
+module.exports = { discover, refresh, refreshIfStale, planState, changeLines, compare, parseDevin, parseDevinPlan, parseTabList, parseKiro, parseKiroPlan, parseKilo, parseCodex, parseCopilot, parseJunie, parseGrok, selectedModel, matches, LISTERS };
