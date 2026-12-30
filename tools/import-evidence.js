@@ -218,6 +218,16 @@ function importRouter(models, entries, definitions, measured, today, unmatched) 
   return { rows, routerNames, newModels, freshPrices, slugs };
 }
 
+/**
+ * Whether a site's spelling is the model itself: its own name, maybe with the site or vendor in front and a date, version
+ * or "latest" behind. Sites also file changed models (fast, uncensored, fine-tuned) under the original: those are others.
+ */
+function sameModel(name, known, prefixes) {
+  const spelled = key(tail(name));
+  return known.some(own => ['', ...prefixes.map(prefix => key(prefix) + '-')].some(prefix => spelled.startsWith(prefix + own) &&
+    /^(?:-(?:\d{4,8}|latest|v\d+))?$/.test(spelled.slice(prefix.length + own.length))));
+}
+
 function importDev(models, providers, { freshPrices, slugs }, today) {
   const resolve = indexNames(models);
   const router = exactAliases(models, 'openrouter');
@@ -235,7 +245,7 @@ function importDev(models, providers, { freshPrices, slugs }, today) {
       const byCanonical = router.get(model.canonical_model_id);
       if (byName && byCanonical && byName !== byCanonical) continue;
       const id = aliases.get(qualifiedId) ?? byName ?? byCanonical;
-      if (!id) continue;
+      if (!id || !sameModel(native, [key(id), ...(models[id].aliases?.openrouter ?? []).map(name => key(tail(name)))], [provider, models[id].vendor])) continue;
       // The client matches the last segment, so an alias cannot claim another OpenRouter model's name.
       if ([...(slugs.get(key(tail(native))) ?? [])].some(name => router.get(name) !== id)) continue;
       addAlias(models[id], 'models.dev', qualifiedId);
@@ -352,13 +362,26 @@ function mergePrevious(input, previous) {
   return { ...input, catalog, evidenceText: appendText(previous.evidenceText, extra) };
 }
 
+// One series: the same model on the same board from the same source, with the same agent and effort.
+const stream = row => JSON.stringify([row.model, row.benchmark, row.source, row.harness, row.effort,
+  row.harness === 'other-agent' && row.source === 'epoch' ? row.note : undefined]);
+
+/** A board can list a series several times (old runs, snapshots). The newest counts, on one day the best: the same files
+ *  then always give the same rows, and a repeated import adds nothing. */
+function newestOf(candidates) {
+  const newest = new Map();
+  for (const row of candidates) {
+    const old = newest.get(stream(row));
+    if (!old || row.date > old.date || row.date === old.date && row.value > old.value) newest.set(stream(row), row);
+  }
+  return [...newest.values()];
+}
+
 function appendRows(evidenceText, candidates, today) {
   const existing = parseRows(evidenceText);
   const replaced = new Set(existing.map(row => row.replaces));
   const ids = new Set(existing.map(row => row.id)), latest = new Map(), measurements = new Set();
   const measurement = row => JSON.stringify([row.model, row.benchmark, row.version, row.value]);
-  const stream = row => JSON.stringify([row.model, row.benchmark, row.source, row.harness, row.effort,
-    row.harness === 'other-agent' && row.source === 'epoch' ? row.note : undefined]);
   const remember = row => {
     measurements.add(measurement(row));
     const key = stream(row), old = latest.get(key);
@@ -406,8 +429,7 @@ function importEvidence({ input, previous, epoch, openrouter, modelsDev, aa, tod
   const fromEpoch = epochRows(tables, catalog, benchmarks.benchmarks, epochAliases, today, unmatched);
   const fromAA = apiRows(aa, benchmarks.benchmarks, aaAliases, today, unmatched);
   const candidates = [...fromEpoch, ...fromAA, ...router.rows];
-  // Several historical observations can share a series. Process older measurements first and remove repeated CSV entries.
-  const ordered = [...new Map(candidates.map(row => [JSON.stringify(row), row])).values()].sort((a, b) => a.date.localeCompare(b.date));
+  const ordered = newestOf(candidates).sort((a, b) => a.date.localeCompare(b.date));
   const result = appendRows(base.evidenceText, ordered, today);
   const invalid = validate({ ...base, evidenceText: result.evidenceText }, { today }).errors;
   if (invalid.length) throw new Error(invalid.join('\n'));

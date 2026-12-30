@@ -66,7 +66,7 @@ const PROVIDER_HELP = Object.freeze({
     warning: 'Kilo says Auto Free may route to providers that log prompts and outputs and use them to improve their services. Do not send personal or confidential data.' },
   'openrouter-free': { group: free, preset: true, name: 'OpenRouter Free', what: 'OpenRouter\'s free models, added through the OpenCode program.',
     on: 'About 50 free requests a day for small tasks.', off: 'Small tasks use your paid limits instead.',
-    catch: 'A small allowance, and free models may train on your data. A balance of 0 is normal, because this offer only uses a free model.', needs: 'A free OpenRouter account and the OpenCode program, which setup installs.' },
+    catch: 'A small allowance, and free models may train on your data. A balance of 0 is normal, because this offer only uses a free model. Did you ever buy credit there? Then OpenRouter allows 1,000 free requests a day: quota-boss accounts shows how to use it.', needs: 'A free OpenRouter account and the OpenCode program, which setup installs.' },
   cloudflare: { group: free, preset: true, name: 'Cloudflare Workers AI',
     what: 'Open models on Cloudflare\'s free daily allowance, added through the OpenCode program.',
     on: '10,000 free Neurons a day for small tasks.', off: 'Small tasks use your paid limits instead.',

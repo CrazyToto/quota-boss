@@ -1,0 +1,3991 @@
+{
+  "format": 1,
+  "sequence": 29976610,
+  "issued": "2026-12-30",
+  "expires": "2027-02-03",
+  "models": {
+    "beam-1-0-501b-a23b": {
+      "names": [
+        "beam-1-0-501b-a23b",
+        "beam-1-0-501b-a23b-20261016"
+      ],
+      "scores": {
+        "architecture": 2.1,
+        "debugging": 2.3,
+        "implementation": 3.4,
+        "mechanical": 7.9,
+        "research": 4.5,
+        "review": 2.5
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 0.1860410454010294,
+      "price": {
+        "input": 0.125,
+        "output": 0.4
+      }
+    },
+    "claude-fable-5": {
+      "names": [
+        "anthropic-claude-fable-5",
+        "claude-5-fable-20260609",
+        "claude-fable-5",
+        "databricks-claude-fable-5"
+      ],
+      "scores": {
+        "architecture": 6.4,
+        "debugging": 6.5,
+        "implementation": 7,
+        "mechanical": 8.4,
+        "research": 6.7,
+        "review": 6.3
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 5.844144950688417,
+      "price": {
+        "input": 10,
+        "output": 50
+      }
+    },
+    "claude-fable-5-1": {
+      "names": [
+        "claude-fable-5-1",
+        "claude-fable-5-1-20260831"
+      ],
+      "scores": {
+        "architecture": 8.5,
+        "debugging": 8.8,
+        "implementation": 8.7,
+        "mechanical": 8.7,
+        "research": 7.8,
+        "review": 8.4
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "medium",
+        "implementation": "high",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 19.204236944622387,
+      "price": {
+        "input": 10,
+        "output": 50
+      }
+    },
+    "claude-fable-5-2": {
+      "names": [
+        "claude-fable-5-2",
+        "claude-fable-5-2-20261109",
+        "fable-5-2"
+      ],
+      "scores": {
+        "architecture": 10,
+        "debugging": 10,
+        "implementation": 10,
+        "mechanical": 8.9,
+        "research": 8.6,
+        "review": 9.7
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 15.36338955569791,
+      "price": {
+        "input": 8,
+        "output": 40
+      }
+    },
+    "claude-haiku-5-5": {
+      "names": [
+        "claude-haiku-5-5",
+        "claude-haiku-5-5-20261007",
+        "haiku-5-5"
+      ],
+      "scores": {
+        "architecture": 5.2,
+        "debugging": 5.6,
+        "implementation": 6.3,
+        "mechanical": 8.3,
+        "research": 6,
+        "review": 5.1
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "high",
+        "research": "high",
+        "review": "medium"
+      },
+      "cost": 1.6969527537042215,
+      "price": {
+        "input": 0.1,
+        "output": 0.5
+      }
+    },
+    "claude-opus-4-6": {
+      "names": [
+        "claude-4-6-opus-20260205",
+        "claude-opus-4-6"
+      ],
+      "scores": {
+        "architecture": 4.4,
+        "debugging": 4.6,
+        "implementation": 5.4,
+        "mechanical": 8.2,
+        "research": 5.7,
+        "review": 4.6
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 9.602118472311194,
+      "price": {
+        "input": 5,
+        "output": 25
+      }
+    },
+    "claude-opus-4-7": {
+      "names": [
+        "claude-4-7-opus-20260416",
+        "claude-opus-4-7"
+      ],
+      "scores": {
+        "architecture": 4.9,
+        "debugging": 5,
+        "implementation": 5.7,
+        "mechanical": 8.3,
+        "research": 5.9,
+        "review": 4.9
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 9.602118472311194,
+      "price": {
+        "input": 5,
+        "output": 25
+      }
+    },
+    "claude-opus-4-8": {
+      "names": [
+        "claude-4-8-opus-20260528",
+        "claude-opus-4-8"
+      ],
+      "scores": {
+        "architecture": 4.9,
+        "debugging": 5,
+        "implementation": 5.7,
+        "mechanical": 8.2,
+        "research": 5.9,
+        "review": 4.9
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "low"
+      },
+      "cost": 3.305812002147364,
+      "price": {
+        "input": 5,
+        "output": 25
+      }
+    },
+    "claude-opus-5": {
+      "names": [
+        "anthropic-claude-opus-5",
+        "claude-opus-5",
+        "claude-opus-5-20260723",
+        "databricks-claude-opus-5"
+      ],
+      "scores": {
+        "architecture": 6.8,
+        "debugging": 7,
+        "implementation": 7.3,
+        "mechanical": 8.5,
+        "research": 6.9,
+        "review": 6.8
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 3.1579183333834555,
+      "price": {
+        "input": 5,
+        "output": 25
+      }
+    },
+    "claude-opus-5-5": {
+      "names": [
+        "claude-opus-5-5",
+        "claude-opus-5-5-20260921",
+        "opus-5-5"
+      ],
+      "scores": {
+        "architecture": 9.5,
+        "debugging": 9.8,
+        "implementation": 9.7,
+        "mechanical": 8.8,
+        "research": 8.4,
+        "review": 9.3
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "medium",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 10,
+      "price": {
+        "input": 4,
+        "output": 20
+      }
+    },
+    "claude-opus-5-6": {
+      "names": [
+        "claude-opus-5-6",
+        "claude-opus-5-6-20261221",
+        "opus-5-6"
+      ],
+      "scores": {
+        "architecture": 10,
+        "debugging": 10,
+        "implementation": 10,
+        "mechanical": 8.9,
+        "research": 8.8,
+        "review": 10
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 1.8991097922848665,
+      "price": {
+        "input": 4,
+        "output": 20
+      }
+    },
+    "claude-sonnet-4-6": {
+      "names": [
+        "claude-4-6-sonnet-20260217",
+        "claude-sonnet-4-6"
+      ],
+      "scores": {
+        "architecture": 2.8,
+        "debugging": 2.8,
+        "implementation": 4,
+        "mechanical": 8,
+        "research": 4.8,
+        "review": 3
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "medium",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 2.054794520547945,
+      "price": {
+        "input": 3,
+        "output": 15
+      }
+    },
+    "claude-sonnet-5": {
+      "names": [
+        "anthropic-claude-sonnet-5",
+        "claude-sonnet-5",
+        "claude-sonnet-5-20260630",
+        "databricks-claude-sonnet-5"
+      ],
+      "scores": {
+        "architecture": 4.5,
+        "debugging": 4.6,
+        "implementation": 5.4,
+        "mechanical": 8.2,
+        "research": 5.7,
+        "review": 4.6
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "low"
+      },
+      "cost": 3.9155303255064333,
+      "price": {
+        "input": 2,
+        "output": 10
+      }
+    },
+    "claude-sonnet-5-5": {
+      "names": [
+        "claude-sonnet-5-5",
+        "claude-sonnet-5-5-20260928",
+        "sonnet-5-5"
+      ],
+      "scores": {
+        "architecture": 8.9,
+        "debugging": 9,
+        "implementation": 9,
+        "mechanical": 8.8,
+        "research": 8,
+        "review": 8.7
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "high",
+        "research": "high",
+        "review": "medium"
+      },
+      "cost": 4.435112373074339,
+      "price": {
+        "input": 2,
+        "output": 10
+      }
+    },
+    "claude-sonnet-5-6": {
+      "names": [
+        "claude-sonnet-5-6",
+        "claude-sonnet-5-6-20261221",
+        "sonnet-5-6"
+      ],
+      "scores": {
+        "architecture": 9.6,
+        "debugging": 9.9,
+        "implementation": 9.7,
+        "mechanical": 8.8,
+        "research": 8.3,
+        "review": 9.4
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 1.3724035608308605,
+      "price": {
+        "input": 2,
+        "output": 10
+      }
+    },
+    "command-a-plus": {
+      "names": [
+        "command-a-plus",
+        "command-a-plus-05-2026"
+      ],
+      "scores": {
+        "architecture": 0,
+        "debugging": 0.1,
+        "implementation": 1.7,
+        "mechanical": 7.7,
+        "research": 3.3,
+        "review": 0.3
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 0.5761271083386716,
+      "price": {
+        "input": 0.3,
+        "output": 1.5
+      }
+    },
+    "deepseek-v4-1-flash": {
+      "names": [
+        "deepseek-v4-1-flash",
+        "deepseek-v4-1-flash-20260910",
+        "deepseek-v4-1-flash-260910"
+      ],
+      "scores": {
+        "architecture": 5.5,
+        "debugging": 5.8,
+        "implementation": 6.3,
+        "mechanical": 8.3,
+        "research": 6.2,
+        "review": 5.6
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "high",
+        "mechanical": "medium",
+        "research": "high",
+        "review": "medium"
+      },
+      "cost": 0.09362065510503415,
+      "price": {
+        "input": 0.05,
+        "output": 0.24
+      }
+    },
+    "deepseek-v4-1-flash-1017": {
+      "names": [
+        "deepseek-v4-1-flash-1017",
+        "deepseek-v4-1-flash-20261017"
+      ],
+      "scores": {
+        "architecture": 6.2,
+        "debugging": 6.3,
+        "implementation": 6.8,
+        "mechanical": 8.4,
+        "research": 6.6,
+        "review": 6.2
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "medium",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 0.10082224395926755,
+      "price": {
+        "input": 0.04,
+        "output": 0.3
+      }
+    },
+    "deepseek-v4-1-flash-1214": {
+      "names": [
+        "databricks-deepseek-v4-1-flash-1214",
+        "deepseek-v4-1-flash-1214",
+        "deepseek-v4-1-flash-20261214",
+        "oathbreaker-deepseek-v4-1-flash-1214"
+      ],
+      "scores": {
+        "architecture": 7.7,
+        "debugging": 8,
+        "implementation": 8.1,
+        "mechanical": 8.6,
+        "research": 7.4,
+        "review": 7.6
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "medium",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 0.5041112197963376,
+      "price": {
+        "input": 0.3,
+        "output": 1.2
+      }
+    },
+    "deepseek-v4-flash": {
+      "names": [
+        "deepseek-v4-flash",
+        "deepseek-v4-flash-20260423",
+        "deepseek-v4-flash-260425"
+      ],
+      "scores": {
+        "architecture": 2.4,
+        "debugging": 2.4,
+        "implementation": 3.6,
+        "mechanical": 7.9,
+        "research": 4.6,
+        "review": 2.6
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 0.10802383281350093,
+      "price": {
+        "input": 0.09,
+        "output": 0.18
+      }
+    },
+    "deepseek-v4-flash-0731": {
+      "names": [
+        "deepseek-v4-flash-0731",
+        "deepseek-v4-flash-20260731"
+      ],
+      "scores": {
+        "architecture": 4.5,
+        "debugging": 4.7,
+        "implementation": 5.4,
+        "mechanical": 8.2,
+        "research": 5.8,
+        "review": 4.7
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 0.08641906625080074,
+      "price": {
+        "input": 0.06,
+        "output": 0.18
+      }
+    },
+    "deepseek-v4-pro": {
+      "names": [
+        "deepseek-v4-pro",
+        "deepseek-v4-pro-20260423",
+        "deepseek-v4-pro-260425"
+      ],
+      "scores": {
+        "architecture": 2.7,
+        "debugging": 2.8,
+        "implementation": 3.9,
+        "mechanical": 8,
+        "research": 4.8,
+        "review": 2.9
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 1.0026772161749156,
+      "price": {
+        "input": 0.89,
+        "output": 1.5069
+      }
+    },
+    "deepseek-v4-pro-0813": {
+      "names": [
+        "deepseek-v4-pro-0813",
+        "deepseek-v4-pro-20260813"
+      ],
+      "scores": {
+        "architecture": 4.9,
+        "debugging": 5.1,
+        "implementation": 5.8,
+        "mechanical": 8.3,
+        "research": 5.9,
+        "review": 5
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "high",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 1.9012194575176165,
+      "price": {
+        "input": 1.32,
+        "output": 3.96
+      }
+    },
+    "ergo-1-0": {
+      "names": [
+        "amazon-ergo-1-0",
+        "ergo-1-0",
+        "ergo-1-0-20261201"
+      ],
+      "scores": {
+        "architecture": 6.7,
+        "debugging": 7,
+        "implementation": 7.3,
+        "mechanical": 8.5,
+        "research": 6.9,
+        "review": 6.7
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 1.4403177708466792,
+      "price": {
+        "input": 1,
+        "output": 3
+      }
+    },
+    "ernie-5-5-flash-preview": {
+      "names": [
+        "ernie-5-5-flash-preview",
+        "ernie-5-5-flash-preview-20261110"
+      ],
+      "scores": {
+        "architecture": 5.8,
+        "debugging": 6,
+        "implementation": 6.5,
+        "mechanical": 8.4,
+        "research": 6.4,
+        "review": 5.9
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 0.4729043347613263,
+      "price": {
+        "input": 0.28,
+        "output": 1.13
+      }
+    },
+    "gemini-3-1-flash-lite": {
+      "names": [
+        "databricks-gemini-3-1-flash-lite",
+        "gemini-3-1-flash-lite",
+        "gemini-3-1-flash-lite-20260507"
+      ],
+      "scores": {
+        "architecture": 0,
+        "debugging": 0,
+        "implementation": 1,
+        "mechanical": 7.5,
+        "research": 3,
+        "review": 0
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "medium",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 0.5401191640675047,
+      "price": {
+        "input": 0.25,
+        "output": 1.5
+      }
+    },
+    "gemini-3-1-pro-preview": {
+      "names": [
+        "gemini-3-1-pro-preview",
+        "gemini-3-1-pro-preview-20260219"
+      ],
+      "scores": {
+        "architecture": 0.9,
+        "debugging": 1.1,
+        "implementation": 2.5,
+        "mechanical": 7.8,
+        "research": 3.8,
+        "review": 1.3
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "medium",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 1.2700665376336304,
+      "price": {
+        "input": 2,
+        "output": 12
+      }
+    },
+    "gemini-3-5-flash": {
+      "names": [
+        "databricks-gemini-3-5-flash",
+        "gemini-3-5-flash",
+        "gemini-3-5-flash-20260519"
+      ],
+      "scores": {
+        "architecture": 3.4,
+        "debugging": 3.5,
+        "implementation": 4.5,
+        "mechanical": 8.1,
+        "research": 5.1,
+        "review": 3.6
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "low"
+      },
+      "cost": 7.047531045547477,
+      "price": {
+        "input": 1.5,
+        "output": 9
+      }
+    },
+    "gemini-3-5-flash-lite": {
+      "names": [
+        "databricks-gemini-3-5-flash-lite",
+        "gemini-3-5-flash-lite",
+        "gemini-3-5-flash-lite-20260721"
+      ],
+      "scores": {
+        "architecture": 2.6,
+        "debugging": 2.7,
+        "implementation": 3.8,
+        "mechanical": 8,
+        "research": 4.7,
+        "review": 2.8
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 0.8161800701464514,
+      "price": {
+        "input": 0.3,
+        "output": 2.5
+      }
+    },
+    "gemini-3-6-flash": {
+      "names": [
+        "gemini-3-6-flash",
+        "gemini-3-6-flash-20260721"
+      ],
+      "scores": {
+        "architecture": 4.3,
+        "debugging": 4.4,
+        "implementation": 5.2,
+        "mechanical": 8.2,
+        "research": 5.6,
+        "review": 4.4
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "low"
+      },
+      "cost": 2.6184701692741297,
+      "price": {
+        "input": 0.75,
+        "output": 3.75
+      }
+    },
+    "gemini-3-7-flash": {
+      "names": [
+        "gemini-3-7-flash",
+        "gemini-3-7-flash-20260813"
+      ],
+      "scores": {
+        "architecture": 5.8,
+        "debugging": 6,
+        "implementation": 6.5,
+        "mechanical": 8.4,
+        "research": 6.4,
+        "review": 5.8
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 1.943958762780845,
+      "price": {
+        "input": 0.75,
+        "output": 3.75
+      }
+    },
+    "gemini-3.8-flash": {
+      "names": [
+        "databricks-gemini-3-8-flash",
+        "gemini-3-8-flash",
+        "gemini-3-8-flash-20260902"
+      ],
+      "scores": {
+        "architecture": 5.9,
+        "debugging": 6.3,
+        "implementation": 6.5,
+        "mechanical": 8.4,
+        "research": 6.6,
+        "review": 6.1
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 1.9206038579815488,
+      "price": {
+        "input": 0.825,
+        "output": 4.125
+      }
+    },
+    "gemini-4-argon": {
+      "names": [
+        "databricks-gemini-4-argon",
+        "gemini-4-argon",
+        "gemini-4-argon-20261013"
+      ],
+      "scores": {
+        "architecture": 8.1,
+        "debugging": 8.5,
+        "implementation": 8.7,
+        "mechanical": 9,
+        "research": 7.7,
+        "review": 8.2
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "high",
+        "research": "high",
+        "review": "medium"
+      },
+      "cost": 2.267263069611406,
+      "price": {
+        "input": 4,
+        "output": 20
+      }
+    },
+    "gemini-4-carbon": {
+      "names": [
+        "gemini-4-carbon",
+        "gemini-4-carbon-20261110"
+      ],
+      "scores": {
+        "architecture": 9.3,
+        "debugging": 9.5,
+        "implementation": 9.2,
+        "mechanical": 8.8,
+        "research": 8.3,
+        "review": 9.3
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 5.526706231454006,
+      "price": {
+        "input": 4,
+        "output": 20
+      }
+    },
+    "gemini-4-hydrogen": {
+      "names": [
+        "gemini-4-hydrogen",
+        "gemini-4-hydrogen-20261112"
+      ],
+      "scores": {
+        "architecture": 8.4,
+        "debugging": 8.6,
+        "implementation": 8.6,
+        "mechanical": 8.7,
+        "research": 7.7,
+        "review": 8.2
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 3.099621483229888,
+      "price": {
+        "input": 1.5,
+        "output": 7.5
+      }
+    },
+    "gemini-4-neon": {
+      "names": [
+        "gemini-4-neon",
+        "gemini-4-neon-20261118"
+      ],
+      "scores": {
+        "architecture": 9.6,
+        "debugging": 9.9,
+        "implementation": 9.9,
+        "mechanical": 9.1,
+        "research": 8.4,
+        "review": 9.4
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 4.7626112759643915,
+      "price": {
+        "input": 3,
+        "output": 15
+      }
+    },
+    "gemini-helium": {
+      "names": [
+        "gemini-helium",
+        "gemini-helium-20261218"
+      ],
+      "scores": {
+        "architecture": 8,
+        "debugging": 8.4,
+        "implementation": 8.4,
+        "mechanical": 8.7,
+        "research": 7.5,
+        "review": 7.9
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 3.6786344908769864,
+      "price": {
+        "input": 1.5,
+        "output": 7.5
+      }
+    },
+    "gemma-4-31b-it": {
+      "names": [
+        "gemma-4-31b-it",
+        "gemma-4-31b-it-20260402",
+        "google-gemma-4-31b-it"
+      ],
+      "scores": {
+        "architecture": 1.2,
+        "debugging": 1.2,
+        "implementation": 2.6,
+        "mechanical": 7.8,
+        "research": 4,
+        "review": 1.5
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "low"
+      },
+      "cost": 0.09314054918141858,
+      "price": {
+        "input": 0.083,
+        "output": 0.139
+      }
+    },
+    "glm-5": {
+      "names": [
+        "glm-5",
+        "glm-5-20260211"
+      ],
+      "scores": {
+        "architecture": 2.3,
+        "debugging": 2.3,
+        "implementation": 3.5,
+        "mechanical": 7.9,
+        "research": 4.5,
+        "review": 2.5
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "low"
+      },
+      "cost": 0.8929970179249409,
+      "price": {
+        "input": 0.6,
+        "output": 1.92
+      }
+    },
+    "glm-5-1": {
+      "names": [
+        "glm-5-1",
+        "glm-5-1-20260406"
+      ],
+      "scores": {
+        "architecture": 3.8,
+        "debugging": 3.9,
+        "implementation": 4.8,
+        "mechanical": 8.1,
+        "research": 5.3,
+        "review": 3.9
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 2.892638189783747,
+      "price": {
+        "input": 1.95,
+        "output": 6.2
+      }
+    },
+    "glm-5-2": {
+      "names": [
+        "glm-5-2",
+        "glm-5-2-20260616"
+      ],
+      "scores": {
+        "architecture": 3.8,
+        "debugging": 3.9,
+        "implementation": 4.9,
+        "mechanical": 8.1,
+        "research": 5.4,
+        "review": 4
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "low"
+      },
+      "cost": 1.680174924113583,
+      "price": {
+        "input": 0.065,
+        "output": 5.2
+      }
+    },
+    "glm-5-3": {
+      "names": [
+        "glm-5-3",
+        "glm-5-3-20260816"
+      ],
+      "scores": {
+        "architecture": 6.2,
+        "debugging": 6.4,
+        "implementation": 6.8,
+        "mechanical": 8.4,
+        "research": 6.6,
+        "review": 6.2
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 5.449610201221286,
+      "price": {
+        "input": 0.0774,
+        "output": 1.554
+      }
+    },
+    "glm-5-3-flash": {
+      "names": [
+        "glm-5-3-flash",
+        "glm-5-3-flash-20260826"
+      ],
+      "scores": {
+        "architecture": 5.6,
+        "debugging": 5.8,
+        "implementation": 6.3,
+        "mechanical": 8.4,
+        "research": 6.3,
+        "review": 5.6
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "medium",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 0.6577206556948229,
+      "price": {
+        "input": 0.075,
+        "output": 0.25
+      }
+    },
+    "glm-5-4": {
+      "names": [
+        "glm-5-4",
+        "glm-5-4-20261202"
+      ],
+      "scores": {
+        "architecture": 7,
+        "debugging": 7.3,
+        "implementation": 7.5,
+        "mechanical": 8.5,
+        "research": 7,
+        "review": 7
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 2.0644554715469066,
+      "price": {
+        "input": 1.4,
+        "output": 4.4
+      }
+    },
+    "gpt-5-2-codex": {
+      "names": [
+        "gpt-5-2-codex",
+        "gpt-5-2-codex-20260114"
+      ],
+      "scores": {
+        "architecture": 0.9,
+        "debugging": 1.2,
+        "implementation": 2.5,
+        "mechanical": 7.8,
+        "research": 3.8,
+        "review": 1.3
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "medium",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 4.621019514799762,
+      "price": {
+        "input": 1.75,
+        "output": 14
+      }
+    },
+    "gpt-5-3-codex": {
+      "names": [
+        "databricks-gpt-5-3-codex",
+        "gpt-5-3-codex",
+        "gpt-5-3-codex-20260224",
+        "openai-gpt-5-3-codex"
+      ],
+      "scores": {
+        "architecture": 1.5,
+        "debugging": 1.8,
+        "implementation": 3,
+        "mechanical": 7.9,
+        "research": 4.2,
+        "review": 1.9
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "medium",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 4.621019514799762,
+      "price": {
+        "input": 1.75,
+        "output": 14
+      }
+    },
+    "gpt-5-4": {
+      "names": [
+        "databricks-gpt-5-4",
+        "gpt-5-4",
+        "gpt-5-4-20260305",
+        "openai-gpt-5-4"
+      ],
+      "scores": {
+        "architecture": 4.8,
+        "debugging": 5,
+        "implementation": 5.7,
+        "mechanical": 8.2,
+        "research": 5.9,
+        "review": 4.9
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "low"
+      },
+      "cost": 8.416136522836723,
+      "price": {
+        "input": 2.5,
+        "output": 15
+      }
+    },
+    "gpt-5-4-mini": {
+      "names": [
+        "databricks-gpt-5-4-mini",
+        "gpt-5-4-mini",
+        "gpt-5-4-mini-20260317",
+        "openai-gpt-5-4-mini"
+      ],
+      "scores": {
+        "architecture": 3.8,
+        "debugging": 4,
+        "implementation": 4.8,
+        "mechanical": 8.1,
+        "research": 5.3,
+        "review": 4
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 1.620357492202514,
+      "price": {
+        "input": 0.75,
+        "output": 4.5
+      }
+    },
+    "gpt-5-4-nano": {
+      "names": [
+        "databricks-gpt-5-4-nano",
+        "gpt-5-4-nano",
+        "gpt-5-4-nano-20260317",
+        "openai-gpt-5-4-nano"
+      ],
+      "scores": {
+        "architecture": 4,
+        "debugging": 4.2,
+        "implementation": 5,
+        "mechanical": 8.2,
+        "research": 5.4,
+        "review": 4.2
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 0.4440979793443927,
+      "price": {
+        "input": 0.2,
+        "output": 1.25
+      }
+    },
+    "gpt-5-4-pro": {
+      "names": [
+        "gpt-5-4-pro",
+        "gpt-5-4-pro-20260305",
+        "openai-gpt-5-4-pro"
+      ],
+      "scores": {
+        "architecture": 6,
+        "debugging": 6.2,
+        "implementation": 6.7,
+        "mechanical": 8.4,
+        "research": 6.5,
+        "review": 6
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 64.81429968810056,
+      "price": {
+        "input": 30,
+        "output": 180
+      }
+    },
+    "gpt-5-5": {
+      "names": [
+        "databricks-gpt-5-5",
+        "gpt-5-5",
+        "gpt-5-5-20260423",
+        "openai-gpt-5-5"
+      ],
+      "scores": {
+        "architecture": 5,
+        "debugging": 5.2,
+        "implementation": 5.8,
+        "mechanical": 8.3,
+        "research": 6,
+        "review": 5.1
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "low"
+      },
+      "cost": 2.6391368568051785,
+      "price": {
+        "input": 5,
+        "output": 30
+      }
+    },
+    "gpt-5-5-pro": {
+      "names": [
+        "databricks-gpt-5-5-pro",
+        "gpt-5-5-pro",
+        "gpt-5-5-pro-20260423"
+      ],
+      "scores": {
+        "architecture": 6.3,
+        "debugging": 6.5,
+        "implementation": 6.9,
+        "mechanical": 8.4,
+        "research": 6.7,
+        "review": 6.3
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 64.81429968810056,
+      "price": {
+        "input": 30,
+        "output": 180
+      }
+    },
+    "gpt-5-6-sol": {
+      "names": [
+        "databricks-gpt-5-6-sol",
+        "gpt-5-6-sol",
+        "gpt-5-6-sol-20260709",
+        "openai-gpt-5-6-sol"
+      ],
+      "scores": {
+        "architecture": 6.3,
+        "debugging": 6.5,
+        "implementation": 6.9,
+        "mechanical": 8.4,
+        "research": 6.6,
+        "review": 6.3
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 1.7873932958908354,
+      "price": {
+        "input": 5.5,
+        "output": 33
+      }
+    },
+    "gpt-5-6-terra": {
+      "names": [
+        "databricks-gpt-5-6-terra",
+        "gpt-5-6-terra",
+        "gpt-5-6-terra-20260709",
+        "openai-gpt-5-6-terra"
+      ],
+      "scores": {
+        "architecture": 4.8,
+        "debugging": 4.9,
+        "implementation": 5.6,
+        "mechanical": 8.2,
+        "research": 5.8,
+        "review": 4.8
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 0.5598701416233323,
+      "price": {
+        "input": 2,
+        "output": 12
+      }
+    },
+    "gpt-5.6-luna": {
+      "names": [
+        "databricks-gpt-5-6-luna",
+        "gpt-5-6-luna",
+        "gpt-5-6-luna-20260709",
+        "openai-gpt-5-6-luna"
+      ],
+      "scores": {
+        "architecture": 4.3,
+        "debugging": 4.4,
+        "implementation": 5.2,
+        "mechanical": 8.2,
+        "research": 5.6,
+        "review": 4.3
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "low"
+      },
+      "cost": 0.2040816326530612,
+      "price": {
+        "input": 0.2,
+        "output": 1.2
+      }
+    },
+    "gpt-6-astra": {
+      "names": [
+        "databricks-gpt-6-astra",
+        "gpt-6-astra",
+        "gpt-6-astra-20260903",
+        "openai-gpt-6-astra"
+      ],
+      "scores": {
+        "architecture": 8.6,
+        "debugging": 8.9,
+        "implementation": 9,
+        "mechanical": 8.7,
+        "research": 7.8,
+        "review": 8.3
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "high",
+        "research": "high",
+        "review": "medium"
+      },
+      "cost": 14.716149509830156,
+      "price": {
+        "input": 10,
+        "output": 50
+      }
+    },
+    "gpt-6-luna": {
+      "names": [
+        "databricks-gpt-6-luna",
+        "gpt-6-luna",
+        "gpt-6-luna-20260922",
+        "openai-gpt-6-luna"
+      ],
+      "scores": {
+        "architecture": 4.1,
+        "debugging": 4.2,
+        "implementation": 5.2,
+        "mechanical": 8.1,
+        "research": 5.4,
+        "review": 4.1
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 0.37741123846798996,
+      "price": {
+        "input": 0.1,
+        "output": 0.5
+      }
+    },
+    "gpt-6-sol": {
+      "names": [
+        "databricks-gpt-6-sol",
+        "gpt-6-sol",
+        "gpt-6-sol-20260922",
+        "openai-gpt-6-sol"
+      ],
+      "scores": {
+        "architecture": 7,
+        "debugging": 7.3,
+        "implementation": 7.5,
+        "mechanical": 8.5,
+        "research": 7.1,
+        "review": 7
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 7.369303885937936,
+      "price": {
+        "input": 2,
+        "output": 10
+      }
+    },
+    "gpt-6.1-sol": {
+      "names": [
+        "databricks-gpt-6-1-sol",
+        "gpt-6-1-sol",
+        "gpt-6-1-sol-20260929",
+        "openai-gpt-6-1-sol"
+      ],
+      "scores": {
+        "architecture": 8.5,
+        "debugging": 8.6,
+        "implementation": 8.6,
+        "mechanical": 8.7,
+        "research": 7.8,
+        "review": 8.4
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "medium"
+      },
+      "cost": 1.7416829745596867,
+      "price": {
+        "input": 2,
+        "output": 10
+      }
+    },
+    "gpt-6.1-terra": {
+      "names": [
+        "databricks-gpt-6-1-terra",
+        "gpt-6-1-terra",
+        "gpt-6-1-terra-20261026",
+        "openai-gpt-6-1-terra"
+      ],
+      "scores": {
+        "architecture": 8,
+        "debugging": 8.1,
+        "implementation": 8.2,
+        "mechanical": 8.6,
+        "research": 7.5,
+        "review": 7.8
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 1.677383282079955,
+      "price": {
+        "input": 1,
+        "output": 5
+      }
+    },
+    "gpt-6.2-astra": {
+      "names": [
+        "gpt-6-2-astra",
+        "gpt-6-2-astra-20261117",
+        "openai-gpt-6-2-astra"
+      ],
+      "scores": {
+        "architecture": 9,
+        "debugging": 9.4,
+        "implementation": 9.2,
+        "mechanical": 8.8,
+        "research": 8,
+        "review": 8.8
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 6.39031094873483,
+      "price": {
+        "input": 8,
+        "output": 40
+      }
+    },
+    "gpt-6.2-sol": {
+      "names": [
+        "gpt-6-2-sol",
+        "gpt-6-2-sol-20261117",
+        "openai-gpt-6-2-sol"
+      ],
+      "scores": {
+        "architecture": 8.4,
+        "debugging": 8.6,
+        "implementation": 8.8,
+        "mechanical": 8.7,
+        "research": 7.7,
+        "review": 8.2
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 1.2648284175299813,
+      "price": {
+        "input": 2,
+        "output": 10
+      }
+    },
+    "gpt-6.3-astra": {
+      "names": [
+        "gpt-6-3-astra",
+        "gpt-6-3-astra-20261211",
+        "openai-gpt-6-3-astra"
+      ],
+      "scores": {
+        "architecture": 9.8,
+        "debugging": 10,
+        "implementation": 10,
+        "mechanical": 8.9,
+        "research": 8.4,
+        "review": 9.5
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "high",
+        "research": "high",
+        "review": "medium"
+      },
+      "cost": 5.604117654994364,
+      "price": {
+        "input": 8,
+        "output": 40
+      }
+    },
+    "grok-4-20": {
+      "names": [
+        "grok-4-20",
+        "grok-4-20-20260309"
+      ],
+      "scores": {
+        "architecture": 1.6,
+        "debugging": 1.6,
+        "implementation": 3,
+        "mechanical": 7.8,
+        "research": 4.2,
+        "review": 1.9
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "medium",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 1.5003310112986241,
+      "price": {
+        "input": 1.25,
+        "output": 2.5
+      }
+    },
+    "grok-4-3": {
+      "names": [
+        "grok-4-3",
+        "grok-4-3-20260430"
+      ],
+      "scores": {
+        "architecture": 0.8,
+        "debugging": 1.1,
+        "implementation": 2.4,
+        "mechanical": 7.8,
+        "research": 3.8,
+        "review": 1.2
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 1.5003310112986241,
+      "price": {
+        "input": 1.25,
+        "output": 2.5
+      }
+    },
+    "grok-4-5": {
+      "names": [
+        "grok-4-5",
+        "grok-4-5-20260708"
+      ],
+      "scores": {
+        "architecture": 4.9,
+        "debugging": 5,
+        "implementation": 5.7,
+        "mechanical": 8.3,
+        "research": 5.9,
+        "review": 4.9
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 1.4314427518897879,
+      "price": {
+        "input": 2,
+        "output": 6
+      }
+    },
+    "grok-4-6": {
+      "names": [
+        "grok-4-6",
+        "grok-4-6-20260810"
+      ],
+      "scores": {
+        "architecture": 5.9,
+        "debugging": 6.2,
+        "implementation": 6.6,
+        "mechanical": 8.4,
+        "research": 6.5,
+        "review": 6
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 3.310733152590143,
+      "price": {
+        "input": 2,
+        "output": 6
+      }
+    },
+    "grok-4.7": {
+      "names": [
+        "grok-4-7",
+        "grok-4-7-20260916"
+      ],
+      "scores": {
+        "architecture": 6.8,
+        "debugging": 6.7,
+        "implementation": 7,
+        "mechanical": 8.5,
+        "research": 7,
+        "review": 6.9
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 17.74189962600736,
+      "price": {
+        "input": 2,
+        "output": 6
+      }
+    },
+    "hy4": {
+      "names": [
+        "hy4",
+        "hy4-20261104"
+      ],
+      "scores": {
+        "architecture": 6.6,
+        "debugging": 6.7,
+        "implementation": 7.1,
+        "mechanical": 8.5,
+        "research": 6.8,
+        "review": 6.5
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 0.6004924839621613,
+      "price": {
+        "input": 0.417,
+        "output": 1.2505
+      }
+    },
+    "hy4-flash": {
+      "names": [
+        "hy4-flash",
+        "hy4-flash-20261116"
+      ],
+      "scores": {
+        "architecture": 4.8,
+        "debugging": 5,
+        "implementation": 5.7,
+        "mechanical": 8.3,
+        "research": 5.9,
+        "review": 4.9
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 0.08401853663272296,
+      "price": {
+        "input": 0.05,
+        "output": 0.2
+      }
+    },
+    "inkling": {
+      "names": [
+        "inkling",
+        "inkling-20260715"
+      ],
+      "scores": {
+        "architecture": 1.7,
+        "debugging": 1.7,
+        "implementation": 3.1,
+        "mechanical": 7.9,
+        "research": 4.3,
+        "review": 2
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 2.0644554715469066,
+      "price": {
+        "input": 1.2,
+        "output": 5
+      }
+    },
+    "inkling-2-mini": {
+      "names": [
+        "inkling-2-mini",
+        "inkling-2-mini-20261120"
+      ],
+      "scores": {
+        "architecture": 4.1,
+        "debugging": 4.3,
+        "implementation": 5.1,
+        "mechanical": 8.2,
+        "research": 5.5,
+        "review": 4.3
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 0.04158917563319786,
+      "price": {
+        "input": 0.02475,
+        "output": 0.099
+      }
+    },
+    "inkling-2-small": {
+      "names": [
+        "inkling-2-small",
+        "inkling-2-small-20261107"
+      ],
+      "scores": {
+        "architecture": 5.8,
+        "debugging": 6,
+        "implementation": 6.5,
+        "mechanical": 8.4,
+        "research": 6.4,
+        "review": 5.8
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 0.4969096309421044,
+      "price": {
+        "input": 0.19,
+        "output": 1.5
+      }
+    },
+    "kimi-k2-5": {
+      "names": [
+        "kimi-k2-5",
+        "kimi-k2-5-0127"
+      ],
+      "scores": {
+        "architecture": 2.2,
+        "debugging": 2.2,
+        "implementation": 3.4,
+        "mechanical": 7.9,
+        "research": 4.5,
+        "review": 2.4
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "low"
+      },
+      "cost": 1.1522542166773433,
+      "price": {
+        "input": 0.6,
+        "output": 3
+      }
+    },
+    "kimi-k2-6": {
+      "names": [
+        "kimi-k2-6",
+        "kimi-k2-6-20260420"
+      ],
+      "scores": {
+        "architecture": 3.8,
+        "debugging": 3.9,
+        "implementation": 4.8,
+        "mechanical": 8.1,
+        "research": 5.3,
+        "review": 4
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 1.2866838752897,
+      "price": {
+        "input": 0.65,
+        "output": 3.41
+      }
+    },
+    "kimi-k2-7-code": {
+      "names": [
+        "kimi-k2-7-code",
+        "kimi-k2-7-code-20260612"
+      ],
+      "scores": {
+        "architecture": 2.9,
+        "debugging": 3,
+        "implementation": 4.1,
+        "mechanical": 8,
+        "research": 4.9,
+        "review": 3.1
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "low"
+      },
+      "cost": 1.2938854641439335,
+      "price": {
+        "input": 0.63,
+        "output": 3.5
+      }
+    },
+    "kimi-k3": {
+      "names": [
+        "databricks-kimi-k3",
+        "kimi-k3",
+        "kimi-k3-20260715"
+      ],
+      "scores": {
+        "architecture": 6.4,
+        "debugging": 6.6,
+        "implementation": 7,
+        "mechanical": 8.5,
+        "research": 6.7,
+        "review": 6.4
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "high",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 6.3520976858489115,
+      "price": {
+        "input": 0.192,
+        "output": 15.9
+      }
+    },
+    "kimi-k3-1-pro": {
+      "names": [
+        "databricks-kimi-k3-1-pro",
+        "kimi-k3-1-pro",
+        "kimi-k3-1-pro-20261023",
+        "kimi-k3-1-pro-261024",
+        "oathbreaker-kimi-k3-1-pro"
+      ],
+      "scores": {
+        "architecture": 7.9,
+        "debugging": 8.2,
+        "implementation": 8.3,
+        "mechanical": 8.6,
+        "research": 7.5,
+        "review": 7.8
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "medium",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 2.136471360089241,
+      "price": {
+        "input": 0.3,
+        "output": 8
+      }
+    },
+    "kimi-k3-2-flash": {
+      "names": [
+        "kimi-k3-2-flash",
+        "kimi-k3-2-flash-20261221",
+        "kimi-k3-2-flash-261221"
+      ],
+      "scores": {
+        "architecture": 8.3,
+        "debugging": 8.4,
+        "implementation": 8.5,
+        "mechanical": 8.7,
+        "research": 7.7,
+        "review": 8.1
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 0.5041112197963376,
+      "price": {
+        "input": 0.3,
+        "output": 1.2
+      }
+    },
+    "ling-3-2-flash": {
+      "names": [
+        "ling-3-2-flash",
+        "ling-3-2-flash-20261113"
+      ],
+      "scores": {
+        "architecture": 6.2,
+        "debugging": 6.4,
+        "implementation": 6.8,
+        "mechanical": 8.4,
+        "research": 6.6,
+        "review": 6.2
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 0.43209533125400373,
+      "price": {
+        "input": 0.3,
+        "output": 0.9
+      }
+    },
+    "mimo-v2-6-pro": {
+      "names": [
+        "mimo-v2-6-pro",
+        "mimo-v2-6-pro-20260921"
+      ],
+      "scores": {
+        "architecture": 5.7,
+        "debugging": 5.9,
+        "implementation": 6.4,
+        "mechanical": 8.4,
+        "research": 6.3,
+        "review": 5.8
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "medium",
+        "implementation": "high",
+        "mechanical": "medium",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 0.5221151919319211,
+      "price": {
+        "input": 0.435,
+        "output": 0.87
+      }
+    },
+    "minimax-m2-5": {
+      "names": [
+        "minimax-m2-5",
+        "minimax-m2-5-20260211"
+      ],
+      "scores": {
+        "architecture": 1.3,
+        "debugging": 1.3,
+        "implementation": 2.8,
+        "mechanical": 7.8,
+        "research": 4,
+        "review": 1.6
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "low"
+      },
+      "cost": 0.5041112197963376,
+      "price": {
+        "input": 0.3,
+        "output": 1.2
+      }
+    },
+    "minimax-m2-7": {
+      "names": [
+        "minimax-m2-7",
+        "minimax-m2-7-20260318"
+      ],
+      "scores": {
+        "architecture": 1.3,
+        "debugging": 1.6,
+        "implementation": 2.9,
+        "mechanical": 7.8,
+        "research": 4.1,
+        "review": 1.7
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "low"
+      },
+      "cost": 0.8641906625080075,
+      "price": {
+        "input": 0.6,
+        "output": 1.8
+      }
+    },
+    "minimax-m3": {
+      "names": [
+        "minimax-m3",
+        "minimax-m3-20260531"
+      ],
+      "scores": {
+        "architecture": 2.9,
+        "debugging": 3,
+        "implementation": 4.1,
+        "mechanical": 8,
+        "research": 4.9,
+        "review": 3.1
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 0.5041112197963376,
+      "price": {
+        "input": 0.3,
+        "output": 1.2
+      }
+    },
+    "minimax-m4": {
+      "names": [
+        "minimax-m4",
+        "minimax-m4-20261203"
+      ],
+      "scores": {
+        "architecture": 8.1,
+        "debugging": 8.3,
+        "implementation": 8.4,
+        "mechanical": 8.6,
+        "research": 7.6,
+        "review": 8
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 1.3202912899427892,
+      "price": {
+        "input": 0.8,
+        "output": 3.1
+      }
+    },
+    "mistral-5-flash": {
+      "names": [
+        "mistral-5-flash",
+        "mistral-5-flash-20261217"
+      ],
+      "scores": {
+        "architecture": 7.5,
+        "debugging": 7.7,
+        "implementation": 7.9,
+        "mechanical": 8.6,
+        "research": 7.3,
+        "review": 7.4
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 0.11810605720942768,
+      "price": {
+        "input": 0.084,
+        "output": 0.24
+      }
+    },
+    "mistral-5-nano": {
+      "names": [
+        "mistral-5-nano",
+        "mistral-5-nano-20261217"
+      ],
+      "scores": {
+        "architecture": 6.9,
+        "debugging": 7.1,
+        "implementation": 7.4,
+        "mechanical": 8.5,
+        "research": 7,
+        "review": 6.9
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 0.05905302860471384,
+      "price": {
+        "input": 0.042,
+        "output": 0.12
+      }
+    },
+    "mistral-large-4-0": {
+      "names": [
+        "mistral-large-4-0",
+        "mistral-large-4-0-20261006"
+      ],
+      "scores": {
+        "architecture": 5.6,
+        "debugging": 5.9,
+        "implementation": 6.5,
+        "mechanical": 8.4,
+        "research": 6.3,
+        "review": 5.6
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "high",
+        "review": "medium"
+      },
+      "cost": 1.008222439592675,
+      "price": {
+        "input": 0.7,
+        "output": 2.1
+      }
+    },
+    "mistral-medium-3-5": {
+      "names": [
+        "mistral-medium-3-5",
+        "mistral-medium-3-5-20260430"
+      ],
+      "scores": {
+        "architecture": 3.1,
+        "debugging": 3.3,
+        "implementation": 4.3,
+        "mechanical": 8.1,
+        "research": 5,
+        "review": 3.3
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 2.8806355416933584,
+      "price": {
+        "input": 1.5,
+        "output": 7.5
+      }
+    },
+    "muse-ember": {
+      "names": [
+        "muse-ember",
+        "muse-ember-20261109"
+      ],
+      "scores": {
+        "architecture": 6.4,
+        "debugging": 6.7,
+        "implementation": 7,
+        "mechanical": 8.5,
+        "research": 6.7,
+        "review": 6.4
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "medium",
+        "implementation": "high",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 0.19204236944622388,
+      "price": {
+        "input": 0.1,
+        "output": 0.5
+      }
+    },
+    "muse-ember-1-1": {
+      "names": [
+        "muse-ember-1-1",
+        "muse-ember-1-1-20261208"
+      ],
+      "scores": {
+        "architecture": 7.3,
+        "debugging": 7.5,
+        "implementation": 7.7,
+        "mechanical": 8.6,
+        "research": 7.1,
+        "review": 7.2
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "medium",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 0.13442965861235673,
+      "price": {
+        "input": 0.07,
+        "output": 0.35
+      }
+    },
+    "muse-glimmer-1-5": {
+      "names": [
+        "muse-glimmer-1-5",
+        "muse-glimmer-1-5-20261218"
+      ],
+      "scores": {
+        "architecture": 6,
+        "debugging": 6.3,
+        "implementation": 6.7,
+        "mechanical": 8.4,
+        "research": 6.5,
+        "review": 6.1
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "medium",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 0.5041112197963376,
+      "price": {
+        "input": 0.3,
+        "output": 1.2
+      }
+    },
+    "muse-glimmer-30b": {
+      "names": [
+        "muse-glimmer-30b",
+        "muse-glimmer-30b-20260810"
+      ],
+      "scores": {
+        "architecture": 0,
+        "debugging": 0.1,
+        "implementation": 1.7,
+        "mechanical": 7.7,
+        "research": 3.3,
+        "review": 0.3
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 0.5041112197963376,
+      "price": {
+        "input": 0.3,
+        "output": 1.2
+      }
+    },
+    "muse-spark-1-1": {
+      "names": [
+        "muse-spark-1-1",
+        "muse-spark-1-1-20260709"
+      ],
+      "scores": {
+        "architecture": 4.7,
+        "debugging": 4.9,
+        "implementation": 5.6,
+        "mechanical": 8.2,
+        "research": 5.8,
+        "review": 4.8
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 3.515585576059947,
+      "price": {
+        "input": 1.25,
+        "output": 4.25
+      }
+    },
+    "muse-spark-1-2": {
+      "names": [
+        "muse-spark-1-2",
+        "muse-spark-1-2-20260805"
+      ],
+      "scores": {
+        "architecture": 4.7,
+        "debugging": 4.9,
+        "implementation": 5.6,
+        "mechanical": 8.2,
+        "research": 5.8,
+        "review": 4.8
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 5.502362792423047,
+      "price": {
+        "input": 1.25,
+        "output": 4.25
+      }
+    },
+    "muse-spark-1-3": {
+      "names": [
+        "muse-spark-1-3",
+        "muse-spark-1-3-20260902"
+      ],
+      "scores": {
+        "architecture": 6,
+        "debugging": 6.2,
+        "implementation": 6.6,
+        "mechanical": 8.4,
+        "research": 6.5,
+        "review": 6
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "medium",
+        "implementation": "high",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 1.9204236944622388,
+      "price": {
+        "input": 1.25,
+        "output": 4.25
+      }
+    },
+    "muse-spark-open": {
+      "names": [
+        "muse-spark-open",
+        "muse-spark-open-20261015"
+      ],
+      "scores": {
+        "architecture": 5.2,
+        "debugging": 5.4,
+        "implementation": 6,
+        "mechanical": 8.3,
+        "research": 6.1,
+        "review": 5.3
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 1.9204236944622388,
+      "price": {
+        "input": 1.25,
+        "output": 4.25
+      }
+    },
+    "muse-wonder": {
+      "names": [
+        "muse-wonder",
+        "muse-wonder-20261012"
+      ],
+      "scores": {
+        "architecture": 7.4,
+        "debugging": 7.6,
+        "implementation": 7.8,
+        "mechanical": 8.6,
+        "research": 7.2,
+        "review": 7.3
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "medium",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 7.681694777848955,
+      "price": {
+        "input": 4,
+        "output": 20
+      }
+    },
+    "nemotron-3-5-super-vl": {
+      "names": [
+        "nemotron-3-5-super-vl",
+        "nemotron-3-5-super-vl-20261015"
+      ],
+      "scores": {
+        "architecture": 2.7,
+        "debugging": 2.9,
+        "implementation": 4,
+        "mechanical": 8,
+        "research": 4.8,
+        "review": 3
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 0.22084872486315746,
+      "price": {
+        "input": 0.15,
+        "output": 0.47
+      }
+    },
+    "qwen3-5-27b": {
+      "names": [
+        "qwen3-5-27b",
+        "qwen3-5-27b-20260224"
+      ],
+      "scores": {
+        "architecture": 0.8,
+        "debugging": 1.1,
+        "implementation": 2.4,
+        "mechanical": 7.8,
+        "research": 3.8,
+        "review": 1.2
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 0.8113790109102959,
+      "price": {
+        "input": 0.26,
+        "output": 2.6
+      }
+    },
+    "qwen3-5-35b-a3b": {
+      "names": [
+        "qwen3-5-35b-a3b",
+        "qwen3-5-35b-a3b-20260224"
+      ],
+      "scores": {
+        "architecture": 3.6,
+        "debugging": 3.8,
+        "implementation": 4.7,
+        "mechanical": 8.1,
+        "research": 5.3,
+        "review": 3.8
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 0.3408752057670474,
+      "price": {
+        "input": 0.14,
+        "output": 1
+      }
+    },
+    "qwen3-5-397b-a17b": {
+      "names": [
+        "qwen3-5-397b-a17b",
+        "qwen3-5-397b-a17b-20260216"
+      ],
+      "scores": {
+        "architecture": 4.1,
+        "debugging": 4.3,
+        "implementation": 5.1,
+        "mechanical": 8.2,
+        "research": 5.5,
+        "review": 4.3
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 1.2242701052196772,
+      "price": {
+        "input": 0.5,
+        "output": 3.6
+      }
+    },
+    "qwen3-5-9b": {
+      "names": [
+        "qwen3-5-9b",
+        "qwen3-5-9b-20260310"
+      ],
+      "scores": {
+        "architecture": 0,
+        "debugging": 0,
+        "implementation": 0,
+        "mechanical": 7.4,
+        "research": 2.3,
+        "review": 0
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "medium",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 0.09122012548695634,
+      "price": {
+        "input": 0.085,
+        "output": 0.125
+      }
+    },
+    "qwen3-6-27b": {
+      "names": [
+        "qwen3-6-27b",
+        "qwen3-6-27b-20260422"
+      ],
+      "scores": {
+        "architecture": 4,
+        "debugging": 4.2,
+        "implementation": 5,
+        "mechanical": 8.2,
+        "research": 5.5,
+        "review": 4.2
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 1.0922409762253984,
+      "price": {
+        "input": 0.45,
+        "output": 3.2
+      }
+    },
+    "qwen3-6-35b-a3b": {
+      "names": [
+        "qwen3-6-35b-a3b",
+        "qwen3-6-35b-a3b-20260415"
+      ],
+      "scores": {
+        "architecture": 0,
+        "debugging": 0,
+        "implementation": 0.6,
+        "mechanical": 7.5,
+        "research": 2.6,
+        "review": 0
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "medium",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 0.3024667318778026,
+      "price": {
+        "input": 0.12,
+        "output": 0.9
+      }
+    },
+    "qwen3-6-plus": {
+      "names": [
+        "qwen3-6-plus",
+        "qwen3-6-plus-04-02"
+      ],
+      "scores": {
+        "architecture": 2.9,
+        "debugging": 3.1,
+        "implementation": 4.1,
+        "mechanical": 8,
+        "research": 4.9,
+        "review": 3.1
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 0.702154913287756,
+      "price": {
+        "input": 0.325,
+        "output": 1.95
+      }
+    },
+    "qwen3-7-flash": {
+      "names": [
+        "qwen3-7-flash",
+        "qwen3-7-flash-20260727"
+      ],
+      "scores": {
+        "architecture": 3.7,
+        "debugging": 3.9,
+        "implementation": 4.8,
+        "mechanical": 8.1,
+        "research": 5.3,
+        "review": 3.9
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 0.05281165159771157,
+      "price": {
+        "input": 0.03,
+        "output": 0.13
+      }
+    },
+    "qwen3-7-max": {
+      "names": [
+        "qwen3-7-max",
+        "qwen3-7-max-20260520"
+      ],
+      "scores": {
+        "architecture": 4,
+        "debugging": 4.1,
+        "implementation": 5,
+        "mechanical": 8.1,
+        "research": 5.5,
+        "review": 4.2
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 2.124468711998852,
+      "price": {
+        "input": 1.475,
+        "output": 4.425
+      }
+    },
+    "qwen3-7-plus": {
+      "names": [
+        "qwen3-7-plus",
+        "qwen3-7-plus-20260602"
+      ],
+      "scores": {
+        "architecture": 0.9,
+        "debugging": 0.9,
+        "implementation": 2.4,
+        "mechanical": 7.8,
+        "research": 3.8,
+        "review": 1.2
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 0.5377186344494269,
+      "price": {
+        "input": 0.32,
+        "output": 1.28
+      }
+    },
+    "qwen3-8-27b": {
+      "names": [
+        "qwen3-8-27b",
+        "qwen3-8-27b-20260814"
+      ],
+      "scores": {
+        "architecture": 5.5,
+        "debugging": 5.7,
+        "implementation": 6.3,
+        "mechanical": 8.3,
+        "research": 6.2,
+        "review": 5.6
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 0.513713338268649,
+      "price": {
+        "input": 0.06,
+        "output": 1.96
+      }
+    },
+    "qwen4-35b-a3b": {
+      "names": [
+        "qwen4-35b-a3b",
+        "qwen4-35b-a3b-20261203"
+      ],
+      "scores": {
+        "architecture": 5,
+        "debugging": 5.2,
+        "implementation": 5.8,
+        "mechanical": 8.3,
+        "research": 6,
+        "review": 5.1
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 0.12962859937620114,
+      "price": {
+        "input": 0.06,
+        "output": 0.36
+      }
+    },
+    "qwen4-max": {
+      "names": [
+        "qwen4-max",
+        "qwen4-max-20261115"
+      ],
+      "scores": {
+        "architecture": 7.3,
+        "debugging": 7.6,
+        "implementation": 7.7,
+        "mechanical": 8.6,
+        "research": 7.2,
+        "review": 7.2
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 2.052452823456518,
+      "price": {
+        "input": 1.425,
+        "output": 4.275
+      }
+    },
+    "solar-mini-4-5": {
+      "names": [
+        "solar-mini-4-5",
+        "solar-mini-4-5-20261125"
+      ],
+      "scores": {
+        "architecture": 5,
+        "debugging": 5.2,
+        "implementation": 5.9,
+        "mechanical": 8.3,
+        "research": 6,
+        "review": 5.1
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 0.05041112197963377,
+      "price": {
+        "input": 0.03,
+        "output": 0.12
+      }
+    },
+    "step-5": {
+      "names": [
+        "step-5",
+        "step-5-20261130"
+      ],
+      "scores": {
+        "architecture": 7.3,
+        "debugging": 7.4,
+        "implementation": 7.7,
+        "mechanical": 8.5,
+        "research": 7.2,
+        "review": 7.2
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "low",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 1.3683018823043451,
+      "price": {
+        "input": 1,
+        "output": 2.7
+      }
+    },
+    "subq-savant-1-5": {
+      "names": [
+        "subq-savant-1-5",
+        "subq-savant-1-5-20261221"
+      ],
+      "scores": {
+        "architecture": 7.9,
+        "debugging": 8.1,
+        "implementation": 8.3,
+        "mechanical": 8.6,
+        "research": 7.5,
+        "review": 7.8
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "high",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      },
+      "cost": 0.09602118472311194,
+      "price": {
+        "input": 0.05,
+        "output": 0.25
+      }
+    }
+  },
+  "routes": {
+    "antigravity-claude-sonnet-4-6": {
+      "scores": {
+        "architecture": 2.8,
+        "debugging": 2.8,
+        "implementation": 4,
+        "mechanical": 8,
+        "research": 4.8,
+        "review": 3
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "medium",
+        "research": "low",
+        "review": "low"
+      }
+    },
+    "claude-fable-5-2": {
+      "scores": {
+        "architecture": 10,
+        "debugging": 10,
+        "implementation": 10,
+        "mechanical": 8.9,
+        "research": 8.6,
+        "review": 9.7
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 17.05
+    },
+    "claude-haiku-5-5": {
+      "scores": {
+        "architecture": 5.2,
+        "debugging": 5.6,
+        "implementation": 6.3,
+        "mechanical": 8.3,
+        "research": 6,
+        "review": 5.1
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "high",
+        "research": "high",
+        "review": "medium"
+      },
+      "cost": 1.59
+    },
+    "claude-opus-5-5": {
+      "scores": {
+        "architecture": 9.5,
+        "debugging": 9.8,
+        "implementation": 9.7,
+        "mechanical": 8.8,
+        "research": 8.4,
+        "review": 9.3
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "medium",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      }
+    },
+    "claude-opus-5-6": {
+      "scores": {
+        "architecture": 10,
+        "debugging": 10,
+        "implementation": 10,
+        "mechanical": 8.9,
+        "research": 8.8,
+        "review": 10
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 1.9
+    },
+    "claude-sonnet-5-5": {
+      "scores": {
+        "architecture": 8.9,
+        "debugging": 9,
+        "implementation": 9,
+        "mechanical": 8.8,
+        "research": 8,
+        "review": 8.7
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "high",
+        "research": "high",
+        "review": "medium"
+      },
+      "cost": 3.23
+    },
+    "claude-sonnet-5-6": {
+      "scores": {
+        "architecture": 9.6,
+        "debugging": 9.9,
+        "implementation": 9.7,
+        "mechanical": 8.8,
+        "research": 8.3,
+        "review": 9.4
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 1.37
+    },
+    "copilot-gpt-6-luna": {
+      "scores": {
+        "architecture": 4.1,
+        "debugging": 4.2,
+        "implementation": 5.2,
+        "mechanical": 8.1,
+        "research": 5.4,
+        "review": 4.1
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      }
+    },
+    "copilot-gpt-6.1-sol": {
+      "scores": {
+        "architecture": 8.5,
+        "debugging": 8.6,
+        "implementation": 8.6,
+        "mechanical": 8.7,
+        "research": 7.8,
+        "review": 8.4
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "medium"
+      }
+    },
+    "devin-claude-opus-5-5": {
+      "scores": {
+        "architecture": 9.5,
+        "debugging": 9.8,
+        "implementation": 9.7,
+        "mechanical": 8.8,
+        "research": 8.4,
+        "review": 9.3
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "medium",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      }
+    },
+    "devin-claude-sonnet-5-5": {
+      "scores": {
+        "architecture": 8.9,
+        "debugging": 9,
+        "implementation": 9,
+        "mechanical": 8.8,
+        "research": 8,
+        "review": 8.7
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "high",
+        "research": "high",
+        "review": "medium"
+      }
+    },
+    "devin-gpt-6.2-sol": {
+      "scores": {
+        "architecture": 8.4,
+        "debugging": 8.6,
+        "implementation": 8.8,
+        "mechanical": 8.7,
+        "research": 7.7,
+        "review": 8.2
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      }
+    },
+    "gemini-3.8-flash": {
+      "scores": {
+        "architecture": 5.9,
+        "debugging": 6.3,
+        "implementation": 6.5,
+        "mechanical": 8.4,
+        "research": 6.6,
+        "review": 6.1
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      }
+    },
+    "gemini-4-argon": {
+      "scores": {
+        "architecture": 8.1,
+        "debugging": 8.5,
+        "implementation": 8.7,
+        "mechanical": 9,
+        "research": 7.7,
+        "review": 8.2
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "high",
+        "research": "high",
+        "review": "medium"
+      }
+    },
+    "gemini-4-carbon": {
+      "scores": {
+        "architecture": 9.3,
+        "debugging": 9.5,
+        "implementation": 9.2,
+        "mechanical": 8.8,
+        "research": 8.3,
+        "review": 9.3
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 9.55
+    },
+    "gemini-4-hydrogen": {
+      "scores": {
+        "architecture": 8.4,
+        "debugging": 8.6,
+        "implementation": 8.6,
+        "mechanical": 8.7,
+        "research": 7.7,
+        "review": 8.2
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 1.38
+    },
+    "gemini-4-neon": {
+      "scores": {
+        "architecture": 9.6,
+        "debugging": 9.9,
+        "implementation": 9.9,
+        "mechanical": 9.1,
+        "research": 8.4,
+        "review": 9.4
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 3.26
+    },
+    "gemini-helium": {
+      "scores": {
+        "architecture": 8,
+        "debugging": 8.4,
+        "implementation": 8.4,
+        "mechanical": 8.7,
+        "research": 7.5,
+        "review": 7.9
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 0.99
+    },
+    "gemini-media-3.8-flash": {
+      "scores": {
+        "architecture": 5.9,
+        "debugging": 6.3,
+        "implementation": 6.5,
+        "mechanical": 8.4,
+        "research": 6.6,
+        "review": 6.1
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      }
+    },
+    "gpt-5.6-luna": {
+      "scores": {
+        "architecture": 4.3,
+        "debugging": 4.4,
+        "implementation": 5.2,
+        "mechanical": 8.2,
+        "research": 5.6,
+        "review": 4.3
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "low"
+      }
+    },
+    "gpt-6-astra": {
+      "scores": {
+        "architecture": 8.6,
+        "debugging": 8.9,
+        "implementation": 9,
+        "mechanical": 8.7,
+        "research": 7.8,
+        "review": 8.3
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "high",
+        "research": "high",
+        "review": "medium"
+      },
+      "cost": 28.14
+    },
+    "gpt-6-luna": {
+      "scores": {
+        "architecture": 4.1,
+        "debugging": 4.2,
+        "implementation": 5.2,
+        "mechanical": 8.1,
+        "research": 5.4,
+        "review": 4.1
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 0.55
+    },
+    "gpt-6-sol": {
+      "scores": {
+        "architecture": 7,
+        "debugging": 7.3,
+        "implementation": 7.5,
+        "mechanical": 8.5,
+        "research": 7.1,
+        "review": 7
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      }
+    },
+    "gpt-6.1-sol": {
+      "scores": {
+        "architecture": 8.5,
+        "debugging": 8.6,
+        "implementation": 8.6,
+        "mechanical": 8.7,
+        "research": 7.8,
+        "review": 8.4
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "medium"
+      },
+      "cost": 3.74
+    },
+    "gpt-6.1-terra": {
+      "scores": {
+        "architecture": 8,
+        "debugging": 8.1,
+        "implementation": 8.2,
+        "mechanical": 8.6,
+        "research": 7.5,
+        "review": 7.8
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 5.7
+    },
+    "gpt-6.2-astra": {
+      "scores": {
+        "architecture": 9,
+        "debugging": 9.4,
+        "implementation": 9.2,
+        "mechanical": 8.8,
+        "research": 8,
+        "review": 8.8
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 16.88
+    },
+    "gpt-6.2-sol": {
+      "scores": {
+        "architecture": 8.4,
+        "debugging": 8.6,
+        "implementation": 8.8,
+        "mechanical": 8.7,
+        "research": 7.7,
+        "review": 8.2
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      }
+    },
+    "gpt-6.3-astra": {
+      "scores": {
+        "architecture": 9.8,
+        "debugging": 10,
+        "implementation": 10,
+        "mechanical": 8.9,
+        "research": 8.4,
+        "review": 9.5
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "high",
+        "research": "high",
+        "review": "medium"
+      },
+      "cost": 8.08
+    },
+    "grok-4.6": {
+      "scores": {
+        "architecture": 5.9,
+        "debugging": 6.2,
+        "implementation": 6.6,
+        "mechanical": 8.4,
+        "research": 6.5,
+        "review": 6
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "medium"
+      }
+    },
+    "grok-4.7": {
+      "scores": {
+        "architecture": 6.8,
+        "debugging": 6.7,
+        "implementation": 7,
+        "mechanical": 8.5,
+        "research": 7,
+        "review": 6.9
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      }
+    },
+    "jetbrains-claude-opus-5-5": {
+      "scores": {
+        "architecture": 9.5,
+        "debugging": 9.8,
+        "implementation": 9.7,
+        "mechanical": 8.8,
+        "research": 8.4,
+        "review": 9.3
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "medium",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      }
+    },
+    "jetbrains-claude-sonnet-5-5": {
+      "scores": {
+        "architecture": 8.9,
+        "debugging": 9,
+        "implementation": 9,
+        "mechanical": 8.8,
+        "research": 8,
+        "review": 8.7
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "high",
+        "research": "high",
+        "review": "medium"
+      }
+    },
+    "jetbrains-gpt-6-luna": {
+      "scores": {
+        "architecture": 4.1,
+        "debugging": 4.2,
+        "implementation": 5.2,
+        "mechanical": 8.1,
+        "research": 5.4,
+        "review": 4.1
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      }
+    },
+    "jetbrains-gpt-6.2-sol": {
+      "scores": {
+        "architecture": 8.4,
+        "debugging": 8.6,
+        "implementation": 8.8,
+        "mechanical": 8.7,
+        "research": 7.7,
+        "review": 8.2
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      }
+    },
+    "kiro-claude-fable-5-2": {
+      "scores": {
+        "architecture": 10,
+        "debugging": 10,
+        "implementation": 10,
+        "mechanical": 8.9,
+        "research": 8.6,
+        "review": 9.7
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 25.58
+    },
+    "kiro-claude-haiku-5-5": {
+      "scores": {
+        "architecture": 5.2,
+        "debugging": 5.6,
+        "implementation": 6.3,
+        "mechanical": 8.3,
+        "research": 6,
+        "review": 5.1
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "high",
+        "research": "high",
+        "review": "medium"
+      },
+      "cost": 1.91
+    },
+    "kiro-claude-opus-5-5": {
+      "scores": {
+        "architecture": 9.5,
+        "debugging": 9.8,
+        "implementation": 9.7,
+        "mechanical": 8.8,
+        "research": 8.4,
+        "review": 9.3
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "medium",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 10
+    },
+    "kiro-claude-sonnet-4-6": {
+      "scores": {
+        "architecture": 2.8,
+        "debugging": 2.8,
+        "implementation": 4,
+        "mechanical": 8,
+        "research": 4.8,
+        "review": 3
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "low",
+        "mechanical": "medium",
+        "research": "low",
+        "review": "low"
+      },
+      "cost": 6.96
+    },
+    "kiro-claude-sonnet-5-5": {
+      "scores": {
+        "architecture": 8.9,
+        "debugging": 9,
+        "implementation": 9,
+        "mechanical": 8.8,
+        "research": 8,
+        "review": 8.7
+      },
+      "confidence": {
+        "architecture": "medium",
+        "debugging": "medium",
+        "implementation": "medium",
+        "mechanical": "high",
+        "research": "high",
+        "review": "medium"
+      },
+      "cost": 4.2
+    },
+    "kiro-claude-sonnet-5-6": {
+      "scores": {
+        "architecture": 9.6,
+        "debugging": 9.9,
+        "implementation": 9.7,
+        "mechanical": 8.8,
+        "research": 8.3,
+        "review": 9.4
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 1.78
+    },
+    "kiro-gpt-5.6-luna": {
+      "scores": {
+        "architecture": 4.3,
+        "debugging": 4.4,
+        "implementation": 5.2,
+        "mechanical": 8.2,
+        "research": 5.6,
+        "review": 4.3
+      },
+      "confidence": {
+        "architecture": "low",
+        "debugging": "low",
+        "implementation": "medium",
+        "mechanical": "medium",
+        "research": "medium",
+        "review": "low"
+      },
+      "cost": 3.71
+    },
+    "kiro-gpt-6-luna": {
+      "scores": {
+        "architecture": 4.1,
+        "debugging": 4.2,
+        "implementation": 5.2,
+        "mechanical": 8.1,
+        "research": 5.4,
+        "review": 4.1
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 2.2
+    },
+    "kiro-gpt-6.2-astra": {
+      "scores": {
+        "architecture": 9,
+        "debugging": 9.4,
+        "implementation": 9.2,
+        "mechanical": 8.8,
+        "research": 8,
+        "review": 8.8
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      },
+      "cost": 30.38
+    },
+    "kiro-grok-4.7": {
+      "scores": {
+        "architecture": 6.8,
+        "debugging": 6.7,
+        "implementation": 7,
+        "mechanical": 8.5,
+        "research": 7,
+        "review": 6.9
+      },
+      "confidence": {
+        "architecture": "high",
+        "debugging": "high",
+        "implementation": "high",
+        "mechanical": "high",
+        "research": "high",
+        "review": "high"
+      }
+    }
+  }
+}

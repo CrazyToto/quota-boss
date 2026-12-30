@@ -173,6 +173,24 @@ test('a recent model joins when any public board has measured it, also without a
   assert.equal(out.rows.find(row => row.model === 'vendor-one').runner, 'vendor', 'the makers of a board do not count as independent');
 });
 
+test('a board that lists one series several times gives one row, and the same files never add another', () => {
+  const args = fixture();
+  args.epoch['webdev_arena_external.csv'] += '\nclaude-opus-5-5_high,1700\nclaude-opus-5-5_high,1810';
+  args.epoch['terminalbench_external.csv'] += '\nclaude-opus-5-5_high,Codex CLI,0.9,2026-11-01\nclaude-opus-5-5_high,Codex CLI,0.55,2026-12-29';
+  const first = importEvidence(args);
+  assert.deepEqual(first.rows.filter(row => ['arena-webdev', 'terminal-bench'].includes(row.benchmark)).map(row => row.value).sort(), [0.6, 1810]);
+  for (const today of [TODAY, '2027-01-06']) assert.deepEqual(importEvidence({ ...args, today, previous: first }).rows, []);
+});
+
+test('models.dev spellings count only for the model itself, not for changed versions of it', () => {
+  const args = fixture();
+  const canonical = { canonical_model_id: 'example/example-new' };
+  args.modelsDev.somewhere = { models: { 'somewhere-example-new': canonical, 'example-new-20261022': canonical, 'example-new-latest': canonical,
+    'example-new-uncensored': canonical, 'example-new-fast': canonical, 'house-coder': canonical, 'mini-example-new': canonical } };
+  assert.deepEqual(importEvidence(args).catalog.models['example-new'].aliases['models.dev'],
+    ['openrouter/example/example-new', 'somewhere/somewhere-example-new', 'somewhere/example-new-20261022', 'somewhere/example-new-latest']);
+});
+
 test('a malformed source fails the import without changing its input', () => {
   const args = fixture();
   args.epoch['terminalbench_external.csv'] = 'Model version,Accuracy mean\n"example-new,0.5';

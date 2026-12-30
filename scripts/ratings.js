@@ -14,6 +14,7 @@ const catalog = require('./catalog');
 const FORMAT = 1;
 const DOMAIN = 'quota-boss-ratings';
 const URL = catalog.CATALOG_URL.replace(/catalog\.json$/, 'ratings.json');
+// tools/build-ratings.js checks what it builds with validatePayload, so a limit here is a limit there too.
 const MAX_MODELS = 400, MAX_ROUTES = 200, MAX_NAMES = 12;
 // How far a download may move a shipped number. Larger moves are cut off here and wait for a release.
 const MAX_SHIFT = 1, MIN_COST_FACTOR = 0.5, MAX_COST_FACTOR = 2;
@@ -209,4 +210,4 @@ function summary() {
     + (set.off ? ', updates off (' + set.off + ')' : ', checked weekly') + (set.error ?? state.error ? ', last problem: ' + (set.error ?? state.error) : '');
 }
 
-module.exports = { FORMAT, DOMAIN, URL, MAX_SHIFT, key, blend, validatePayload, readShipped, accept, current, refresh, applyRoutes, find, costAt, summary, storedFile, stateFile };
+module.exports = { FORMAT, DOMAIN, URL, MAX_SHIFT, key, blend, validatePayload, readShipped, accept, current, refresh, applyRoutes, find, costAt, summary, storedFile, stateFile, MAX_NAMES };

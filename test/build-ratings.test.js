@@ -42,7 +42,7 @@ test('builds the contract with UTC-minute metadata, unique keys, and only eviden
     names: ['first-model', 'model-1'], scores: cells(5.2), confidence: cells('medium'),
     cost: 10, price: { input: 4, output: 20 }
   });
-  assert.deepEqual(result.models['second-model'].names, ['name-plus+', 'second-model']);
+  assert.deepEqual(result.models['second-model'].names, ['second-model']);
   assert.deepEqual(result.routes, {
     cli: { scores: cells(7.9), confidence: cells('high'), cost: 3 },
     other: { scores: cells(4.5), confidence: cells('high') }

@@ -6,15 +6,15 @@ const path = require('node:path');
 const { categories } = require('../config/models.json');
 const { strictJson } = require('../scripts/catalog');
 const { date, reserved, validPrice } = require('./evidence');
+const { validatePayload, MAX_NAMES } = require('../scripts/ratings');
 
 const root = path.resolve(__dirname, '..');
 const DAY = 86400000;
 const MAX_BYTES = 2 * 1024 * 1024;
 const ID = /^[a-z0-9][a-z0-9._-]{0,127}$/;
-const NAME = /^[a-z0-9][a-z0-9:+-]{0,127}$/;
-const excluded = /:(batch|tee|free)(?:$|:)/;
 const validId = id => typeof id === 'string' && ID.test(id) && !reserved(id);
-const validName = name => typeof name === 'string' && NAME.test(name) && !reserved(name) && !excluded.test(name);
+// A name with a colon is a variant (:free, :thinking, :low-cost) with its own price, so it never stands for the model.
+const validName = name => typeof name === 'string' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(name) && !reserved(name);
 const key = id => typeof id === 'string' ? id.slice(id.lastIndexOf('/') + 1).toLowerCase().replace(/[._ ]/g, '-') : '';
 const plain = value => value !== null && typeof value === 'object' &&
   [null, Object.prototype].includes(Object.getPrototypeOf(value));
@@ -63,14 +63,15 @@ function validateRatings(payload) {
       throw new Error('Invalid route rating for ' + (validId(id) ? id : 'invalid id'));
     }
   }
-  return payload;
+  // The clients' own check has the last word: what it rejects would leave every installation on its old ratings.
+  return validatePayload(payload, { remote: true });
 }
 
 function buildRatings(scores, catalog, { now = Date.now() } = {}) {
   if (!plain(scores?.catalog) || !plain(scores?.models) || !plain(catalog?.models)) {
     throw new Error('Invalid generated scores or catalog');
   }
-  const canonical = new Map(), owners = new Map(), namesByModel = new Map();
+  const canonical = new Map(), owners = new Map(), namesByModel = new Map(), uses = new Map();
   const ratings = Object.entries(scores.catalog).filter(([, model]) => {
     if (!plain(model)) throw new Error('Invalid generated model score');
     return model.price !== undefined && model.cost !== undefined;
@@ -84,7 +85,9 @@ function buildRatings(scores, catalog, { now = Date.now() } = {}) {
     if (!plain(aliasMap)) throw new Error('Invalid catalog aliases');
     const aliases = Object.values(aliasMap);
     if (aliases.some(list => !Array.isArray(list) || list.some(alias => typeof alias !== 'string'))) throw new Error('Invalid catalog aliases');
-    const names = new Set([name, ...aliases.flat().map(key).filter(validName)]);
+    const spelled = aliases.flat().map(key).filter(validName);
+    for (const alias of spelled) uses.set(alias, (uses.get(alias) ?? 0) + 1);
+    const names = new Set([name, ...spelled]);
     namesByModel.set(id, names);
     for (const name of names) {
       if (!owners.has(name)) owners.set(name, new Set());
@@ -96,8 +99,10 @@ function buildRatings(scores, catalog, { now = Date.now() } = {}) {
     confidence: rating.confidence
   });
   const models = Object.fromEntries(ratings.map(([id, model]) => [id, {
-    names: [...namesByModel.get(id)].filter(name => canonical.has(name) ? canonical.get(name) === id : owners.get(name).size === 1).sort(),
-    ...buildCells(model), cost: model.cost, price: model.price
+    // The model's own name, then the spellings most sites use.
+    names: [...namesByModel.get(id)].filter(name => canonical.has(name) ? canonical.get(name) === id : owners.get(name).size === 1)
+      .sort((a, b) => (canonical.get(b) === id) - (canonical.get(a) === id) || (uses.get(b) ?? 0) - (uses.get(a) ?? 0) || (a < b ? -1 : 1)).slice(0, MAX_NAMES).sort(),
+    ...buildCells(model), cost: Math.max(0.01, model.cost), price: model.price
   }]));
   const routes = Object.fromEntries(Object.entries(scores.models).flatMap(([id, route]) => {
     if (!plain(route) || has(route, 'provisional') && typeof route.provisional !== 'boolean' ||
