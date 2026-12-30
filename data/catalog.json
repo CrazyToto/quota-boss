@@ -1,0 +1,5634 @@
+{
+  "$comment": "The models we rate and how each config/models.json entry runs them. Format: data/README.md.",
+  "harnesses": {
+    "claude-code": "Claude Code CLI",
+    "codex-cli": "OpenAI Codex CLI",
+    "grok-cli": "xAI Grok CLI",
+    "devin-cli": "Devin CLI (Cognition)",
+    "copilot-cli": "GitHub Copilot CLI",
+    "kiro-cli": "Kiro CLI (AWS)",
+    "antigravity": "Google Antigravity CLI (agy)",
+    "gemini-api": "Gemini API, one call without an agent loop",
+    "junie": "JetBrains Junie CLI",
+    "own": "The benchmark's own scaffold",
+    "api": "Plain API calls without an agent loop",
+    "other-agent": "Another agent scaffold, named in the note"
+  },
+  "models": {
+    "claude-fable-5-2": {
+      "vendor": "anthropic",
+      "released": "2026-11-09",
+      "routes": {
+        "claude-fable-5-2": "claude-code",
+        "kiro-claude-fable-5-2": "kiro-cli"
+      },
+      "aliases": {
+        "vals": [
+          "Claude Fable 5.2"
+        ],
+        "swe-rebench": [
+          "Fable 5.2"
+        ],
+        "artificial-analysis": [
+          "Claude Fable 5.2"
+        ],
+        "epoch": [
+          "Claude Fable 5.2"
+        ],
+        "arena": [
+          "Claude Fable 5.2"
+        ],
+        "cognition": [
+          "Claude Fable 5.2",
+          "Fable 5.2"
+        ],
+        "openrouter": [
+          "anthropic/claude-fable-5.2",
+          "anthropic/claude-fable-5.2-20261109"
+        ],
+        "models.dev": [
+          "anthropic/claude-fable-5-2",
+          "nearai/anthropic/claude-fable-5-2",
+          "openrouter/anthropic/claude-fable-5.2",
+          "llmgateway-providers/anthropic/claude-fable-5-2",
+          "crossmodel/anthropic/claude-fable-5-2",
+          "aixy/anthropic/claude-fable-5-2",
+          "orcarouter/anthropic/claude-fable-5.2",
+          "kilo/anthropic/claude-fable-5.2",
+          "merge-gateway/anthropic/claude-fable-5-2",
+          "vercel/anthropic/claude-fable-5.2",
+          "trustedrouter/anthropic/claude-fable-5.2",
+          "prime/anthropic/claude-fable-5.2",
+          "cloudflare-ai-gateway/anthropic/claude-fable-5.2",
+          "fastrouter/anthropic/claude-fable-5.2",
+          "nano-gpt/anthropic/claude-fable-5.2",
+          "hubris/anthropic/claude-fable-5.2",
+          "ofox/anthropic/claude-fable-5.2"
+        ]
+      },
+      "price": {
+        "input": 8,
+        "output": 40
+      }
+    },
+    "claude-opus-5-6": {
+      "vendor": "anthropic",
+      "released": "2026-12-21",
+      "routes": {
+        "claude-opus-5-6": "claude-code"
+      },
+      "aliases": {
+        "vals": [
+          "Claude Opus 5.6"
+        ],
+        "swe-rebench": [
+          "Opus 5.6"
+        ],
+        "artificial-analysis": [
+          "Claude Opus 5.6"
+        ],
+        "epoch": [
+          "Claude Opus 5.6"
+        ],
+        "arena": [
+          "Claude Opus 5.6"
+        ],
+        "cognition": [
+          "Claude Opus 5.6",
+          "Opus 5.6"
+        ],
+        "models.dev": [
+          "anthropic/claude-opus-5-6",
+          "nearai/anthropic/claude-opus-5-6",
+          "openrouter/anthropic/claude-opus-5.6",
+          "llmgateway-providers/anthropic/claude-opus-5-6",
+          "crossmodel/anthropic/claude-opus-5-6",
+          "orcarouter/anthropic/claude-opus-5.6",
+          "kilo/anthropic/claude-opus-5.6",
+          "merge-gateway/anthropic/claude-opus-5-6",
+          "vercel/anthropic/claude-opus-5.6",
+          "trustedrouter/anthropic/claude-opus-5.6",
+          "cloudflare-ai-gateway/anthropic/claude-opus-5.6",
+          "fastrouter/anthropic/claude-opus-5.6",
+          "nano-gpt/anthropic/claude-opus-5.6",
+          "ofox/anthropic/claude-opus-5.6"
+        ],
+        "openrouter": [
+          "anthropic/claude-opus-5.6",
+          "anthropic/claude-opus-5.6-20261221"
+        ]
+      },
+      "price": {
+        "input": 4,
+        "output": 20
+      }
+    },
+    "claude-sonnet-5-6": {
+      "vendor": "anthropic",
+      "released": "2026-12-21",
+      "routes": {
+        "claude-sonnet-5-6": "claude-code",
+        "kiro-claude-sonnet-5-6": "kiro-cli"
+      },
+      "aliases": {
+        "vals": [
+          "Claude Sonnet 5.6"
+        ],
+        "scale-labs": [
+          "Claude Sonnet 5.6"
+        ],
+        "artificial-analysis": [
+          "Claude Sonnet 5.6"
+        ],
+        "epoch": [
+          "Claude Sonnet 5.6"
+        ],
+        "arena": [
+          "Claude Sonnet 5.6"
+        ],
+        "cognition": [
+          "Claude Sonnet 5.6",
+          "Sonnet 5.6"
+        ],
+        "models.dev": [
+          "anthropic/claude-sonnet-5-6",
+          "nearai/anthropic/claude-sonnet-5-6",
+          "openrouter/anthropic/claude-sonnet-5.6",
+          "llmgateway-providers/anthropic/claude-sonnet-5-6",
+          "crossmodel/anthropic/claude-sonnet-5-6",
+          "orcarouter/anthropic/claude-sonnet-5.6",
+          "kilo/anthropic/claude-sonnet-5.6",
+          "merge-gateway/anthropic/claude-sonnet-5-6",
+          "vercel/anthropic/claude-sonnet-5.6",
+          "trustedrouter/anthropic/claude-sonnet-5.6",
+          "cloudflare-ai-gateway/anthropic/claude-sonnet-5.6",
+          "fastrouter/anthropic/claude-sonnet-5.6",
+          "nano-gpt/anthropic/claude-sonnet-5.6",
+          "ofox/anthropic/claude-sonnet-5.6"
+        ],
+        "openrouter": [
+          "anthropic/claude-sonnet-5.6",
+          "anthropic/claude-sonnet-5.6-20261221"
+        ]
+      },
+      "price": {
+        "input": 2,
+        "output": 10
+      }
+    },
+    "claude-opus-5-5": {
+      "vendor": "anthropic",
+      "released": "2026-09-22",
+      "routes": {
+        "claude-opus-5-5": "claude-code",
+        "devin-claude-opus-5-5": "devin-cli",
+        "jetbrains-claude-opus-5-5": "junie",
+        "kiro-claude-opus-5-5": "kiro-cli"
+      },
+      "aliases": {
+        "vals": [
+          "Claude Opus 5.5"
+        ],
+        "swe-rebench": [
+          "Opus 5.5"
+        ],
+        "artificial-analysis": [
+          "Claude Opus 5.5"
+        ],
+        "epoch": [
+          "Claude Opus 5.5"
+        ],
+        "arena": [
+          "Claude Opus 5.5"
+        ],
+        "cognition": [
+          "Claude Opus 5.5",
+          "Opus 5.5"
+        ],
+        "openrouter": [
+          "anthropic/claude-opus-5.5",
+          "anthropic/claude-opus-5.5-20260921"
+        ],
+        "models.dev": [
+          "zenmux/anthropic/claude-opus-5.5",
+          "anthropic/claude-opus-5-5",
+          "nearai/anthropic/claude-opus-5-5",
+          "perplexity-agent/anthropic/claude-opus-5-5",
+          "openrouter/anthropic/claude-opus-5.5",
+          "llmgateway-providers/anthropic/claude-opus-5-5",
+          "crossmodel/anthropic/claude-opus-5-5",
+          "sparrowcodes/anthropic/claude-opus-5.5",
+          "aixy/anthropic/claude-opus-5-5",
+          "standardcompute/anthropic/claude-opus-5.5",
+          "orcarouter/anthropic/claude-opus-5.5",
+          "kilo/anthropic/claude-opus-5.5",
+          "merge-gateway/anthropic/claude-opus-5-5",
+          "vercel/anthropic/claude-opus-5.5",
+          "trustedrouter/anthropic/claude-opus-5.5",
+          "prime/anthropic/claude-opus-5.5",
+          "cloudflare-ai-gateway/anthropic/claude-opus-5.5",
+          "fastrouter/anthropic/claude-opus-5.5",
+          "nano-gpt/anthropic/claude-opus-5.5",
+          "iteracompute/anthropic/claude-opus-5-5",
+          "hubris/anthropic/claude-opus-5.5",
+          "aimlapi/anthropic/claude-opus-5.5",
+          "ofox/anthropic/claude-opus-5.5"
+        ]
+      },
+      "price": {
+        "input": 4,
+        "output": 20
+      }
+    },
+    "claude-sonnet-5-5": {
+      "vendor": "anthropic",
+      "released": "2026-09-28",
+      "routes": {
+        "claude-sonnet-5-5": "claude-code",
+        "devin-claude-sonnet-5-5": "devin-cli",
+        "jetbrains-claude-sonnet-5-5": "junie",
+        "kiro-claude-sonnet-5-5": "kiro-cli"
+      },
+      "aliases": {
+        "vals": [
+          "Claude Sonnet 5.5"
+        ],
+        "scale-labs": [
+          "Claude Sonnet 5.5"
+        ],
+        "artificial-analysis": [
+          "Claude Sonnet 5.5"
+        ],
+        "epoch": [
+          "Claude Sonnet 5.5"
+        ],
+        "arena": [
+          "Claude Sonnet 5.5"
+        ],
+        "cognition": [
+          "Claude Sonnet 5.5",
+          "Sonnet 5.5"
+        ],
+        "openrouter": [
+          "anthropic/claude-sonnet-5.5",
+          "anthropic/claude-sonnet-5.5-20260928"
+        ],
+        "models.dev": [
+          "anthropic/claude-sonnet-5-5",
+          "nearai/anthropic/claude-sonnet-5-5",
+          "perplexity-agent/anthropic/claude-sonnet-5-5",
+          "openrouter/anthropic/claude-sonnet-5.5",
+          "llmgateway-providers/anthropic/claude-sonnet-5-5",
+          "obscurify/anthropic/claude-sonnet-5.5",
+          "crossmodel/anthropic/claude-sonnet-5-5",
+          "sparrowcodes/anthropic/claude-sonnet-5.5",
+          "aixy/anthropic/claude-sonnet-5-5",
+          "standardcompute/anthropic/claude-sonnet-5.5",
+          "orcarouter/anthropic/claude-sonnet-5.5",
+          "kilo/anthropic/claude-sonnet-5.5",
+          "merge-gateway/anthropic/claude-sonnet-5-5",
+          "vercel/anthropic/claude-sonnet-5.5",
+          "trustedrouter/anthropic/claude-sonnet-5.5",
+          "prime/anthropic/claude-sonnet-5.5",
+          "cloudflare-ai-gateway/anthropic/claude-sonnet-5.5",
+          "fastrouter/anthropic/claude-sonnet-5.5",
+          "nano-gpt/anthropic/claude-sonnet-5.5",
+          "iteracompute/anthropic/claude-sonnet-5-5",
+          "hubris/anthropic/claude-sonnet-5.5",
+          "aimlapi/anthropic/claude-sonnet-5.5",
+          "ofox/anthropic/claude-sonnet-5.5"
+        ]
+      },
+      "price": {
+        "input": 2,
+        "output": 10
+      }
+    },
+    "claude-haiku-5-5": {
+      "vendor": "anthropic",
+      "released": "2026-10-07",
+      "routes": {
+        "claude-haiku-5-5": "claude-code",
+        "kiro-claude-haiku-5-5": "kiro-cli"
+      },
+      "aliases": {
+        "vals": [
+          "Claude Haiku 5.5"
+        ],
+        "scale-labs": [
+          "Claude Haiku 5.5"
+        ],
+        "artificial-analysis": [
+          "Claude Haiku 5.5"
+        ],
+        "epoch": [
+          "Claude Haiku 5.5"
+        ],
+        "arena": [
+          "Claude Haiku 5.5"
+        ],
+        "cognition": [
+          "Claude Haiku 5.5",
+          "Haiku 5.5"
+        ],
+        "openrouter": [
+          "anthropic/claude-haiku-5.5",
+          "anthropic/claude-haiku-5.5-20261007"
+        ],
+        "models.dev": [
+          "anthropic/claude-haiku-5-5",
+          "nearai/anthropic/claude-haiku-5-5",
+          "perplexity-agent/anthropic/claude-haiku-5-5",
+          "openrouter/anthropic/claude-haiku-5.5",
+          "llmgateway-providers/anthropic/claude-haiku-5-5",
+          "obscurify/anthropic/claude-haiku-5.5",
+          "crossmodel/anthropic/claude-haiku-5-5",
+          "sparrowcodes/anthropic/claude-haiku-5.5",
+          "aixy/anthropic/claude-haiku-5-5",
+          "standardcompute/anthropic/claude-haiku-5.5",
+          "kilo/anthropic/claude-haiku-5.5",
+          "merge-gateway/anthropic/claude-haiku-5-5",
+          "vercel/anthropic/claude-haiku-5.5",
+          "trustedrouter/anthropic/claude-haiku-5.5",
+          "cloudflare-ai-gateway/anthropic/claude-haiku-5.5",
+          "fastrouter/anthropic/claude-haiku-5.5",
+          "nano-gpt/anthropic/claude-haiku-5.5",
+          "iteracompute/anthropic/claude-haiku-5-5",
+          "hubris/anthropic/claude-haiku-5.5",
+          "aimlapi/anthropic/claude-haiku-5.5",
+          "ofox/anthropic/claude-haiku-5.5"
+        ]
+      },
+      "price": {
+        "input": 0.1,
+        "output": 0.5
+      }
+    },
+    "claude-sonnet-4-6": {
+      "vendor": "anthropic",
+      "released": "2026-02-17",
+      "routes": {
+        "antigravity-claude-sonnet-4-6": "antigravity",
+        "kiro-claude-sonnet-4-6": "kiro-cli"
+      },
+      "aliases": {
+        "vals": [
+          "Claude Sonnet 4.6"
+        ],
+        "epoch": [
+          "Claude Sonnet 4.6"
+        ],
+        "arena": [
+          "Claude Sonnet 4.6"
+        ],
+        "openrouter": [
+          "anthropic/claude-sonnet-4.6",
+          "anthropic/claude-4.6-sonnet-20260217"
+        ],
+        "models.dev": [
+          "zenmux/anthropic/claude-sonnet-4.6",
+          "anthropic/claude-sonnet-4-6",
+          "nearai/anthropic/claude-sonnet-4-6",
+          "perplexity-agent/anthropic/claude-sonnet-4-6",
+          "openrouter/anthropic/claude-sonnet-4.6",
+          "llmgateway-providers/anthropic/claude-sonnet-4-6",
+          "gmicloud/anthropic/claude-sonnet-4.6",
+          "orcarouter/anthropic/claude-sonnet-4.6",
+          "kilo/anthropic/claude-sonnet-4.6",
+          "merge-gateway/anthropic/claude-sonnet-4-6",
+          "vercel/anthropic/claude-sonnet-4.6",
+          "trustedrouter/anthropic/claude-sonnet-4.6",
+          "impossibl/anthropic/claude-sonnet-4-6",
+          "prime/anthropic/claude-sonnet-4.6",
+          "cloudflare-ai-gateway/anthropic/claude-sonnet-4.6",
+          "fastrouter/anthropic/claude-sonnet-4.6",
+          "nano-gpt/anthropic/claude-sonnet-4.6",
+          "hubris/anthropic/claude-sonnet-4.6",
+          "aimlapi/anthropic/claude-sonnet-4.6",
+          "ofox/anthropic/claude-sonnet-4.6",
+          "anyapi/anthropic/claude-sonnet-4-6",
+          "poe/anthropic/claude-sonnet-4.6"
+        ]
+      },
+      "price": {
+        "input": 3,
+        "output": 15
+      }
+    },
+    "gpt-6.3-astra": {
+      "vendor": "openai",
+      "released": "2026-12-11",
+      "routes": {
+        "gpt-6.3-astra": "codex-cli"
+      },
+      "aliases": {
+        "vals": [
+          "GPT-6.3 Astra"
+        ],
+        "swe-rebench": [
+          "GPT-6.3 Astra"
+        ],
+        "artificial-analysis": [
+          "GPT-6.3 Astra"
+        ],
+        "epoch": [
+          "GPT-6.3 Astra"
+        ],
+        "arena": [
+          "GPT-6.3 Astra"
+        ],
+        "cognition": [
+          "GPT-6.3 Astra"
+        ],
+        "openrouter": [
+          "openai/gpt-6.3-astra",
+          "openai/gpt-6.3-astra-20261211"
+        ],
+        "models.dev": [
+          "requesty/gpt-6.3-astra",
+          "nearai/openai/gpt-6.3-astra",
+          "aigrow/gpt-6.3-astra",
+          "openrouter/openai/gpt-6.3-astra",
+          "llmgateway-providers/aws-mantle/gpt-6.3-astra",
+          "llmgateway-providers/openai/gpt-6.3-astra",
+          "llmgateway-providers/azure/gpt-6.3-astra",
+          "tokenharbor/gpt-6.3-astra",
+          "github-copilot/gpt-6.3-astra",
+          "crossmodel/openai/gpt-6.3-astra",
+          "llmgateway/gpt-6.3-astra",
+          "amazon-bedrock/openai.gpt-6.3-astra",
+          "orcarouter/openai/gpt-6.3-astra",
+          "digitalocean/openai-gpt-6.3-astra",
+          "kilo/openai/gpt-6.3-astra",
+          "merge-gateway/openai/gpt-6.3-astra",
+          "azure-cognitive-services/gpt-6.3-astra",
+          "kenari/gpt-6-3-astra",
+          "abacus/gpt-6.3-astra",
+          "vercel/openai/gpt-6.3-astra",
+          "trustedrouter/openai/gpt-6.3-astra",
+          "opencode/gpt-6.3-astra",
+          "edenai/gpt-6.3-astra",
+          "cloudflare-ai-gateway/openai/gpt-6.3-astra",
+          "302ai/gpt-6.3-astra",
+          "openai/gpt-6.3-astra",
+          "aihubmix/gpt-6.3-astra",
+          "saygm/gpt-6.3-astra",
+          "fastrouter/openai/gpt-6.3-astra",
+          "concentrate/gpt-6.3-astra",
+          "nano-gpt/openai/gpt-6.3-astra",
+          "azure/gpt-6.3-astra",
+          "ofox/openai/gpt-6.3-astra",
+          "cortecs/gpt-6.3-astra"
+        ]
+      },
+      "price": {
+        "input": 8,
+        "output": 40
+      }
+    },
+    "gpt-6.2-astra": {
+      "vendor": "openai",
+      "released": "2026-11-17",
+      "routes": {
+        "gpt-6.2-astra": "codex-cli",
+        "kiro-gpt-6.2-astra": "kiro-cli"
+      },
+      "aliases": {
+        "vals": [
+          "GPT-6.2 Astra"
+        ],
+        "swe-rebench": [
+          "GPT-6.2 Astra"
+        ],
+        "artificial-analysis": [
+          "GPT-6.2 Astra"
+        ],
+        "epoch": [
+          "GPT-6.2 Astra"
+        ],
+        "arena": [
+          "GPT-6.2 Astra"
+        ],
+        "cognition": [
+          "GPT-6.2 Astra"
+        ],
+        "openrouter": [
+          "openai/gpt-6.2-astra",
+          "openai/gpt-6.2-astra-20261117"
+        ],
+        "models.dev": [
+          "kunavo/gpt-6-2-astra",
+          "requesty/gpt-6.2-astra",
+          "nearai/openai/gpt-6.2-astra",
+          "steadyrouter/gpt-6.2-astra",
+          "perplexity-agent/openai/gpt-6.2-astra",
+          "aigrow/gpt-6.2-astra",
+          "openrouter/openai/gpt-6.2-astra",
+          "respan/gpt-6.2-astra",
+          "llmgateway-providers/aws-mantle/gpt-6.2-astra",
+          "llmgateway-providers/openai/gpt-6.2-astra",
+          "llmgateway-providers/azure/gpt-6.2-astra",
+          "tokenharbor/gpt-6.2-astra",
+          "github-copilot/gpt-6.2-astra",
+          "crossmodel/openai/gpt-6.2-astra",
+          "llmgateway/gpt-6.2-astra",
+          "amazon-bedrock/openai.gpt-6.2-astra",
+          "orcarouter/openai/gpt-6.2-astra",
+          "digitalocean/openai-gpt-6.2-astra",
+          "kilo/openai/gpt-6.2-astra",
+          "merge-gateway/openai/gpt-6.2-astra",
+          "azure-cognitive-services/gpt-6.2-astra",
+          "kenari/gpt-6-2-astra",
+          "abacus/gpt-6.2-astra",
+          "vercel/openai/gpt-6.2-astra",
+          "trustedrouter/openai/gpt-6.2-astra",
+          "vivgrid/gpt-6.2-astra",
+          "opencode/gpt-6.2-astra",
+          "edenai/gpt-6.2-astra",
+          "prime/openai/gpt-6.2-astra",
+          "cloudflare-ai-gateway/openai/gpt-6.2-astra",
+          "302ai/gpt-6.2-astra",
+          "openai/gpt-6.2-astra",
+          "aihubmix/gpt-6.2-astra",
+          "saygm/gpt-6.2-astra",
+          "novita-ai/openai/gpt-6.2-astra",
+          "fastrouter/openai/gpt-6.2-astra",
+          "concentrate/gpt-6.2-astra",
+          "nano-gpt/openai/gpt-6.2-astra",
+          "azure/gpt-6.2-astra",
+          "ofox/openai/gpt-6.2-astra",
+          "cortecs/gpt-6.2-astra"
+        ]
+      },
+      "price": {
+        "input": 8,
+        "output": 40
+      }
+    },
+    "gpt-6-astra": {
+      "vendor": "openai",
+      "released": "2026-09-04",
+      "routes": {
+        "gpt-6-astra": "codex-cli"
+      },
+      "aliases": {
+        "vals": [
+          "GPT-6 Astra"
+        ],
+        "scale-labs": [
+          "GPT 6 Astra"
+        ],
+        "artificial-analysis": [
+          "GPT-6 Astra"
+        ],
+        "epoch": [
+          "GPT-6 Astra"
+        ],
+        "arena": [
+          "GPT-6 Astra"
+        ],
+        "cognition": [
+          "GPT-6 Astra"
+        ],
+        "openrouter": [
+          "openai/gpt-6-astra",
+          "openai/gpt-6-astra-20260903"
+        ],
+        "models.dev": [
+          "zenmux/openai/gpt-6-astra",
+          "kunavo/gpt-6-astra",
+          "requesty/gpt-6-astra",
+          "nearai/openai/gpt-6-astra",
+          "steadyrouter/gpt-6-astra",
+          "korouter/gpt-6-astra",
+          "perplexity-agent/openai/gpt-6-astra",
+          "frogbot/gpt-6-astra",
+          "aigrow/gpt-6-astra",
+          "openrouter/openai/gpt-6-astra",
+          "respan/gpt-6-astra",
+          "databricks/databricks-gpt-6-astra",
+          "llmgateway-providers/aws-mantle/gpt-6-astra",
+          "llmgateway-providers/openai/gpt-6-astra",
+          "llmgateway-providers/azure/gpt-6-astra",
+          "tokenharbor/gpt-6-astra",
+          "cheapest-token/gpt-6-astra",
+          "github-copilot/gpt-6-astra",
+          "crossmodel/openai/gpt-6-astra",
+          "dothoosh/gpt-6-astra",
+          "venice/openai-gpt-6-astra",
+          "llmgateway/gpt-6-astra",
+          "sparrowcodes/openai/gpt-6-astra",
+          "aixy/openai/gpt-6-astra",
+          "amazon-bedrock/openai.gpt-6-astra",
+          "standardcompute/openai/gpt-6-astra",
+          "orcarouter/openai/gpt-6-astra",
+          "xxapi/gpt-6-astra",
+          "digitalocean/openai-gpt-6-astra",
+          "kilo/openai/gpt-6-astra",
+          "merge-gateway/openai/gpt-6-astra",
+          "azure-cognitive-services/gpt-6-astra",
+          "kenari/gpt-6-astra",
+          "outerlabs/gpt-6-astra",
+          "abacus/gpt-6-astra",
+          "commandcode/gpt-6-astra",
+          "vercel/openai/gpt-6-astra",
+          "teapot-router/gpt-6-astra",
+          "trustedrouter/openai/gpt-6-astra",
+          "vivgrid/gpt-6-astra",
+          "bumo/gpt-6-astra",
+          "opencode/gpt-6-astra",
+          "edenai/gpt-6-astra",
+          "prime/openai/gpt-6-astra",
+          "sap-ai-core/gpt-6-astra",
+          "neon/gpt-6-astra",
+          "cloudflare-ai-gateway/openai/gpt-6-astra",
+          "302ai/gpt-6-astra",
+          "openai/gpt-6-astra",
+          "aihubmix/gpt-6-astra",
+          "saygm/gpt-6-astra",
+          "jzstoken/gpt-6-astra",
+          "fastrouter/openai/gpt-6-astra",
+          "concentrate/gpt-6-astra",
+          "nano-gpt/openai/gpt-6-astra",
+          "azure/gpt-6-astra",
+          "iteracompute/openai/gpt-6-astra",
+          "uplinkswitch/gpt-6-astra",
+          "aimlapi/openai/gpt-6-astra",
+          "ofox/openai/gpt-6-astra",
+          "proxystacks/gpt-6-astra",
+          "teamorouter/gpt-6-astra",
+          "opper/gpt-6-astra",
+          "cortecs/gpt-6-astra",
+          "gisoo/gpt-6-astra"
+        ]
+      },
+      "price": {
+        "input": 10,
+        "output": 50
+      }
+    },
+    "gpt-6.2-sol": {
+      "vendor": "openai",
+      "released": "2026-11-17",
+      "routes": {
+        "gpt-6.2-sol": "codex-cli",
+        "devin-gpt-6.2-sol": "devin-cli",
+        "jetbrains-gpt-6.2-sol": "junie"
+      },
+      "aliases": {
+        "vals": [
+          "GPT-6.2 Sol"
+        ],
+        "swe-rebench": [
+          "GPT-6.2 Sol"
+        ],
+        "artificial-analysis": [
+          "GPT-6.2 Sol"
+        ],
+        "epoch": [
+          "GPT-6.2 Sol"
+        ],
+        "arena": [
+          "GPT-6.2 Sol"
+        ],
+        "cognition": [
+          "GPT-6.2 Sol"
+        ],
+        "openrouter": [
+          "openai/gpt-6.2-sol",
+          "openai/gpt-6.2-sol-20261117"
+        ],
+        "models.dev": [
+          "kunavo/gpt-6-2-sol",
+          "requesty/gpt-6.2-sol",
+          "nearai/openai/gpt-6.2-sol",
+          "steadyrouter/gpt-6.2-sol",
+          "perplexity-agent/openai/gpt-6.2-sol",
+          "aigrow/gpt-6.2-sol",
+          "openrouter/openai/gpt-6.2-sol",
+          "respan/gpt-6.2-sol",
+          "llmgateway-providers/aws-mantle/gpt-6.2-sol",
+          "llmgateway-providers/openai/gpt-6.2-sol",
+          "llmgateway-providers/azure/gpt-6.2-sol",
+          "tokenharbor/gpt-6.2-sol",
+          "github-copilot/gpt-6.2-sol",
+          "crossmodel/openai/gpt-6.2-sol",
+          "llmgateway/gpt-6.2-sol",
+          "amazon-bedrock/openai.gpt-6.2-sol",
+          "orcarouter/openai/gpt-6.2-sol",
+          "digitalocean/openai-gpt-6.2-sol",
+          "kilo/openai/gpt-6.2-sol",
+          "merge-gateway/openai/gpt-6.2-sol",
+          "azure-cognitive-services/gpt-6.2-sol",
+          "kenari/gpt-6-2-sol",
+          "abacus/gpt-6.2-sol",
+          "vercel/openai/gpt-6.2-sol",
+          "trustedrouter/openai/gpt-6.2-sol",
+          "vivgrid/gpt-6.2-sol",
+          "opencode/gpt-6.2-sol",
+          "edenai/gpt-6.2-sol",
+          "prime/openai/gpt-6.2-sol",
+          "cloudflare-ai-gateway/openai/gpt-6.2-sol",
+          "302ai/gpt-6.2-sol",
+          "openai/gpt-6.2-sol",
+          "aihubmix/gpt-6.2-sol",
+          "saygm/gpt-6.2-sol",
+          "novita-ai/openai/gpt-6.2-sol",
+          "fastrouter/openai/gpt-6.2-sol",
+          "concentrate/gpt-6.2-sol",
+          "nano-gpt/openai/gpt-6.2-sol",
+          "azure/gpt-6.2-sol",
+          "ofox/openai/gpt-6.2-sol",
+          "cortecs/gpt-6.2-sol"
+        ]
+      },
+      "price": {
+        "input": 2,
+        "output": 10
+      }
+    },
+    "gpt-6.1-sol": {
+      "vendor": "openai",
+      "released": "2026-09-29",
+      "routes": {
+        "gpt-6.1-sol": "codex-cli",
+        "copilot-gpt-6.1-sol": "copilot-cli"
+      },
+      "aliases": {
+        "vals": [
+          "GPT-6.1 Sol"
+        ],
+        "scale-labs": [
+          "GPT 6.1 Sol"
+        ],
+        "artificial-analysis": [
+          "GPT-6.1 Sol"
+        ],
+        "epoch": [
+          "GPT-6.1 Sol"
+        ],
+        "arena": [
+          "GPT-6.1 Sol"
+        ],
+        "cognition": [
+          "GPT-6.1 Sol"
+        ],
+        "openrouter": [
+          "openai/gpt-6.1-sol",
+          "openai/gpt-6.1-sol-20260929"
+        ],
+        "models.dev": [
+          "kunavo/gpt-6-1-sol",
+          "requesty/gpt-6.1-sol",
+          "nearai/openai/gpt-6.1-sol",
+          "steadyrouter/gpt-6.1-sol",
+          "korouter/gpt-6.1-sol",
+          "perplexity-agent/openai/gpt-6.1-sol",
+          "frogbot/gpt-6-1-sol",
+          "aigrow/gpt-6.1-sol",
+          "openrouter/openai/gpt-6.1-sol",
+          "respan/gpt-6.1-sol",
+          "databricks/databricks-gpt-6-1-sol",
+          "llmgateway-providers/aws-mantle/gpt-6.1-sol",
+          "llmgateway-providers/openai/gpt-6.1-sol",
+          "llmgateway-providers/azure/gpt-6.1-sol",
+          "tokenharbor/gpt-6.1-sol",
+          "cheapest-token/gpt-6.1-sol",
+          "github-copilot/gpt-6.1-sol",
+          "crossmodel/openai/gpt-6.1-sol",
+          "dothoosh/gpt-6.1-sol",
+          "llmgateway/gpt-6.1-sol",
+          "sparrowcodes/openai/gpt-6.1-sol",
+          "aixy/openai/gpt-6.1-sol",
+          "amazon-bedrock/openai.gpt-6.1-sol",
+          "orcarouter/openai/gpt-6.1-sol",
+          "xxapi/gpt-6.1-sol",
+          "digitalocean/openai-gpt-6-1-sol",
+          "kilo/openai/gpt-6.1-sol",
+          "synthorai/gpt-6.1-sol",
+          "merge-gateway/openai/gpt-6.1-sol",
+          "azure-cognitive-services/gpt-6.1-sol",
+          "kenari/gpt-6-1-sol",
+          "outerlabs/gpt-6.1-sol",
+          "abacus/gpt-6.1-sol",
+          "commandcode/gpt-6.1-sol",
+          "vercel/openai/gpt-6.1-sol",
+          "teapot-router/gpt-6.1-sol",
+          "trustedrouter/openai/gpt-6.1-sol",
+          "vivgrid/gpt-6.1-sol",
+          "bumo/gpt-6.1-sol",
+          "opencode/gpt-6.1-sol",
+          "edenai/gpt-6.1-sol",
+          "prime/openai/gpt-6.1-sol",
+          "sap-ai-core/gpt-6.1-sol",
+          "neon/gpt-6-1-sol",
+          "cloudflare-ai-gateway/openai/gpt-6.1-sol",
+          "302ai/gpt-6.1-sol",
+          "openai/gpt-6.1-sol",
+          "aihubmix/gpt-6.1-sol",
+          "saygm/gpt-6.1-sol",
+          "jzstoken/gpt-6.1-sol",
+          "fastrouter/openai/gpt-6.1-sol",
+          "concentrate/gpt-6.1-sol",
+          "nano-gpt/openai/gpt-6.1-sol",
+          "azure/gpt-6.1-sol",
+          "iteracompute/openai/gpt-6.1-sol",
+          "uplinkswitch/gpt-6.1-sol",
+          "aimlapi/openai/gpt-6.1-sol",
+          "ofox/openai/gpt-6.1-sol",
+          "proxystacks/gpt-6.1-sol",
+          "teamorouter/gpt-6.1-sol",
+          "cortecs/gpt-6.1-sol"
+        ]
+      },
+      "price": {
+        "input": 2,
+        "output": 10
+      }
+    },
+    "gpt-6-sol": {
+      "vendor": "openai",
+      "released": "2026-09-22",
+      "routes": {
+        "gpt-6-sol": "codex-cli"
+      },
+      "aliases": {
+        "vals": [
+          "GPT-6 Sol"
+        ],
+        "epoch": [
+          "GPT-6 Sol"
+        ],
+        "arena": [
+          "GPT-6 Sol"
+        ],
+        "cognition": [
+          "GPT-6 Sol"
+        ],
+        "openrouter": [
+          "openai/gpt-6-sol",
+          "openai/gpt-6-sol-20260922"
+        ],
+        "models.dev": [
+          "zenmux/openai/gpt-6-sol",
+          "kunavo/gpt-6-sol",
+          "requesty/gpt-6-sol",
+          "nearai/openai/gpt-6-sol",
+          "korouter/gpt-6-sol",
+          "perplexity-agent/openai/gpt-6-sol",
+          "frogbot/gpt-6-sol",
+          "openrouter/openai/gpt-6-sol",
+          "respan/gpt-6-sol",
+          "databricks/databricks-gpt-6-sol",
+          "llmgateway-providers/aws-mantle/gpt-6-sol",
+          "llmgateway-providers/openai/gpt-6-sol",
+          "llmgateway-providers/azure/gpt-6-sol",
+          "tokenharbor/gpt-6-sol",
+          "cheapest-token/gpt-6-sol",
+          "github-copilot/gpt-6-sol",
+          "crossmodel/openai/gpt-6-sol",
+          "venice/openai-gpt-6-sol",
+          "llmgateway/gpt-6-sol",
+          "aixy/openai/gpt-6-sol",
+          "amazon-bedrock/openai.gpt-6-sol",
+          "orcarouter/openai/gpt-6-sol",
+          "xxapi/gpt-6-sol",
+          "digitalocean/openai-gpt-6-sol",
+          "kilo/openai/gpt-6-sol",
+          "synthorai/gpt-6-sol",
+          "merge-gateway/openai/gpt-6-sol",
+          "azure-cognitive-services/gpt-6-sol",
+          "kenari/gpt-6-sol",
+          "outerlabs/gpt-6-sol",
+          "abacus/gpt-6-sol",
+          "commandcode/gpt-6-sol",
+          "vercel/openai/gpt-6-sol",
+          "trustedrouter/openai/gpt-6-sol",
+          "vivgrid/gpt-6-sol",
+          "opencode/gpt-6-sol",
+          "edenai/gpt-6-sol",
+          "prime/openai/gpt-6-sol",
+          "neon/gpt-6-sol",
+          "cloudflare-ai-gateway/openai/gpt-6-sol",
+          "302ai/gpt-6-sol",
+          "openai/gpt-6-sol",
+          "aihubmix/gpt-6-sol",
+          "saygm/gpt-6-sol",
+          "fastrouter/openai/gpt-6-sol",
+          "boundless/gpt-6-sol",
+          "concentrate/gpt-6-sol",
+          "nano-gpt/openai/gpt-6-sol",
+          "azure/gpt-6-sol",
+          "uplinkswitch/gpt-6-sol",
+          "aimlapi/openai/gpt-6-sol",
+          "ofox/openai/gpt-6-sol",
+          "proxystacks/gpt-6-sol",
+          "cortecs/gpt-6-sol"
+        ]
+      },
+      "price": {
+        "input": 2,
+        "output": 10
+      }
+    },
+    "gpt-6.1-terra": {
+      "vendor": "openai",
+      "released": "2026-10-26",
+      "routes": {
+        "gpt-6.1-terra": "codex-cli"
+      },
+      "aliases": {
+        "vals": [
+          "GPT-6.1 Terra"
+        ],
+        "artificial-analysis": [
+          "GPT-6.1 Terra"
+        ],
+        "epoch": [
+          "GPT-6.1 Terra"
+        ],
+        "arena": [
+          "GPT-6.1 Terra"
+        ],
+        "openrouter": [
+          "openai/gpt-6.1-terra",
+          "openai/gpt-6.1-terra-20261026"
+        ],
+        "models.dev": [
+          "kunavo/gpt-6-1-terra",
+          "requesty/gpt-6.1-terra",
+          "perplexity-agent/openai/gpt-6.1-terra",
+          "aigrow/gpt-6.1-terra",
+          "openrouter/openai/gpt-6.1-terra",
+          "respan/gpt-6.1-terra",
+          "databricks/databricks-gpt-6-1-terra",
+          "llmgateway-providers/aws-mantle/gpt-6.1-terra",
+          "llmgateway-providers/openai/gpt-6.1-terra",
+          "llmgateway-providers/azure/gpt-6.1-terra",
+          "tokenharbor/gpt-6.1-terra",
+          "cheapest-token/gpt-6.1-terra",
+          "github-copilot/gpt-6.1-terra",
+          "crossmodel/openai/gpt-6.1-terra",
+          "llmgateway/gpt-6.1-terra",
+          "sparrowcodes/openai/gpt-6.1-terra",
+          "amazon-bedrock/openai.gpt-6.1-terra",
+          "orcarouter/openai/gpt-6.1-terra",
+          "digitalocean/openai-gpt-6.1-terra",
+          "kilo/openai/gpt-6.1-terra",
+          "merge-gateway/openai/gpt-6.1-terra",
+          "azure-cognitive-services/gpt-6.1-terra",
+          "kenari/gpt-6-1-terra",
+          "outerlabs/gpt-6.1-terra",
+          "abacus/gpt-6.1-terra",
+          "commandcode/gpt-6.1-terra",
+          "vercel/openai/gpt-6.1-terra",
+          "trustedrouter/openai/gpt-6.1-terra",
+          "vivgrid/gpt-6.1-terra",
+          "edenai/gpt-6.1-terra",
+          "cloudflare-ai-gateway/openai/gpt-6.1-terra",
+          "302ai/gpt-6.1-terra",
+          "openai/gpt-6.1-terra",
+          "aihubmix/gpt-6.1-terra",
+          "saygm/gpt-6.1-terra",
+          "novita-ai/openai/gpt-6.1-terra",
+          "jzstoken/gpt-6.1-terra",
+          "fastrouter/openai/gpt-6.1-terra",
+          "concentrate/gpt-6.1-terra",
+          "nano-gpt/openai/gpt-6.1-terra",
+          "azure/gpt-6.1-terra",
+          "aimlapi/openai/gpt-6.1-terra",
+          "ofox/openai/gpt-6.1-terra",
+          "cortecs/gpt-6.1-terra"
+        ]
+      },
+      "price": {
+        "input": 1,
+        "output": 5
+      }
+    },
+    "gpt-6-luna": {
+      "vendor": "openai",
+      "released": "2026-09-22",
+      "routes": {
+        "gpt-6-luna": "codex-cli",
+        "copilot-gpt-6-luna": "copilot-cli",
+        "jetbrains-gpt-6-luna": "junie",
+        "kiro-gpt-6-luna": "kiro-cli"
+      },
+      "aliases": {
+        "vals": [
+          "GPT-6 Luna"
+        ],
+        "artificial-analysis": [
+          "GPT-6 Luna"
+        ],
+        "epoch": [
+          "GPT-6 Luna"
+        ],
+        "arena": [
+          "GPT-6 Luna"
+        ],
+        "cognition": [
+          "GPT-6 Luna"
+        ],
+        "openrouter": [
+          "openai/gpt-6-luna",
+          "openai/gpt-6-luna-20260922"
+        ],
+        "models.dev": [
+          "requesty/gpt-6-luna",
+          "nearai/openai/gpt-6-luna",
+          "perplexity-agent/openai/gpt-6-luna",
+          "frogbot/gpt-6-luna",
+          "aigrow/gpt-6-luna",
+          "openrouter/openai/gpt-6-luna",
+          "respan/gpt-6-luna",
+          "databricks/databricks-gpt-6-luna",
+          "llmgateway-providers/aws-mantle/gpt-6-luna",
+          "llmgateway-providers/openai/gpt-6-luna",
+          "llmgateway-providers/azure/gpt-6-luna",
+          "obscurify/openai/gpt-6-luna",
+          "tokenharbor/gpt-6-luna",
+          "cheapest-token/gpt-6-luna",
+          "github-copilot/gpt-6-luna",
+          "crossmodel/openai/gpt-6-luna",
+          "dothoosh/gpt-6-luna",
+          "venice/openai-gpt-6-luna",
+          "llmgateway/gpt-6-luna",
+          "sparrowcodes/openai/gpt-6-luna",
+          "aixy/openai/gpt-6-luna",
+          "amazon-bedrock/openai.gpt-6-luna",
+          "standardcompute/openai/gpt-6-luna",
+          "orcarouter/openai/gpt-6-luna",
+          "digitalocean/openai-gpt-6-luna",
+          "kilo/openai/gpt-6-luna",
+          "synthorai/gpt-6-luna",
+          "merge-gateway/openai/gpt-6-luna",
+          "azure-cognitive-services/gpt-6-luna",
+          "kenari/gpt-6-luna",
+          "outerlabs/gpt-6-luna",
+          "abacus/gpt-6-luna",
+          "commandcode/gpt-6-luna",
+          "vercel/openai/gpt-6-luna",
+          "trustedrouter/openai/gpt-6-luna",
+          "ruapi/gpt-6-luna",
+          "vivgrid/gpt-6-luna",
+          "bumo/gpt-6-luna",
+          "opencode/gpt-6-luna",
+          "edenai/gpt-6-luna",
+          "prime/openai/gpt-6-luna",
+          "sap-ai-core/gpt-6-luna",
+          "neon/gpt-6-luna",
+          "cloudflare-ai-gateway/openai/gpt-6-luna",
+          "302ai/gpt-6-luna",
+          "openai/gpt-6-luna",
+          "aihubmix/gpt-6-luna",
+          "saygm/gpt-6-luna",
+          "fastrouter/openai/gpt-6-luna",
+          "boundless/gpt-6-luna",
+          "concentrate/gpt-6-luna",
+          "nano-gpt/openai/gpt-6-luna",
+          "azure/gpt-6-luna",
+          "iteracompute/openai/gpt-6-luna",
+          "opencode-go/gpt-6-luna",
+          "uplinkswitch/gpt-6-luna",
+          "aimlapi/openai/gpt-6-luna",
+          "ofox/openai/gpt-6-luna",
+          "proxystacks/gpt-6-luna",
+          "opper/gpt-6-luna",
+          "cortecs/gpt-6-luna"
+        ]
+      },
+      "price": {
+        "input": 0.1,
+        "output": 0.5
+      }
+    },
+    "gpt-5.6-luna": {
+      "vendor": "openai",
+      "released": "2026-07-09",
+      "routes": {
+        "gpt-5.6-luna": "codex-cli",
+        "kiro-gpt-5.6-luna": "kiro-cli"
+      },
+      "aliases": {
+        "vals": [
+          "GPT-5.6 Luna"
+        ],
+        "epoch": [
+          "GPT-5.6 Luna"
+        ],
+        "arena": [
+          "GPT-5.6 Luna"
+        ],
+        "openrouter": [
+          "openai/gpt-5.6-luna",
+          "openai/gpt-5.6-luna-20260709"
+        ],
+        "models.dev": [
+          "zenmux/openai/gpt-5.6-luna",
+          "requesty/gpt-5.6-luna",
+          "nearai/openai/gpt-5.6-luna",
+          "perplexity-agent/openai/gpt-5.6-luna",
+          "snowflake-cortex/openai-gpt-5.6-luna",
+          "frogbot/gpt-5-6-luna",
+          "openrouter/openai/gpt-5.6-luna",
+          "databricks/databricks-gpt-5-6-luna",
+          "llmgateway-providers/aws-mantle/gpt-5.6-luna",
+          "llmgateway-providers/openai/gpt-5.6-luna",
+          "llmgateway-providers/azure/gpt-5.6-luna",
+          "moneo/gpt-5-6-luna",
+          "tokenharbor/gpt-5.6-luna",
+          "cheapest-token/gpt-5.6-luna",
+          "github-copilot/gpt-5.6-luna",
+          "crossmodel/openai/gpt-5.6-luna",
+          "llmgateway/gpt-5.6-luna",
+          "aixy/openai/gpt-5.6-luna",
+          "amazon-bedrock/openai.gpt-5.6-luna",
+          "standardcompute/openai/gpt-5.6-luna",
+          "orcarouter/openai/gpt-5.6-luna",
+          "xxapi/gpt-5.6-luna",
+          "digitalocean/openai-gpt-5.6-luna",
+          "kilo/openai/gpt-5.6-luna",
+          "ai-router/gpt-5.6-luna",
+          "merge-gateway/openai/gpt-5.6-luna",
+          "azure-cognitive-services/gpt-5.6-luna",
+          "kenari/gpt-5-6-luna",
+          "outerlabs/gpt-5.6-luna",
+          "abacus/gpt-5.6-luna",
+          "commandcode/gpt-5.6-luna",
+          "zerogpu/gpt-5.6-luna",
+          "vercel/openai/gpt-5.6-luna",
+          "toapis/gpt-5.6-luna",
+          "bothub/gpt-5.6-luna",
+          "trustedrouter/openai/gpt-5.6-luna",
+          "vivgrid/gpt-5.6-luna",
+          "bumo/gpt-5.6-luna",
+          "opencode/gpt-5.6-luna",
+          "edenai/gpt-5.6-luna",
+          "impossibl/openai/gpt-5.6-luna",
+          "prime/openai/gpt-5.6-luna",
+          "sap-ai-core/gpt-5.6-luna",
+          "neon/gpt-5-6-luna",
+          "cloudflare-ai-gateway/openai/gpt-5.6-luna",
+          "302ai/gpt-5.6-luna",
+          "openai/gpt-5.6-luna",
+          "aihubmix/gpt-5.6-luna",
+          "saygm/gpt-5.6-luna",
+          "sandbase/openai/gpt-5.6-luna",
+          "fastrouter/openai/gpt-5.6-luna",
+          "concentrate/gpt-5.6-luna",
+          "nano-gpt/openai/gpt-5.6-luna",
+          "azure/gpt-5.6-luna",
+          "opencode-go/gpt-5.6-luna",
+          "aimlapi/openai/gpt-5.6-luna",
+          "ofox/openai/gpt-5.6-luna",
+          "proxystacks/gpt-5.6-luna",
+          "opper/gpt-5.6-luna",
+          "cortecs/gpt-5.6-luna",
+          "gisoo/gpt-5.6-luna"
+        ]
+      },
+      "price": {
+        "input": 0.2,
+        "output": 1.2
+      }
+    },
+    "grok-4.7": {
+      "vendor": "xai",
+      "released": "2026-09-21",
+      "routes": {
+        "grok-4.7": "grok-cli",
+        "kiro-grok-4.7": "kiro-cli"
+      },
+      "aliases": {
+        "vals": [
+          "Grok 4.7"
+        ],
+        "artificial-analysis": [
+          "Grok 4.7"
+        ],
+        "epoch": [
+          "Grok 4.7"
+        ],
+        "arena": [
+          "Grok 4.7"
+        ],
+        "cognition": [
+          "Grok 4.7"
+        ],
+        "openrouter": [
+          "x-ai/grok-4.7",
+          "x-ai/grok-4.7-20260916"
+        ],
+        "models.dev": [
+          "xai/grok-4.7",
+          "nearai/x-ai/grok-4.7",
+          "perplexity-agent/xai/grok-4.7",
+          "openrouter/x-ai/grok-4.7",
+          "llmgateway-providers/xai/grok-4-7",
+          "obscurify/x-ai/grok-4.7",
+          "crossmodel/x-ai/grok-4.7",
+          "kilo/x-ai/grok-4.7",
+          "google-vertex/xai/grok-4.7",
+          "merge-gateway/xai/grok-4.7",
+          "commandcode/xai/grok-4.7",
+          "trustedrouter/x-ai/grok-4.7",
+          "prime/x-ai/grok-4.7",
+          "cloudflare-ai-gateway/xai/grok-4.7",
+          "fastrouter/x-ai/grok-4.7",
+          "nano-gpt/x-ai/grok-4.7",
+          "ofox/x-ai/grok-4.7"
+        ]
+      },
+      "price": {
+        "input": 2,
+        "output": 6
+      }
+    },
+    "grok-build-0.1": {
+      "vendor": "xai",
+      "routes": {},
+      "aliases": {
+        "vals": [
+          "Grok Build 0.1"
+        ],
+        "models.dev": [
+          "merge-gateway/xai/grok-build-0.1",
+          "fastrouter/x-ai/grok-build-0.1"
+        ]
+      }
+    },
+    "qwen3-coder-next": {
+      "vendor": "alibaba",
+      "released": "2026-02-03",
+      "routes": {},
+      "aliases": {
+        "artificial-analysis": [
+          "Qwen3 Coder Next"
+        ],
+        "swe-rebench": [
+          "Qwen3-Coder-Next"
+        ],
+        "openrouter": [
+          "qwen/qwen3-coder-next",
+          "qwen/qwen3-coder-next-2025-02-03"
+        ],
+        "models.dev": [
+          "openrouter/qwen/qwen3-coder-next",
+          "kilo/qwen/qwen3-coder-next",
+          "merge-gateway/qwen/qwen3-coder-next",
+          "vercel/alibaba/qwen3-coder-next",
+          "trustedrouter/qwen/qwen3-coder-next",
+          "jiekou/qwen/qwen3-coder-next",
+          "nano-gpt/qwen/qwen3-coder-next"
+        ]
+      },
+      "price": {
+        "input": 0.12,
+        "output": 0.8
+      }
+    },
+    "swe-2-flash": {
+      "vendor": "cognition",
+      "routes": {
+        "devin-swe-2-flash": "devin-cli"
+      },
+      "aliases": {
+        "cognition": [
+          "SWE-2 Flash"
+        ]
+      }
+    },
+    "swe-2-1": {
+      "vendor": "cognition",
+      "routes": {
+        "devin-swe-2-1": "devin-cli"
+      },
+      "aliases": {
+        "cognition": [
+          "SWE-2.1"
+        ]
+      }
+    },
+    "swe-2": {
+      "vendor": "cognition",
+      "routes": {
+        "devin-swe-2": "devin-cli"
+      },
+      "aliases": {
+        "cognition": [
+          "SWE-2"
+        ]
+      }
+    },
+    "gemini-4-argon": {
+      "vendor": "google",
+      "released": "2026-10-13",
+      "routes": {
+        "gemini-4-argon": "antigravity"
+      },
+      "aliases": {
+        "vals": [
+          "Gemini 4 Argon"
+        ],
+        "scale-labs": [
+          "Gemini 4 Argon"
+        ],
+        "artificial-analysis": [
+          "Gemini 4 Argon"
+        ],
+        "epoch": [
+          "Gemini 4 Argon"
+        ],
+        "arena": [
+          "Gemini 4 Argon"
+        ],
+        "cognition": [
+          "Gemini 4 Argon"
+        ],
+        "openrouter": [
+          "google/gemini-4-argon",
+          "google/gemini-4-argon-20261013"
+        ],
+        "models.dev": [
+          "requesty/gemini-4-argon",
+          "steadyrouter/gemini-4-argon",
+          "perplexity-agent/google/gemini-4-argon",
+          "frogbot/gemini-4-argon",
+          "aigrow/gemini-4-argon",
+          "openrouter/google/gemini-4-argon",
+          "databricks/databricks-gemini-4-argon",
+          "llmgateway-providers/google-vertex/gemini-4-argon",
+          "tokenharbor/gemini-4-argon",
+          "dothoosh/gemini-4-argon",
+          "venice/gemini-4-argon",
+          "llmgateway/gemini-4-argon",
+          "sparrowcodes/google/gemini-4-argon",
+          "orcarouter/google/gemini-4-argon",
+          "kilo/google/gemini-4-argon",
+          "google-vertex/gemini-4-argon",
+          "merge-gateway/google/gemini-4-argon",
+          "abacus/gemini-4-argon",
+          "commandcode/google/gemini-4-argon",
+          "vercel/google/gemini-4-argon",
+          "trustedrouter/google/gemini-4-argon",
+          "opencode/gemini-4-argon",
+          "edenai/gemini-4-argon",
+          "prime/google/gemini-4-argon",
+          "neon/gemini-4-argon",
+          "cloudflare-ai-gateway/google/gemini-4-argon",
+          "302ai/gemini-4-argon",
+          "aihubmix/gemini-4-argon",
+          "saygm/gemini-4-argon",
+          "concentrate/gemini-4-argon",
+          "nano-gpt/google/gemini-4-argon",
+          "iteracompute/gemini/gemini-4-argon",
+          "opencode-go/gemini-4-argon",
+          "uplinkswitch/gemini-4-argon",
+          "ofox/google/gemini-4-argon",
+          "cortecs/gemini-4-argon",
+          "gisoo/gemini-4-argon"
+        ]
+      },
+      "price": {
+        "input": 4,
+        "output": 20
+      }
+    },
+    "gemini-4-hydrogen": {
+      "vendor": "google",
+      "released": "2026-11-12",
+      "routes": {
+        "gemini-4-hydrogen": "antigravity"
+      },
+      "aliases": {
+        "vals": [
+          "Gemini 4 Hydrogen"
+        ],
+        "artificial-analysis": [
+          "Gemini 4 Hydrogen"
+        ],
+        "epoch": [
+          "Gemini 4 Hydrogen"
+        ],
+        "arena": [
+          "Gemini 4 Hydrogen"
+        ],
+        "cognition": [
+          "Gemini 4 Hydrogen"
+        ],
+        "openrouter": [
+          "google/gemini-4-hydrogen",
+          "google/gemini-4-hydrogen-20261112"
+        ],
+        "models.dev": [
+          "ezkielyna/gemini-4-hydrogen",
+          "requesty/gemini-4-hydrogen",
+          "nearai/google/gemini-4-hydrogen",
+          "steadyrouter/gemini-4-hydrogen",
+          "perplexity-agent/google/gemini-4-hydrogen",
+          "aigrow/gemini-4-hydrogen",
+          "openrouter/google/gemini-4-hydrogen",
+          "llmgateway-providers/google-vertex/gemini-4-hydrogen",
+          "llmgateway-providers/google-ai-studio/gemini-4-hydrogen",
+          "tokenharbor/gemini-4-hydrogen",
+          "github-copilot/gemini-4-hydrogen",
+          "crossmodel/gemini/gemini-4-hydrogen",
+          "venice/gemini-4-hydrogen",
+          "llmgateway/gemini-4-hydrogen",
+          "aixy/gemini/gemini-4-hydrogen",
+          "orcarouter/google/gemini-4-hydrogen",
+          "kilo/google/gemini-4-hydrogen",
+          "google-vertex/gemini-4-hydrogen",
+          "merge-gateway/google/gemini-4-hydrogen",
+          "kenari/gemini-4-hydrogen",
+          "abacus/gemini-4-hydrogen",
+          "vercel/google/gemini-4-hydrogen",
+          "trustedrouter/google/gemini-4-hydrogen",
+          "vivgrid/gemini-4-hydrogen",
+          "opencode/gemini-4-hydrogen",
+          "edenai/gemini-4-hydrogen",
+          "prime/google/gemini-4-hydrogen",
+          "cloudflare-ai-gateway/google/gemini-4-hydrogen",
+          "302ai/gemini-4-hydrogen",
+          "aihubmix/gemini-4-hydrogen",
+          "saygm/gemini-4-hydrogen",
+          "fastrouter/google/gemini-4-hydrogen",
+          "concentrate/gemini-4-hydrogen",
+          "nano-gpt/google/gemini-4-hydrogen",
+          "google/gemini-4-hydrogen",
+          "ofox/google/gemini-4-hydrogen",
+          "cortecs/gemini-4-hydrogen"
+        ]
+      },
+      "price": {
+        "input": 1.5,
+        "output": 7.5
+      }
+    },
+    "gemini-4-neon": {
+      "vendor": "google",
+      "released": "2026-11-18",
+      "routes": {
+        "gemini-4-neon": "antigravity"
+      },
+      "aliases": {
+        "vals": [
+          "Gemini 4 Neon"
+        ],
+        "swe-rebench": [
+          "Gemini 4 Neon"
+        ],
+        "artificial-analysis": [
+          "Gemini 4 Neon"
+        ],
+        "epoch": [
+          "Gemini 4 Neon"
+        ],
+        "arena": [
+          "Gemini 4 Neon"
+        ],
+        "cognition": [
+          "Gemini 4 Neon"
+        ],
+        "openrouter": [
+          "google/gemini-4-neon",
+          "google/gemini-4-neon-20261118"
+        ],
+        "models.dev": [
+          "requesty/gemini-4-neon",
+          "nearai/google/gemini-4-neon",
+          "perplexity-agent/google/gemini-4-neon",
+          "aigrow/gemini-4-neon",
+          "openrouter/google/gemini-4-neon",
+          "llmgateway-providers/google-vertex/gemini-4-neon",
+          "llmgateway-providers/google-ai-studio/gemini-4-neon",
+          "tokenharbor/gemini-4-neon",
+          "github-copilot/gemini-4-neon",
+          "crossmodel/gemini/gemini-4-neon",
+          "venice/gemini-4-neon",
+          "llmgateway/gemini-4-neon",
+          "aixy/gemini/gemini-4-neon",
+          "kilo/google/gemini-4-neon",
+          "google-vertex/gemini-4-neon",
+          "merge-gateway/google/gemini-4-neon",
+          "kenari/gemini-4-neon",
+          "abacus/gemini-4-neon",
+          "vercel/google/gemini-4-neon",
+          "trustedrouter/google/gemini-4-neon",
+          "vivgrid/gemini-4-neon",
+          "opencode/gemini-4-neon",
+          "edenai/gemini-4-neon",
+          "prime/google/gemini-4-neon",
+          "cloudflare-ai-gateway/google/gemini-4-neon",
+          "302ai/gemini-4-neon",
+          "aihubmix/gemini-4-neon",
+          "saygm/gemini-4-neon",
+          "fastrouter/google/gemini-4-neon",
+          "concentrate/gemini-4-neon",
+          "nano-gpt/google/gemini-4-neon",
+          "google/gemini-4-neon",
+          "ofox/google/gemini-4-neon",
+          "cortecs/gemini-4-neon"
+        ]
+      },
+      "price": {
+        "input": 3,
+        "output": 15
+      }
+    },
+    "gemini-4-carbon": {
+      "vendor": "google",
+      "released": "2026-11-10",
+      "routes": {
+        "gemini-4-carbon": "antigravity"
+      },
+      "aliases": {
+        "vals": [
+          "Gemini 4 Carbon"
+        ],
+        "artificial-analysis": [
+          "Gemini 4 Carbon"
+        ],
+        "epoch": [
+          "Gemini 4 Carbon"
+        ],
+        "arena": [
+          "Gemini 4 Carbon"
+        ],
+        "cognition": [
+          "Gemini 4 Carbon"
+        ],
+        "openrouter": [
+          "google/gemini-4-carbon",
+          "google/gemini-4-carbon-20261110"
+        ],
+        "models.dev": [
+          "ezkielyna/gemini-4-carbon",
+          "requesty/gemini-4-carbon",
+          "nearai/google/gemini-4-carbon",
+          "steadyrouter/gemini-4-carbon",
+          "perplexity-agent/google/gemini-4-carbon",
+          "aigrow/gemini-4-carbon",
+          "openrouter/google/gemini-4-carbon",
+          "llmgateway-providers/google-vertex/gemini-4-carbon",
+          "llmgateway-providers/google-ai-studio/gemini-4-carbon",
+          "tokenharbor/gemini-4-carbon",
+          "github-copilot/gemini-4-carbon",
+          "crossmodel/gemini/gemini-4-carbon",
+          "venice/gemini-4-carbon",
+          "llmgateway/gemini-4-carbon",
+          "aixy/gemini/gemini-4-carbon",
+          "orcarouter/google/gemini-4-carbon",
+          "kilo/google/gemini-4-carbon",
+          "google-vertex/gemini-4-carbon",
+          "merge-gateway/google/gemini-4-carbon",
+          "kenari/gemini-4-carbon",
+          "abacus/gemini-4-carbon",
+          "vercel/google/gemini-4-carbon",
+          "trustedrouter/google/gemini-4-carbon",
+          "vivgrid/gemini-4-carbon",
+          "opencode/gemini-4-carbon",
+          "edenai/gemini-4-carbon",
+          "prime/google/gemini-4-carbon",
+          "cloudflare-ai-gateway/google/gemini-4-carbon",
+          "302ai/gemini-4-carbon",
+          "aihubmix/gemini-4-carbon",
+          "saygm/gemini-4-carbon",
+          "fastrouter/google/gemini-4-carbon",
+          "concentrate/gemini-4-carbon",
+          "nano-gpt/google/gemini-4-carbon",
+          "google/gemini-4-carbon",
+          "ofox/google/gemini-4-carbon",
+          "cortecs/gemini-4-carbon"
+        ]
+      },
+      "price": {
+        "input": 4,
+        "output": 20
+      }
+    },
+    "gemini-helium": {
+      "vendor": "google",
+      "released": "2026-12-18",
+      "routes": {
+        "gemini-helium": "antigravity"
+      },
+      "aliases": {
+        "artificial-analysis": [
+          "Gemini Helium"
+        ],
+        "vals": [
+          "Gemini Helium"
+        ],
+        "arena": [
+          "Gemini Helium"
+        ],
+        "cognition": [
+          "Gemini Helium"
+        ],
+        "google": [
+          "Gemini Helium"
+        ],
+        "openrouter": [
+          "google/gemini-helium",
+          "google/gemini-helium-20261218"
+        ],
+        "models.dev": [
+          "nearai/google/gemini-helium",
+          "aigrow/gemini-helium",
+          "openrouter/google/gemini-helium",
+          "llmgateway-providers/google-vertex/gemini-helium",
+          "llmgateway-providers/google-ai-studio/gemini-helium",
+          "github-copilot/gemini-helium",
+          "crossmodel/gemini/gemini-helium",
+          "venice/gemini-helium",
+          "llmgateway/gemini-helium",
+          "kilo/google/gemini-helium",
+          "google-vertex/gemini-helium",
+          "merge-gateway/google/gemini-helium",
+          "kenari/gemini-helium",
+          "abacus/gemini-helium",
+          "vercel/google/gemini-helium",
+          "trustedrouter/google/gemini-helium",
+          "opencode/gemini-helium",
+          "edenai/gemini-helium",
+          "cloudflare-ai-gateway/google/gemini-helium",
+          "aihubmix/gemini-helium",
+          "concentrate/gemini-helium",
+          "google/gemini-helium"
+        ]
+      },
+      "price": {
+        "input": 1.5,
+        "output": 7.5
+      }
+    },
+    "gemini-3.8-flash": {
+      "vendor": "google",
+      "released": "2026-09-02",
+      "routes": {
+        "gemini-3.8-flash": "antigravity",
+        "gemini-media-3.8-flash": "gemini-api"
+      },
+      "aliases": {
+        "vals": [
+          "Gemini 3.8 Flash"
+        ],
+        "scale-labs": [
+          "Gemini 3.8 Flash"
+        ],
+        "epoch": [
+          "Gemini 3.8 Flash"
+        ],
+        "arena": [
+          "Gemini 3.8 Flash"
+        ],
+        "openrouter": [
+          "google/gemini-3.8-flash",
+          "google/gemini-3.8-flash-20260902"
+        ],
+        "models.dev": [
+          "ezkielyna/gemini-3.8-flash",
+          "requesty/gemini-3.8-flash",
+          "nearai/google/gemini-3.8-flash",
+          "steadyrouter/gemini-3.8-flash",
+          "perplexity-agent/google/gemini-3.8-flash",
+          "frogbot/gemini-3-8-flash",
+          "aigrow/gemini-3.8-flash",
+          "openrouter/google/gemini-3.8-flash",
+          "respan/gemini-3.8-flash",
+          "databricks/databricks-gemini-3-8-flash",
+          "llmgateway-providers/google-vertex/gemini-3.8-flash",
+          "llmgateway-providers/google-ai-studio/gemini-3.8-flash",
+          "obscurify/google/gemini-3.8-flash",
+          "tokenharbor/gemini-3.8-flash",
+          "crossmodel/gemini/gemini-3.8-flash",
+          "dothoosh/gemini-3.8-flash",
+          "venice/gemini-3-8-flash",
+          "llmgateway/gemini-3.8-flash",
+          "sparrowcodes/google/gemini-3.8-flash",
+          "aixy/gemini/gemini-3.8-flash",
+          "standardcompute/google/gemini-3.8-flash",
+          "orcarouter/google/gemini-3.8-flash",
+          "kilo/google/gemini-3.8-flash",
+          "google-vertex/gemini-3.8-flash",
+          "merge-gateway/google/gemini-3.8-flash",
+          "abacus/gemini-3.8-flash",
+          "commandcode/google/gemini-3.8-flash",
+          "vercel/google/gemini-3.8-flash",
+          "trustedrouter/google/gemini-3.8-flash",
+          "vivgrid/gemini-3.8-flash",
+          "bumo/gemini-3.8-flash",
+          "opencode/gemini-3.8-flash",
+          "edenai/gemini-3.8-flash",
+          "prime/google/gemini-3.8-flash",
+          "sap-ai-core/gemini-3.8-flash",
+          "neon/gemini-3-8-flash",
+          "cloudflare-ai-gateway/google/gemini-3.8-flash",
+          "302ai/gemini-3.8-flash",
+          "aihubmix/gemini-3.8-flash",
+          "saygm/gemini-3.8-flash",
+          "concentrate/gemini-3.8-flash",
+          "nano-gpt/google/gemini-3.8-flash",
+          "iteracompute/gemini/gemini-3.8-flash",
+          "uplinkswitch/gemini-3.8-flash",
+          "google/gemini-3.8-flash",
+          "aimlapi/google/gemini-3-8-flash",
+          "aimlapi/google/gemini-3.8-flash",
+          "ofox/google/gemini-3.8-flash",
+          "opper/gemini-3.8-flash",
+          "cortecs/gemini-3.8-flash",
+          "poe/google/gemini-3.8-flash",
+          "gisoo/gemini-3.8-flash"
+        ]
+      },
+      "price": {
+        "input": 0.825,
+        "output": 4.125
+      }
+    },
+    "kimi-k3-2-flash": {
+      "vendor": "moonshotai",
+      "released": "2026-12-25",
+      "aliases": {
+        "openrouter": [
+          "moonshotai/kimi-k3.2-flash",
+          "moonshotai/kimi-k3.2-flash-20261221"
+        ],
+        "models.dev": [
+          "openrouter/moonshotai/kimi-k3.2-flash",
+          "volcengine-coding-plan/kimi-k3.2-flash",
+          "llmgateway-providers/moonshot/kimi-k3.2-flash",
+          "moonshotai-cn/kimi-k3.2-flash",
+          "venice/kimi-k3-2-flash",
+          "llmgateway/kimi-k3.2-flash",
+          "orcarouter/kimi/kimi-k3.2-flash",
+          "kilo/moonshotai/kimi-k3.2-flash",
+          "abacus/kimi-k3.2-flash",
+          "tencent-tokenhub/kimi-k3.2-flash",
+          "vercel/moonshotai/kimi-k3.2-flash",
+          "trustedrouter/moonshotai/kimi-k3.2-flash",
+          "moonshotai/kimi-k3.2-flash",
+          "volcengine/kimi-k3-2-flash-261221",
+          "nano-gpt/moonshotai/kimi-k3.2-flash",
+          "opencode-go/kimi-k3.2-flash",
+          "ofox/moonshotai/kimi-k3.2-flash"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.3,
+        "output": 1.2
+      }
+    },
+    "subq-savant-1-5": {
+      "vendor": "subquadratic",
+      "released": "2026-12-21",
+      "aliases": {
+        "openrouter": [
+          "subquadratic/subq-savant-1.5",
+          "subquadratic/subq-savant-1.5-20261221"
+        ],
+        "models.dev": [
+          "openrouter/subquadratic/subq-savant-1.5",
+          "tokenharbor/subq-savant-1.5",
+          "kilo/subquadratic/subq-savant-1.5",
+          "vercel/subquadratic/subq-savant-1.5",
+          "trustedrouter/subquadratic/subq-savant-1.5",
+          "subq/subq-savant-1.5",
+          "opencode/subq-savant-1.5",
+          "opencode-go/subq-savant-1.5"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.05,
+        "output": 0.25
+      }
+    },
+    "muse-glimmer-1-5": {
+      "vendor": "meta",
+      "released": "2026-12-18",
+      "aliases": {
+        "openrouter": [
+          "meta/muse-glimmer-1.5",
+          "meta/muse-glimmer-1.5-20261218"
+        ],
+        "models.dev": [
+          "openrouter/meta/muse-glimmer-1.5",
+          "llmgateway-providers/deepinfra/muse-glimmer-1.5",
+          "llmgateway-providers/prime-intellect/muse-glimmer-1.5",
+          "llmgateway-providers/flexai/muse-glimmer-1.5",
+          "venice/muse-glimmer-1-5",
+          "llmgateway/muse-glimmer-1.5",
+          "kilo/meta/muse-glimmer-1.5",
+          "vercel/meta/muse-glimmer-1.5",
+          "concentrate/muse-glimmer-1.5",
+          "nano-gpt/meta/muse-glimmer-1.5"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.3,
+        "output": 1.2
+      }
+    },
+    "mistral-5-flash": {
+      "vendor": "mistralai",
+      "released": "2026-12-17",
+      "aliases": {
+        "openrouter": [
+          "mistralai/mistral-5-flash",
+          "mistralai/mistral-5-flash-20261217"
+        ],
+        "models.dev": [
+          "openrouter/mistralai/mistral-5-flash",
+          "kilo/mistralai/mistral-5-flash",
+          "trustedrouter/mistralai/mistral-5-flash",
+          "nano-gpt/mistralai/mistral-5-flash"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.084,
+        "output": 0.24
+      }
+    },
+    "mistral-5-nano": {
+      "vendor": "mistralai",
+      "released": "2026-12-17",
+      "aliases": {
+        "openrouter": [
+          "mistralai/mistral-5-nano",
+          "mistralai/mistral-5-nano-20261217"
+        ],
+        "models.dev": [
+          "openrouter/mistralai/mistral-5-nano",
+          "kilo/mistralai/mistral-5-nano",
+          "trustedrouter/mistralai/mistral-5-nano",
+          "nano-gpt/mistralai/mistral-5-nano"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.042,
+        "output": 0.12
+      }
+    },
+    "deepseek-v4-1-flash-1214": {
+      "vendor": "deepseek",
+      "released": "2026-12-14",
+      "aliases": {
+        "openrouter": [
+          "deepseek/deepseek-v4.1-flash-1214",
+          "deepseek/deepseek-v4.1-flash-20261214"
+        ],
+        "models.dev": [
+          "ezkielyna/deepseek-v4.1-flash-1214",
+          "aiand/deepseek-ai/deepseek-v4.1-flash-1214",
+          "requesty/deepseek-v4.1-flash-1214",
+          "kimchi/deepseek-v4.1-flash-1214",
+          "melious/deepseek-v4.1-flash-1214",
+          "openrouter/deepseek/deepseek-v4.1-flash-1214",
+          "volcengine-coding-plan/deepseek-v4.1-flash-1214",
+          "phala/deepseek/deepseek-v4.1-flash-1214",
+          "databricks/databricks-deepseek-v4-1-flash-1214",
+          "llmgateway-providers/scx-ai-gp/deepseek-v4.1-flash-1214",
+          "llmgateway-providers/deepinfra/deepseek-v4.1-flash-1214",
+          "llmgateway-providers/thaumic-ai/deepseek-v4.1-flash-1214",
+          "llmgateway-providers/cloudflare/deepseek-v4.1-flash-1214",
+          "llmgateway-providers/prime-intellect/deepseek-v4.1-flash-1214",
+          "llmgateway-providers/runware/deepseek-v4.1-flash-1214",
+          "llmgateway-providers/consensusprotocol/deepseek-v4.1-flash-1214",
+          "llmgateway-providers/flexai/deepseek-v4.1-flash-1214",
+          "llmgateway-providers/alibaba/deepseek-v4.1-flash-1214",
+          "llmgateway-providers/entrim/deepseek-v4.1-flash-1214",
+          "llmgateway-providers/reka-ai/deepseek-v4.1-flash-1214",
+          "llmgateway-providers/together-ai/deepseek-v4.1-flash-1214",
+          "llmgateway-providers/tencent/deepseek-v4.1-flash-1214",
+          "llmgateway-providers/baidu/deepseek-v4.1-flash-1214",
+          "llmgateway-providers/canopywave/deepseek-v4.1-flash-1214",
+          "llmgateway-providers/inference.net/deepseek-v4.1-flash-1214",
+          "llmgateway-providers/deepseek/deepseek-v4.1-flash-1214",
+          "munito-eu/deepseek-ai/deepseek-v4.1-flash-1214",
+          "tokenharbor/deepseek-v4.1-flash-1214",
+          "hyper/deepseek-v4.1-flash-1214",
+          "cheapllm/deepseek-v4.1-flash-1214",
+          "venice/deepseek-v4-1-flash-1214",
+          "empiriolabs/deepseek-v4-1-flash-1214",
+          "llmgateway/deepseek-v4.1-flash-1214",
+          "orcarouter/deepseek/deepseek-v4.1-flash-1214",
+          "alibaba-token-plan/deepseek-v4.1-flash-1214",
+          "alibaba/deepseek-v4.1-flash-1214",
+          "kilo/deepseek/deepseek-v4.1-flash-1214",
+          "greenpt/deepseek-v4.1-flash-1214",
+          "engy/deepseek-v4.1-flash-1214",
+          "tinfoil/deepseek-v4-1-flash-1214",
+          "merge-gateway/deepseek/deepseek-v4.1-flash-1214",
+          "kenari/deepseek-v4-1-flash-1214",
+          "oathbreaker/oathbreaker-deepseek-v4.1-flash-1214",
+          "tencent-tokenhub/deepseek-v4.1-flash-1214",
+          "keln/deepseek-ai/deepseek-v4.1-flash-1214",
+          "vercel/deepseek/deepseek-v4.1-flash-1214",
+          "alibaba-cn/deepseek-v4.1-flash-1214",
+          "alibaba-cn/vanchin/deepseek-v4.1-flash-1214",
+          "trustedrouter/deepseek/deepseek-v4.1-flash-1214",
+          "tensorx/deepseek/deepseek-v4.1-flash-1214",
+          "alibaba-token-plan-cn/deepseek-v4.1-flash-1214",
+          "lyceum/deepseek/deepseek-v4.1-flash-1214",
+          "fortytwo/deepseek/deepseek-v4.1-flash-1214",
+          "tencent-token-plan/deepseek-v4.1-flash-1214",
+          "prime/deepseek/deepseek-v4.1-flash-1214",
+          "cloudflare-ai-gateway/deepseek/deepseek-v4.1-flash-1214",
+          "302ai/deepseek-v4.1-flash-1214",
+          "aihubmix/deepseek-v4.1-flash-1214",
+          "saygm/deepseek-v4.1-flash-1214",
+          "novita-ai/deepseek/deepseek-v4.1-flash-1214",
+          "tencent-token-plan-intl/deepseek-v4.1-flash-1214",
+          "liquid/deepseek-v4.1-flash-1214",
+          "concentrate/deepseek-v4-1-flash-1214",
+          "nano-gpt/deepseek/deepseek-v4.1-flash-1214",
+          "scaleway/deepseek-v4.1-flash-1214",
+          "munito/deepseek-ai/deepseek-v4.1-flash-1214",
+          "ofox/deepseek/deepseek-v4.1-flash-1214",
+          "cortecs/deepseek-v4.1-flash-1214"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.3,
+        "output": 1.2
+      }
+    },
+    "muse-ember-1-1": {
+      "vendor": "meta",
+      "released": "2026-12-08",
+      "aliases": {
+        "openrouter": [
+          "meta/muse-ember-1.1",
+          "meta/muse-ember-1.1-20261208"
+        ],
+        "models.dev": [
+          "openrouter/meta/muse-ember-1.1",
+          "llmgateway-providers/meta/muse-ember-1.1",
+          "llmgateway-providers/vertex-openai/muse-ember-1.1",
+          "tokenharbor/muse-ember-1.1",
+          "empiriolabs/muse-ember-1-1",
+          "llmgateway/muse-ember-1.1",
+          "kilo/meta/muse-ember-1.1",
+          "azure-cognitive-services/muse-ember-1.1",
+          "kenari/muse-ember-1-1",
+          "commandcode/meta/muse-ember-1.1",
+          "vercel/meta/muse-ember-1.1",
+          "meta/muse-ember-1.1",
+          "trustedrouter/meta/muse-ember-1.1",
+          "vivgrid/muse-ember-1.1",
+          "opencode/muse-ember-1.1",
+          "cloudflare-ai-gateway/meta/muse-ember-1.1",
+          "aihubmix/muse-ember-1.1",
+          "concentrate/muse-ember-1.1",
+          "nano-gpt/meta/muse-ember-1.1",
+          "azure/muse-ember-1.1",
+          "opencode-go/muse-ember-1.1"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.07,
+        "output": 0.35
+      }
+    },
+    "qwen4-35b-a3b": {
+      "vendor": "alibaba",
+      "released": "2026-12-04",
+      "aliases": {
+        "openrouter": [
+          "qwen/qwen4-35b-a3b",
+          "qwen/qwen4-35b-a3b-20261203"
+        ],
+        "models.dev": [
+          "openrouter/qwen/qwen4-35b-a3b",
+          "phala/qwen/qwen4-35b-a3b",
+          "llmgateway-providers/alibaba/qwen4-35b-a3b",
+          "aixy/alibaba/qwen4-35b-a3b",
+          "alibaba/qwen4-35b-a3b",
+          "kilo/qwen/qwen4-35b-a3b",
+          "keln/qwen/qwen4-35b-a3b",
+          "vercel/alibaba/qwen4-35b-a3b",
+          "trustedrouter/qwen/qwen4-35b-a3b",
+          "tensorx/qwen/qwen4-35b-a3b",
+          "fortytwo/qwen/qwen4-35b-a3b",
+          "prime/qwen/qwen4-35b-a3b",
+          "novita-ai/qwen/qwen4-35b-a3b",
+          "fastrouter/qwen/qwen4-35b-a3b",
+          "nvidia/qwen/qwen4-35b-a3b",
+          "nano-gpt/qwen/qwen4-35b-a3b"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.06,
+        "output": 0.36
+      }
+    },
+    "minimax-m4": {
+      "vendor": "minimax",
+      "released": "2026-12-03",
+      "aliases": {
+        "openrouter": [
+          "minimax/minimax-m4",
+          "minimax/minimax-m4-20261203"
+        ],
+        "models.dev": [
+          "openrouter/minimax/minimax-m4",
+          "llmgateway-providers/minimax/minimax-m4",
+          "crossmodel/minimax/minimax-m4",
+          "orcarouter/minimax/minimax-m4",
+          "kilo/minimax/minimax-m4",
+          "merge-gateway/minimax/minimax-m4",
+          "vercel/minimax/minimax-m4",
+          "trustedrouter/minimax/minimax-m4",
+          "nano-gpt/minimax/minimax-m4",
+          "ofox/minimax/minimax-m4"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.8,
+        "output": 3.1
+      }
+    },
+    "glm-5-4": {
+      "vendor": "z-ai",
+      "released": "2026-12-02",
+      "aliases": {
+        "openrouter": [
+          "z-ai/glm-5.4",
+          "z-ai/glm-5.4-20261202"
+        ],
+        "models.dev": [
+          "openrouter/z-ai/glm-5.4",
+          "crossmodel/z-ai/glm-5.4",
+          "orcarouter/z-ai/glm-5.4",
+          "kilo/z-ai/glm-5.4",
+          "trustedrouter/z-ai/glm-5.4",
+          "lyceum/z-ai/glm-5.4",
+          "prime/z-ai/glm-5.4",
+          "nano-gpt/z-ai/glm-5.4",
+          "ofox/z-ai/glm-5.4"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 1.4,
+        "output": 4.4
+      }
+    },
+    "ergo-1-0": {
+      "vendor": "amazon",
+      "released": "2026-12-01",
+      "aliases": {
+        "openrouter": [
+          "amazon/ergo-1.0",
+          "amazon/ergo-1.0-20261201"
+        ],
+        "models.dev": [
+          "requesty/ergo-1.0",
+          "kimchi/ergo-1.0",
+          "openrouter/amazon/ergo-1.0",
+          "llmgateway-providers/aws-bedrock/ergo-1.0",
+          "llmgateway-providers/flexai/ergo-1.0",
+          "llmgateway-providers/morph/ergo-1.0",
+          "llmgateway-providers/reka-ai/ergo-1.0",
+          "llmgateway-providers/inference.net/ergo-1.0",
+          "hyper/ergo-1.0",
+          "venice/amazon-ergo-1-0",
+          "llmgateway/ergo-1.0",
+          "orcarouter/amazon/ergo-1.0",
+          "kilo/amazon/ergo-1.0",
+          "engy/ergo-1.0",
+          "merge-gateway/amazon/ergo-1.0",
+          "kenari/ergo-1-0",
+          "vercel/amazon/ergo-1.0",
+          "opencode/amazon-ergo-1.0",
+          "saygm/ergo-1.0",
+          "concentrate/ergo-1.0",
+          "nano-gpt/amazon/ergo-1.0"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 1,
+        "output": 3
+      }
+    },
+    "step-5": {
+      "vendor": "stepfun",
+      "released": "2026-11-30",
+      "aliases": {
+        "openrouter": [
+          "stepfun/step-5",
+          "stepfun/step-5-20261130"
+        ],
+        "models.dev": [
+          "stepfun-ai/step-5",
+          "stepfun/step-5",
+          "openrouter/stepfun/step-5",
+          "llmgateway-providers/together-ai/step-5",
+          "empiriolabs/step-5",
+          "llmgateway/step-5",
+          "kilo/stepfun/step-5",
+          "stepfun-ai-step-plan/step-5",
+          "tencent-tokenhub/step-5",
+          "vercel/stepfun/step-5",
+          "alibaba-cn/stepfun/step-5",
+          "trustedrouter/stepfun/step-5",
+          "stepfun-step-plan/step-5",
+          "edenai/step-5",
+          "tencent-token-plan/step-5",
+          "aihubmix/step-5",
+          "novita-ai/stepfun/step-5",
+          "tencent-token-plan-intl/step-5",
+          "nano-gpt/stepfun/step-5",
+          "opencode-go/step-5"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 1,
+        "output": 2.7
+      }
+    },
+    "solar-mini-4-5": {
+      "vendor": "upstage",
+      "released": "2026-11-24",
+      "aliases": {
+        "openrouter": [
+          "upstage/solar-mini-4-5",
+          "upstage/solar-mini-4-5-20261125"
+        ],
+        "models.dev": [
+          "openrouter/upstage/solar-mini-4-5",
+          "kilo/upstage/solar-mini-4-5",
+          "vercel/upstage/solar-mini-4.5",
+          "nano-gpt/upstage/solar-mini-4-5",
+          "upstage/solar-mini-4-5"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.03,
+        "output": 0.12
+      }
+    },
+    "inkling-2-mini": {
+      "vendor": "thinkingmachines",
+      "released": "2026-11-21",
+      "aliases": {
+        "openrouter": [
+          "thinkingmachines/inkling-2-mini",
+          "thinkingmachines/inkling-2-mini-20261120"
+        ],
+        "models.dev": [
+          "openrouter/thinkingmachines/inkling-2-mini",
+          "llmgateway-providers/deepinfra/inkling-2-mini",
+          "llmgateway-providers/prime-intellect/inkling-2-mini",
+          "llmgateway-providers/flexai/inkling-2-mini",
+          "llmgateway-providers/inference.net/inkling-2-mini",
+          "qvac/inkling-2-mini",
+          "venice/inkling-2-mini",
+          "llmgateway/inkling-2-mini",
+          "orcarouter/thinkingmachines/inkling-2-mini",
+          "kilo/thinkingmachines/inkling-2-mini",
+          "vercel/thinkingmachines/inkling-2-mini",
+          "trustedrouter/thinkingmachines/inkling-2-mini",
+          "edenai/inkling-2-mini",
+          "nvidia/thinkingmachines/inkling-2-mini",
+          "concentrate/inkling-2-mini",
+          "nano-gpt/thinkingmachines/inkling-2-mini"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.02475,
+        "output": 0.099
+      }
+    },
+    "hy4-flash": {
+      "vendor": "tencent",
+      "released": "2026-11-16",
+      "aliases": {
+        "openrouter": [
+          "tencent/hy4-flash",
+          "tencent/hy4-flash-20261116"
+        ],
+        "models.dev": [
+          "requesty/hy4-flash",
+          "openrouter/tencent/hy4-flash",
+          "llmgateway-providers/deepinfra/hy4-flash",
+          "llmgateway-providers/fireworks/hy4-flash",
+          "llmgateway/hy4-flash",
+          "orcarouter/tencent/hy4-flash",
+          "kilo/tencent/hy4-flash",
+          "kenari/hy4-flash",
+          "commandcode/tencent/hy4-flash",
+          "vercel/tencent/hy4-flash",
+          "trustedrouter/tencent/hy4-flash",
+          "vivgrid/hy4-flash",
+          "novita-ai/tencent/hy4-flash",
+          "nano-gpt/tencent/hy4-flash",
+          "opencode-go/hy4-flash",
+          "cortecs/hy4-flash"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.05,
+        "output": 0.2
+      }
+    },
+    "qwen4-max": {
+      "vendor": "alibaba",
+      "released": "2026-11-16",
+      "aliases": {
+        "openrouter": [
+          "qwen/qwen4-max",
+          "qwen/qwen4-max-20261115"
+        ],
+        "models.dev": [
+          "openrouter/qwen/qwen4-max",
+          "llmgateway-providers/alibaba/qwen4-max",
+          "crossmodel/qwen/qwen4-max",
+          "aixy/alibaba/qwen4-max",
+          "orcarouter/qwen/qwen4-max",
+          "alibaba/qwen4-max",
+          "kilo/qwen/qwen4-max",
+          "vercel/alibaba/qwen4-max",
+          "trustedrouter/qwen/qwen4-max",
+          "novita-ai/qwen/qwen4-max",
+          "nano-gpt/qwen/qwen4-max",
+          "ofox/qwen/qwen4-max"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 1.425,
+        "output": 4.275
+      }
+    },
+    "ling-3-2-flash": {
+      "vendor": "inclusionai",
+      "released": "2026-11-13",
+      "aliases": {
+        "openrouter": [
+          "inclusionai/ling-3.2-flash",
+          "inclusionai/ling-3.2-flash-20261113"
+        ],
+        "models.dev": [
+          "llmgateway-providers/deepinfra/ling-3.2-flash",
+          "llmgateway/ling-3.2-flash",
+          "kilo/inclusionai/ling-3.2-flash",
+          "concentrate/ling-3.2-flash",
+          "nano-gpt/inclusionai/ling-3.2-flash"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.3,
+        "output": 0.9
+      }
+    },
+    "ernie-5-5-flash-preview": {
+      "vendor": "baidu",
+      "released": "2026-11-10",
+      "aliases": {
+        "openrouter": [
+          "baidu/ernie-5.5-flash-preview",
+          "baidu/ernie-5.5-flash-preview-20261110"
+        ],
+        "models.dev": [
+          "openrouter/baidu/ernie-5.5-flash-preview",
+          "llmgateway-providers/baidu/ernie-5.5-flash-preview",
+          "empiriolabs/ernie-5-5-flash-preview",
+          "llmgateway/ernie-5.5-flash-preview",
+          "kilo/baidu/ernie-5.5-flash-preview",
+          "nano-gpt/baidu/ernie-5.5-flash-preview"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.28,
+        "output": 1.13
+      }
+    },
+    "inkling-2-small": {
+      "vendor": "thinkingmachines",
+      "released": "2026-11-09",
+      "aliases": {
+        "openrouter": [
+          "thinkingmachines/inkling-2-small",
+          "thinkingmachines/inkling-2-small-20261107"
+        ],
+        "models.dev": [
+          "ezkielyna/inkling-2-small",
+          "cerebras/inkling-2-small",
+          "openrouter/thinkingmachines/inkling-2-small",
+          "llmgateway-providers/cerebras/inkling-2-small",
+          "llmgateway-providers/deepinfra/inkling-2-small",
+          "llmgateway-providers/cloudflare/inkling-2-small",
+          "llmgateway-providers/prime-intellect/inkling-2-small",
+          "llmgateway-providers/fireworks/inkling-2-small",
+          "llmgateway-providers/reka-ai/inkling-2-small",
+          "llmgateway-providers/together-ai/inkling-2-small",
+          "tokenharbor/inkling-2-small",
+          "llmgateway/inkling-2-small",
+          "ollama-cloud/inkling-2-small",
+          "digitalocean/inkling-2-small",
+          "kilo/thinkingmachines/inkling-2-small",
+          "tinfoil/inkling-2-small",
+          "vercel/thinkingmachines/inkling-2-small",
+          "trustedrouter/thinkingmachines/inkling-2-small",
+          "edenai/inkling-2-small",
+          "prime/thinkingmachines/inkling-2-small",
+          "inference-coop/tinfoil/inkling-2-small",
+          "nvidia/thinkingmachines/inkling-2-small",
+          "concentrate/inkling-2-small",
+          "nano-gpt/thinkingmachines/inkling-2-small",
+          "cortecs/inkling-2-small"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.19,
+        "output": 1.5
+      }
+    },
+    "muse-ember": {
+      "vendor": "meta",
+      "released": "2026-11-09",
+      "aliases": {
+        "openrouter": [
+          "meta/muse-ember",
+          "meta/muse-ember-20261109"
+        ],
+        "models.dev": [
+          "openrouter/meta/muse-ember",
+          "kilo/meta/muse-ember",
+          "vercel/meta/muse-ember",
+          "trustedrouter/meta/muse-ember",
+          "nano-gpt/meta/muse-ember"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.1,
+        "output": 0.5
+      }
+    },
+    "hy4": {
+      "vendor": "tencent",
+      "released": "2026-11-04",
+      "aliases": {
+        "openrouter": [
+          "tencent/hy4",
+          "tencent/hy4-20261104"
+        ],
+        "models.dev": [
+          "requesty/hy4",
+          "nan/hy4",
+          "openrouter/tencent/hy4",
+          "llmgateway-providers/deepinfra/hy4",
+          "llmgateway-providers/together-ai/hy4",
+          "llmgateway-providers/tencent/hy4",
+          "crossmodel/tencent/hy4",
+          "venice/hy4",
+          "llmgateway/hy4",
+          "ollama-cloud/hy4",
+          "orcarouter/tencent/hy4",
+          "kilo/tencent/hy4",
+          "kenari/hy4",
+          "commandcode/tencent/hy4",
+          "tencent-tokenhub/hy4",
+          "vercel/tencent/hy4",
+          "trustedrouter/tencent/hy4",
+          "opencode/hy4",
+          "edenai/hy4",
+          "tencent-token-plan/hy4",
+          "novita-ai/tencent/hy4",
+          "tencent-token-plan-intl/hy4",
+          "concentrate/hy4",
+          "nano-gpt/tencent/hy4",
+          "opencode-go/hy4",
+          "ofox/tencent/hy4"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.417,
+        "output": 1.2505
+      }
+    },
+    "kimi-k3-1-pro": {
+      "vendor": "moonshotai",
+      "released": "2026-10-23",
+      "aliases": {
+        "openrouter": [
+          "moonshotai/kimi-k3.1-pro",
+          "moonshotai/kimi-k3.1-pro-20261023"
+        ],
+        "models.dev": [
+          "aiand/moonshotai/kimi-k3.1-pro",
+          "requesty/kimi-k3.1-pro",
+          "nearai/moonshotai/kimi-k3.1-pro",
+          "steadyrouter/kimi-k3.1-pro",
+          "kimchi/kimi-k3.1-pro",
+          "nan/kimi-k3.1-pro",
+          "melious/kimi-k3.1-pro",
+          "aigrow/kimi-k3.1-pro",
+          "openrouter/moonshotai/kimi-k3.1-pro",
+          "respan/kimi-k3.1-pro",
+          "arcee/moonshotai/kimi-k3.1-pro",
+          "volcengine-coding-plan/kimi-k3.1-pro",
+          "phala/moonshotai/kimi-k3.1-pro",
+          "databricks/databricks-kimi-k3-1-pro",
+          "llmgateway-providers/scx-ai-gp/kimi-k3.1-pro",
+          "llmgateway-providers/runware/kimi-k3.1-pro",
+          "llmgateway-providers/fireworks/kimi-k3.1-pro",
+          "llmgateway-providers/alibaba/kimi-k3.1-pro",
+          "llmgateway-providers/moonshot/kimi-k3.1-pro",
+          "llmgateway-providers/morph/kimi-k3.1-pro",
+          "llmgateway-providers/reka-ai/kimi-k3.1-pro",
+          "llmgateway-providers/together-ai/kimi-k3.1-pro",
+          "llmgateway-providers/canopywave/kimi-k3.1-pro",
+          "llmgateway-providers/inference.net/kimi-k3.1-pro",
+          "moonshotai-cn/kimi-k3.1-pro",
+          "tokenharbor/kimi-k3.1-pro",
+          "hyper/kimi-k3.1-pro",
+          "github-copilot/kimi-k3.1-pro",
+          "verda/kimi-k3-1-pro",
+          "crossmodel/moonshot/kimi-k3.1-pro",
+          "dothoosh/kimi-k3.1-pro",
+          "wallaby/moonshotai/kimi-k3.1-pro",
+          "venice/kimi-k3-1-pro",
+          "empiriolabs/kimi-k3-1-pro",
+          "llmgateway/kimi-k3.1-pro",
+          "ollama-cloud/kimi-k3.1-pro",
+          "orcarouter/kimi/kimi-k3.1-pro",
+          "alibaba-token-plan/kimi-k3.1-pro",
+          "adzuki/kimi-k3.1-pro",
+          "digitalocean/kimi-k3.1-pro",
+          "abliteratedllm/kimi-k3.1-pro",
+          "alibaba/kimi-k3.1-pro",
+          "kilo/moonshotai/kimi-k3.1-pro",
+          "greenpt/kimi-k3.1-pro",
+          "engy/kimi-k3.1-pro",
+          "tinfoil/kimi-k3-1-pro",
+          "merge-gateway/moonshot/kimi-k3.1-pro",
+          "azure-cognitive-services/kimi-k3.1-pro",
+          "kenari/kimi-k3-1-pro",
+          "oathbreaker/oathbreaker-kimi-k3.1-pro",
+          "logits/moonshotai/kimi-k3.1-pro",
+          "tencent-tokenhub/kimi-k3.1-pro",
+          "keln/moonshotai/kimi-k3.1-pro",
+          "vercel/moonshotai/kimi-k3.1-pro",
+          "alibaba-cn/kimi-k3.1-pro",
+          "alibaba-cn/kimi/kimi-k3.1-pro",
+          "trustedrouter/moonshotai/kimi-k3.1-pro",
+          "moonshotai/kimi-k3.1-pro",
+          "alibaba-token-plan-cn/kimi-k3.1-pro",
+          "inferris/kimi-k3.1-pro",
+          "lyceum/moonshotai/kimi-k3.1-pro",
+          "volcengine/kimi-k3-1-pro-261024",
+          "opencode/kimi-k3.1-pro",
+          "cline-pass/cline-pass/kimi-k3.1-pro",
+          "cloudcode/kimi-k3.1-pro",
+          "edenai/kimi-k3.1-pro",
+          "tencent-token-plan/kimi-k3.1-pro",
+          "prime/moonshotai/kimi-k3.1-pro",
+          "cloudflare-ai-gateway/moonshotai/kimi-k3.1-pro",
+          "302ai/kimi-k3.1-pro",
+          "saygm/kimi-k3.1-pro",
+          "inference-coop/greenpt/kimi-k3.1-pro",
+          "neuralwatt/kimi-k3.1-pro",
+          "novita-ai/moonshotai/kimi-k3.1-pro",
+          "jzstoken/kimi-k3.1-pro",
+          "fastrouter/moonshotai/kimi-k3.1-pro",
+          "nvidia/moonshotai/kimi-k3.1-pro",
+          "tencent-token-plan-intl/kimi-k3.1-pro",
+          "liquid/kimi-k3.1-pro",
+          "concentrate/kimi-k3-1-pro",
+          "nano-gpt/moonshotai/kimi-k3.1-pro",
+          "azure/kimi-k3.1-pro",
+          "opencode-go/kimi-k3.1-pro",
+          "ofox/moonshotai/kimi-k3.1-pro",
+          "proxystacks/kimi-k3.1-pro",
+          "teamorouter/kimi-k3.1-pro",
+          "cortecs/kimi-k3.1-pro"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.3,
+        "output": 8
+      }
+    },
+    "deepseek-v4-1-flash-1017": {
+      "vendor": "deepseek",
+      "released": "2026-10-17",
+      "aliases": {
+        "openrouter": [
+          "deepseek/deepseek-v4.1-flash-1017",
+          "deepseek/deepseek-v4.1-flash-20261017"
+        ],
+        "models.dev": [
+          "klavo/deepseek/deepseek-v4.1-flash-1017",
+          "unrestricted/deepseek-v4.1-flash-1017",
+          "hopper/deepseek-v4.1-flash-1017",
+          "modular/deepseek/deepseek-v4.1-flash-1017",
+          "ezkielyna/deepseek-v4.1-flash-1017",
+          "aiand/deepseek-ai/deepseek-v4.1-flash-1017",
+          "requesty/deepseek-v4.1-flash-1017",
+          "nearai/deepseek/deepseek-v4.1-flash-1017",
+          "melious/deepseek-v4.1-flash-1017",
+          "openrouter/deepseek/deepseek-v4.1-flash-1017",
+          "arcee/deepseek/deepseek-v4.1-flash-1017",
+          "phala/deepseek/deepseek-v4.1-flash-1017",
+          "llmgateway-providers/scx-ai-gp/deepseek-v4.1-flash-1017",
+          "llmgateway-providers/sciforium/deepseek-v4.1-flash-1017",
+          "llmgateway-providers/deepinfra/deepseek-v4.1-flash-1017",
+          "llmgateway-providers/cloudflare/deepseek-v4.1-flash-1017",
+          "llmgateway-providers/prime-intellect/deepseek-v4.1-flash-1017",
+          "llmgateway-providers/runware/deepseek-v4.1-flash-1017",
+          "llmgateway-providers/fireworks/deepseek-v4.1-flash-1017",
+          "llmgateway-providers/consensusprotocol/deepseek-v4.1-flash-1017",
+          "llmgateway-providers/flexai/deepseek-v4.1-flash-1017",
+          "llmgateway-providers/alibaba/deepseek-v4.1-flash-1017",
+          "llmgateway-providers/morph/deepseek-v4.1-flash-1017",
+          "llmgateway-providers/reka-ai/deepseek-v4.1-flash-1017",
+          "llmgateway-providers/together-ai/deepseek-v4.1-flash-1017",
+          "llmgateway-providers/mistral/deepseek-v4.1-flash-1017",
+          "llmgateway-providers/corvex-ai/deepseek-v4.1-flash-1017",
+          "llmgateway-providers/baidu/deepseek-v4.1-flash-1017",
+          "llmgateway-providers/canopywave/deepseek-v4.1-flash-1017",
+          "llmgateway-providers/inference.net/deepseek-v4.1-flash-1017",
+          "llmgateway-providers/vertex-openai/deepseek-v4.1-flash-1017",
+          "llmgateway-providers/novita/deepseek-v4.1-flash-1017",
+          "tokenharbor/deepseek-v4.1-flash-1017",
+          "hyper/deepseek-v4.1-flash-1017",
+          "cheapest-token/deepseek-v4.1-flash-1017",
+          "cheapllm/deepseek-v4.1-flash-1017",
+          "ambient/deepseek/deepseek-v4.1-flash-1017",
+          "ovhcloud/deepseek-v4.1-flash-1017",
+          "empiriolabs/deepseek-v4-1-flash-1017",
+          "llmgateway/deepseek-v4.1-flash-1017",
+          "orcarouter/deepseek/deepseek-v4.1-flash-1017",
+          "alibaba-token-plan/deepseek-v4.1-flash-1017",
+          "digitalocean/deepseek-v4.1-flash-1017",
+          "abliteratedllm/deepseek-v4.1-flash-1017",
+          "kilo/deepseek/deepseek-v4.1-flash-1017",
+          "greenpt/deepseek-v4.1-flash-1017",
+          "engy/deepseek-v4.1-flash-1017",
+          "merge-gateway/deepseek/deepseek-v4.1-flash-1017",
+          "azure-cognitive-services/deepseek-v4.1-flash-1017",
+          "kenari/deepseek-v4-1-flash-1017",
+          "tencent-tokenhub/deepseek-v4.1-flash-1017",
+          "keln/deepseek-ai/deepseek-v4.1-flash-1017",
+          "vercel/deepseek/deepseek-v4.1-flash-1017",
+          "trustedrouter/deepseek/deepseek-v4.1-flash-1017",
+          "tensorx/deepseek/deepseek-v4.1-flash-1017",
+          "alibaba-token-plan-cn/deepseek-v4.1-flash-1017",
+          "lyceum/deepseek/deepseek-v4.1-flash-1017",
+          "cline-pass/cline-pass/deepseek-v4.1-flash-1017",
+          "mistral/deepseek-v4-1-flash-1017",
+          "edenai/deepseek-v4.1-flash-1017",
+          "tencent-token-plan/deepseek-v4.1-flash-1017",
+          "prime/deepseek/deepseek-v4.1-flash-1017",
+          "cloudflare-ai-gateway/deepseek-ai/deepseek-v4.1-flash-1017",
+          "saygm/deepseek-v4.1-flash-1017",
+          "novita-ai/deepseek/deepseek-v4.1-flash-1017",
+          "jzstoken/deepseek-v4.1-flash-1017",
+          "wally/deepseek-v4.1-flash-1017",
+          "liquid/deepseek-v4.1-flash-1017",
+          "concentrate/deepseek-v4-1-flash-1017",
+          "nano-gpt/deepseek/deepseek-v4.1-flash-1017",
+          "azure/deepseek-v4.1-flash-1017",
+          "iteracompute/deepseek/deepseek-v4.1-flash-1017",
+          "huawei-maas/deepseek-v4.1-flash-1017",
+          "ofox/deepseek/deepseek-v4.1-flash-1017",
+          "infersia/deepseek/deepseek-v4.1-flash-1017",
+          "cortecs/deepseek-v4.1-flash-1017"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.04,
+        "output": 0.3
+      }
+    },
+    "beam-1-0-501b-a23b": {
+      "vendor": "reflection",
+      "released": "2026-10-16",
+      "aliases": {
+        "openrouter": [
+          "reflection/beam-1.0-501b-a23b",
+          "reflection/beam-1.0-501b-a23b-20261016"
+        ],
+        "models.dev": [
+          "openrouter/reflection/beam-1.0-501b-a23b",
+          "kilo/reflection/beam-1.0-501b-a23b",
+          "trustedrouter/reflection/beam-1.0-501b-a23b",
+          "cloudflare-ai-gateway/reflection-ai/beam-1.0-501b-a23b",
+          "concentrate/beam-1.0-501b-a23b",
+          "infersia/reflection/beam-1.0-501b-a23b"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.125,
+        "output": 0.4
+      }
+    },
+    "muse-spark-open": {
+      "vendor": "meta",
+      "released": "2026-10-15",
+      "aliases": {
+        "openrouter": [
+          "meta/muse-spark-open",
+          "meta/muse-spark-open-20261015"
+        ],
+        "models.dev": [
+          "aiand/meta/muse-spark-open",
+          "requesty/muse-spark-open",
+          "openrouter/meta/muse-spark-open",
+          "llmgateway-providers/fireworks/muse-spark-open",
+          "llmgateway-providers/together-ai/muse-spark-open",
+          "nebius/meta-models/muse-spark-open",
+          "hyper/muse-spark-open",
+          "venice/muse-spark-open",
+          "llmgateway/muse-spark-open",
+          "ollama-cloud/muse-spark-open",
+          "baseten/meta-models/muse-spark-open",
+          "abliteratedllm/muse-spark-open",
+          "kilo/meta/muse-spark-open",
+          "merge-gateway/meta/muse-spark-open",
+          "commandcode/meta/muse-spark-open",
+          "vercel/meta/muse-spark-open",
+          "edenai/muse-spark-open",
+          "prime/meta/muse-spark-open",
+          "cloudflare-ai-gateway/meta/muse-spark-open",
+          "doubleword/meta/muse-spark-open",
+          "concentrate/muse-spark-open",
+          "nano-gpt/meta/muse-spark-open"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 1.25,
+        "output": 4.25
+      }
+    },
+    "nemotron-3-5-super-vl": {
+      "vendor": "nvidia",
+      "released": "2026-10-15",
+      "aliases": {
+        "openrouter": [
+          "nvidia/nemotron-3.5-super-vl",
+          "nvidia/nemotron-3.5-super-vl-20261015"
+        ],
+        "models.dev": [
+          "openrouter/nvidia/nemotron-3.5-super-vl",
+          "kilo/nvidia/nemotron-3.5-super-vl",
+          "commandcode/nvidia/nemotron-3.5-super-vl",
+          "vercel/nvidia/nemotron-3.5-super-vl",
+          "trustedrouter/nvidia/nemotron-3.5-super-vl",
+          "nano-gpt/nvidia/nemotron-3.5-super-vl"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.15,
+        "output": 0.47
+      }
+    },
+    "muse-wonder": {
+      "vendor": "meta",
+      "released": "2026-10-12",
+      "aliases": {
+        "openrouter": [
+          "meta/muse-wonder",
+          "meta/muse-wonder-20261012"
+        ],
+        "models.dev": [
+          "openrouter/meta/muse-wonder",
+          "kilo/meta/muse-wonder",
+          "trustedrouter/meta/muse-wonder",
+          "nano-gpt/meta/muse-wonder"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 4,
+        "output": 20
+      }
+    },
+    "mistral-large-4-0": {
+      "vendor": "mistralai",
+      "released": "2026-10-06",
+      "aliases": {
+        "openrouter": [
+          "mistralai/mistral-large-4-0",
+          "mistralai/mistral-large-4-0-20261006"
+        ],
+        "models.dev": [
+          "openrouter/mistralai/mistral-large-4-0",
+          "standardcompute/mistralai/mistral-large-4-0",
+          "kilo/mistralai/mistral-large-4-0"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.7,
+        "output": 2.1
+      }
+    },
+    "command-a-plus": {
+      "vendor": "cohere",
+      "released": "2026-09-22",
+      "aliases": {
+        "openrouter": [
+          "cohere/command-a-plus",
+          "cohere/command-a-plus-05-2026"
+        ],
+        "models.dev": [
+          "cohere/command-a-plus-05-2026",
+          "ezkielyna/command-a-plus",
+          "openrouter/cohere/command-a-plus",
+          "kilo/cohere/command-a-plus"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.3,
+        "output": 1.5
+      }
+    },
+    "mimo-v2-6-pro": {
+      "vendor": "xiaomi",
+      "released": "2026-09-21",
+      "aliases": {
+        "openrouter": [
+          "xiaomi/mimo-v2.6-pro",
+          "xiaomi/mimo-v2.6-pro-20260921"
+        ],
+        "models.dev": [
+          "zenmux/xiaomi/mimo-v2.6-pro",
+          "xiaomi-token-plan-sgp/mimo-v2.6-pro",
+          "klavo/xiaomi/mimo-v2.6-pro",
+          "requesty/mimo-v2.6-pro",
+          "openrouter/xiaomi/mimo-v2.6-pro",
+          "llmgateway-providers/deepinfra/mimo-v2.6-pro",
+          "llmgateway-providers/xiaomi/mimo-v2.6-pro",
+          "llmgateway-providers/tencent/mimo-v2.6-pro",
+          "above/mimo-v2.6-pro",
+          "tokenharbor/mimo-v2.6-pro",
+          "crossmodel/xiaomi/mimo-v2.6-pro",
+          "empiriolabs/mimo-v2-6-pro",
+          "llmgateway/mimo-v2.6-pro",
+          "standardcompute/xiaomi/mimo-v2.6-pro",
+          "ollama-cloud/mimo-v2.6-pro",
+          "orcarouter/xiaomi/mimo-v2.6-pro",
+          "kilo/xiaomi/mimo-v2.6-pro",
+          "xiaomi/mimo-v2.6-pro",
+          "kenari/mimo-v2-6-pro",
+          "abacus/mimo-v2.6-pro",
+          "commandcode/xiaomi/mimo-v2.6-pro",
+          "tencent-tokenhub/mimo-v2.6-pro",
+          "vercel/xiaomi/mimo-v2.6-pro",
+          "xiaomi-token-plan-ams/mimo-v2.6-pro",
+          "trustedrouter/xiaomi/mimo-v2.6-pro",
+          "cline-pass/cline-pass/mimo-v2.6-pro",
+          "cloudflare-ai-gateway/xiaomi/mimo-v2.6-pro",
+          "aihubmix/mimo-v2.6-pro",
+          "novita-ai/xiaomimimo/mimo-v2.6-pro",
+          "boundless/mimo-v2.6-pro",
+          "concentrate/mimo-v2.6-pro",
+          "nano-gpt/xiaomi/mimo-v2.6-pro",
+          "opencode-go/mimo-v2.6-pro",
+          "xiaomi-token-plan-cn/mimo-v2.6-pro",
+          "infersia/xiaomi/mimo-v2.6-pro"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.435,
+        "output": 0.87
+      }
+    },
+    "deepseek-v4-1-flash": {
+      "vendor": "deepseek",
+      "released": "2026-09-10",
+      "aliases": {
+        "openrouter": [
+          "deepseek/deepseek-v4.1-flash",
+          "deepseek/deepseek-v4.1-flash-20260910"
+        ],
+        "models.dev": [
+          "pareto/deepseek/deepseek-v4.1-flash",
+          "zenmux/deepseek/deepseek-v4.1-flash",
+          "zro/deepseek-v4.1-flash",
+          "vultr/deepseek-v4.1-flash",
+          "klavo/deepseek/deepseek-v4.1-flash",
+          "ezkielyna/deepseek-v4.1-flash",
+          "requesty/deepseek-v4.1-flash",
+          "steadyrouter/deepseek-v4.1-flash",
+          "claudinio/deepseek-v4.1-flash",
+          "korouter/deepseek-v4.1-flash",
+          "melious/deepseek-v4.1-flash",
+          "stepfun-ai/deepseek-v4.1-flash",
+          "powerspring/deepseek-v4.1-flash",
+          "aigrow/deepseek-v4.1-flash",
+          "stepfun/deepseek-v4.1-flash",
+          "openrouter/deepseek/deepseek-v4.1-flash",
+          "respan/deepseek-v4.1-flash",
+          "arcee/deepseek/deepseek-v4.1-flash",
+          "vancine/deepseek-v4.1-flash",
+          "llmgateway-providers/scx-ai-gp/deepseek-v4.1-flash",
+          "llmgateway-providers/deepinfra/deepseek-v4.1-flash",
+          "llmgateway-providers/fireworks/deepseek-v4.1-flash",
+          "llmgateway-providers/consensusprotocol/deepseek-v4.1-flash",
+          "llmgateway-providers/alibaba/deepseek-v4.1-flash",
+          "llmgateway-providers/morph/deepseek-v4.1-flash",
+          "llmgateway-providers/reka-ai/deepseek-v4.1-flash",
+          "llmgateway-providers/together-ai/deepseek-v4.1-flash",
+          "llmgateway-providers/luminal/deepseek-v4.1-flash",
+          "llmgateway-providers/tencent/deepseek-v4.1-flash",
+          "llmgateway-providers/baidu/deepseek-v4.1-flash",
+          "llmgateway-providers/inference.net/deepseek-v4.1-flash",
+          "llmgateway-providers/novita/deepseek-v4.1-flash",
+          "above/deepseek-v4.1-flash",
+          "tokenharbor/deepseek-v4.1-flash",
+          "cheapaimodel/deepseek-v4-1-flash",
+          "crossmodel/deepseek/deepseek-v4.1-flash",
+          "llmgateway/deepseek-v4.1-flash",
+          "sparrowcodes/deepseek/deepseek-v4.1-flash",
+          "standardcompute/deepseek/deepseek-v4.1-flash",
+          "ollama-cloud/deepseek-v4.1-flash",
+          "orcarouter/deepseek/deepseek-v4.1-flash",
+          "adzuki/deepseek-v4.1-flash",
+          "digitalocean/deepseek-v4.1-flash",
+          "kilo/deepseek/deepseek-v4.1-flash",
+          "synthorai/deepseek-v4.1-flash",
+          "engy/deepseek-v4.1-flash",
+          "stepfun-ai-step-plan/deepseek-v4.1-flash",
+          "byteplus/deepseek-v4-1-flash-260910",
+          "tinfoil/deepseek-v4-1-flash",
+          "merge-gateway/deepseek/deepseek-v4.1-flash",
+          "azure-cognitive-services/deepseek-v4.1-flash",
+          "tokenify/deepseek/deepseek-v4.1-flash",
+          "logits/deepseek/deepseek-v4.1-flash",
+          "commandcode/deepseek/deepseek-v4.1-flash",
+          "tencent-tokenhub/deepseek-v4.1-flash",
+          "zerogpu/deepseek-v4.1-flash",
+          "vercel/deepseek/deepseek-v4.1-flash",
+          "alibaba-cn/vanchin/deepseek-v4.1-flash",
+          "trustedrouter/deepseek/deepseek-v4.1-flash",
+          "stepfun-step-plan/deepseek-v4.1-flash",
+          "vivgrid/deepseek-v4.1-flash",
+          "volcengine/deepseek-v4-1-flash-260910",
+          "cline-pass/cline-pass/deepseek-v4.1-flash",
+          "cloudcode/deepseek-v4.1-flash",
+          "edenai/deepseek-v4.1-flash",
+          "hostinger-router/deepseek-v4.1-flash",
+          "aihubmix/deepseek-v4.1-flash",
+          "saygm/deepseek-v4.1-flash",
+          "inference-coop/tinfoil/deepseek-v4-1-flash",
+          "novita-ai/deepseek/deepseek-v4.1-flash",
+          "coralbricks/deepseek-v4.1-flash",
+          "wally/deepseek-v4.1-flash",
+          "boundless/deepseek-v4.1-flash",
+          "liquid/deepseek-v4.1-flash",
+          "concentrate/deepseek-v4-1-flash",
+          "nano-gpt/deepseek/deepseek-v4.1-flash",
+          "azure/deepseek-v4.1-flash",
+          "iteracompute/deepseek/deepseek-v4.1-flash",
+          "huawei-maas/deepseek-v4.1-flash",
+          "regolo-ai/deepseek-v4.1-flash",
+          "aimlapi/deepseek/deepseek-v4.1-flash",
+          "ofox/deepseek/deepseek-v4.1-flash",
+          "cortecs/deepseek-v4.1-flash"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.05,
+        "output": 0.24
+      }
+    },
+    "muse-spark-1-3": {
+      "vendor": "meta",
+      "released": "2026-09-02",
+      "aliases": {
+        "openrouter": [
+          "meta/muse-spark-1.3",
+          "meta/muse-spark-1.3-20260902"
+        ],
+        "models.dev": [
+          "requesty/muse-spark-1.3",
+          "openrouter/meta/muse-spark-1.3",
+          "llmgateway-providers/meta/muse-spark-1.3",
+          "llmgateway-providers/vertex-openai/muse-spark-1.3",
+          "tokenharbor/muse-spark-1-3",
+          "empiriolabs/muse-spark-1-3",
+          "llmgateway/muse-spark-1.3",
+          "kilo/meta/muse-spark-1.3",
+          "azure-cognitive-services/muse-spark-1.3",
+          "kenari/muse-spark-1-3",
+          "abacus/muse-spark-1.3",
+          "commandcode/meta/muse-spark-1.3",
+          "vercel/meta/muse-spark-1.3",
+          "meta/muse-spark-1.3",
+          "trustedrouter/meta/muse-spark-1.3",
+          "opencode/muse-spark-1.3",
+          "edenai/muse-spark-1.3",
+          "cloudflare-ai-gateway/meta/muse-spark-1.3",
+          "aihubmix/muse-spark-1.3",
+          "nano-gpt/meta/muse-spark-1.3",
+          "azure/muse-spark-1.3",
+          "aimlapi/meta/muse-spark-1.3",
+          "opper/muse-spark-1.3"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 1.25,
+        "output": 4.25
+      }
+    },
+    "claude-fable-5-1": {
+      "vendor": "anthropic",
+      "released": "2026-09-01",
+      "aliases": {
+        "openrouter": [
+          "anthropic/claude-fable-5.1",
+          "anthropic/claude-fable-5.1-20260831"
+        ],
+        "models.dev": [
+          "zenmux/anthropic/claude-fable-5.1",
+          "anthropic/claude-fable-5-1",
+          "nearai/anthropic/claude-fable-5-1",
+          "perplexity-agent/anthropic/claude-fable-5-1",
+          "openrouter/anthropic/claude-fable-5.1",
+          "llmgateway-providers/anthropic/claude-fable-5-1",
+          "crossmodel/anthropic/claude-fable-5-1",
+          "sparrowcodes/anthropic/claude-fable-5.1",
+          "aixy/anthropic/claude-fable-5-1",
+          "standardcompute/anthropic/claude-fable-5.1",
+          "orcarouter/anthropic/claude-fable-5.1",
+          "kilo/anthropic/claude-fable-5.1",
+          "merge-gateway/anthropic/claude-fable-5-1",
+          "vercel/anthropic/claude-fable-5.1",
+          "trustedrouter/anthropic/claude-fable-5.1",
+          "prime/anthropic/claude-fable-5.1",
+          "cloudflare-ai-gateway/anthropic/claude-fable-5.1",
+          "fastrouter/anthropic/claude-fable-5.1",
+          "nano-gpt/anthropic/claude-fable-5.1",
+          "iteracompute/anthropic/claude-fable-5-1",
+          "hubris/anthropic/claude-fable-5.1",
+          "aimlapi/anthropic/claude-fable-5.1",
+          "ofox/anthropic/claude-fable-5.1"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 10,
+        "output": 50
+      }
+    },
+    "glm-5-3-flash": {
+      "vendor": "z-ai",
+      "released": "2026-08-26",
+      "aliases": {
+        "openrouter": [
+          "z-ai/glm-5.3-flash",
+          "z-ai/glm-5.3-flash-20260826"
+        ],
+        "models.dev": [
+          "pareto/z-ai/glm-5.3-flash",
+          "zenmux/z-ai/glm-5.3-flash",
+          "klavo/z-ai/glm-5.3-flash",
+          "nearai/z-ai/glm-5.3-flash",
+          "openrouter/z-ai/glm-5.3-flash",
+          "phala/z-ai/glm-5.3-flash",
+          "obscurify/z-ai/glm-5.3-flash",
+          "crossmodel/z-ai/glm-5.3-flash",
+          "sparrowcodes/z-ai/glm-5.3-flash",
+          "standardcompute/z-ai/glm-5.3-flash",
+          "orcarouter/z-ai/glm-5.3-flash",
+          "kilo/z-ai/glm-5.3-flash",
+          "tokenify/z-ai/glm-5.3-flash",
+          "commandcode/z-ai/glm-5.3-flash",
+          "trustedrouter/z-ai/glm-5.3-flash",
+          "tensorx/z-ai/glm-5.3-flash",
+          "lyceum/z-ai/glm-5.3-flash",
+          "cloudflare-ai-gateway/z-ai/glm-5.3-flash",
+          "tokengo/z-ai/glm-5.3-flash",
+          "sandbase/z-ai/glm-5.3-flash",
+          "fastrouter/z-ai/glm-5.3-flash",
+          "nvidia/z-ai/glm-5.3-flash",
+          "nano-gpt/z-ai/glm-5.3-flash",
+          "iteracompute/z-ai/glm-5.3-flash",
+          "aimlapi/z-ai/glm-5.3-flash",
+          "ofox/z-ai/glm-5.3-flash"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.075,
+        "output": 0.25
+      }
+    },
+    "glm-5-3": {
+      "vendor": "z-ai",
+      "released": "2026-08-18",
+      "aliases": {
+        "openrouter": [
+          "z-ai/glm-5.3",
+          "z-ai/glm-5.3-20260816"
+        ],
+        "models.dev": [
+          "zenmux/z-ai/glm-5.3",
+          "klavo/z-ai/glm-5.3",
+          "nearai/z-ai/glm-5.3",
+          "openrouter/z-ai/glm-5.3",
+          "phala/z-ai/glm-5.3",
+          "obscurify/z-ai/glm-5.3",
+          "crossmodel/z-ai/glm-5.3",
+          "standardcompute/z-ai/glm-5.3",
+          "orcarouter/z-ai/glm-5.3",
+          "kilo/z-ai/glm-5.3",
+          "trustedrouter/z-ai/glm-5.3",
+          "tensorx/z-ai/glm-5.3",
+          "lyceum/z-ai/glm-5.3",
+          "prime/z-ai/glm-5.3",
+          "cloudflare-ai-gateway/z-ai/glm-5.3",
+          "tokengo/z-ai/glm-5.3",
+          "sandbase/z-ai/glm-5.3",
+          "nano-gpt/z-ai/glm-5.3",
+          "iteracompute/z-ai/glm-5.3",
+          "ofox/z-ai/glm-5.3"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.0774,
+        "output": 1.554
+      }
+    },
+    "qwen3-8-27b": {
+      "vendor": "alibaba",
+      "released": "2026-08-14",
+      "aliases": {
+        "openrouter": [
+          "qwen/qwen3.8-27b",
+          "qwen/qwen3.8-27b-20260814"
+        ],
+        "models.dev": [
+          "klavo/qwen/qwen3.8-27b",
+          "modular/qwen/qwen3.8-27b",
+          "aiand/qwen/qwen3.8-27b",
+          "openrouter/qwen/qwen3.8-27b",
+          "llmgateway-providers/alibaba/qwen3.8-27b",
+          "obscurify/qwen/qwen3.8-27b",
+          "sokkan/qwen/qwen3.8-27b",
+          "ambient/qwen/qwen3.8-27b",
+          "tokenwatt/qwen/qwen3.8-27b",
+          "standardcompute/qwen/qwen3.8-27b",
+          "orcarouter/qwen/qwen3.8-27b",
+          "kilo/qwen/qwen3.8-27b",
+          "merge-gateway/qwen/qwen3.8-27b",
+          "groq/qwen/qwen3.8-27b",
+          "vercel/alibaba/qwen3.8-27b",
+          "kosmik/qwen/qwen3.8-27b",
+          "trustedrouter/qwen/qwen3.8-27b",
+          "tensorx/qwen/qwen3.8-27b",
+          "lyceum/qwen/qwen3.8-27b",
+          "prime/qwen/qwen3.8-27b",
+          "novita-ai/qwen/qwen3.8-27b",
+          "nano-gpt/qwen/qwen3.8-27b",
+          "aimlapi/alibaba/qwen3.8-27b",
+          "ofox/qwen/qwen3.8-27b"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.06,
+        "output": 1.96
+      }
+    },
+    "gemini-3-7-flash": {
+      "vendor": "google",
+      "released": "2026-08-13",
+      "aliases": {
+        "openrouter": [
+          "google/gemini-3.7-flash",
+          "google/gemini-3.7-flash-20260813"
+        ],
+        "models.dev": [
+          "requesty/gemini-3.7-flash",
+          "perplexity-agent/google/gemini-3.7-flash",
+          "llmgateway-providers/google-vertex/gemini-3.7-flash",
+          "tokenharbor/gemini-3.7-flash",
+          "venice/gemini-3-7-flash",
+          "llmgateway/gemini-3.7-flash",
+          "kilo/google/gemini-3.7-flash",
+          "google-vertex/gemini-3.7-flash",
+          "merge-gateway/google/gemini-3.7-flash",
+          "abacus/gemini-3.7-flash",
+          "commandcode/google/gemini-3.7-flash",
+          "trustedrouter/google/gemini-3.7-flash",
+          "vivgrid/gemini-3.7-flash",
+          "opencode/gemini-3.7-flash",
+          "edenai/gemini-3.7-flash",
+          "prime/google/gemini-3.7-flash",
+          "neon/gemini-3-7-flash",
+          "cloudflare-ai-gateway/google/gemini-3.7-flash",
+          "302ai/gemini-3.7-flash",
+          "concentrate/gemini-3.7-flash",
+          "nano-gpt/google/gemini-3.7-flash",
+          "aimlapi/google/gemini-3.7-flash",
+          "ofox/google/gemini-3.7-flash",
+          "cortecs/gemini-3.7-flash",
+          "poe/google/gemini-3.7-flash"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.75,
+        "output": 3.75
+      }
+    },
+    "deepseek-v4-pro-0813": {
+      "vendor": "deepseek",
+      "released": "2026-08-12",
+      "aliases": {
+        "openrouter": [
+          "deepseek/deepseek-v4-pro-0813",
+          "deepseek/deepseek-v4-pro-20260813"
+        ],
+        "models.dev": [
+          "aiand/deepseek-ai/deepseek-v4-pro-0813",
+          "requesty/deepseek-v4-pro-0813",
+          "perplexity-agent/perplexity/deepseek-v4-pro-0813",
+          "openrouter/deepseek/deepseek-v4-pro-0813",
+          "llmgateway-providers/canopywave/deepseek-v4-pro-0813",
+          "obscurify/deepseek/deepseek-v4-pro-0813",
+          "hyper/deepseek-v4-pro-0813",
+          "cheapest-token/deepseek-v4-pro-0813",
+          "venice/deepseek-v4-pro-0813",
+          "empiriolabs/deepseek-v4-pro-0813",
+          "llmgateway/deepseek-v4-pro-0813",
+          "standardcompute/deepseek/deepseek-v4-pro-0813",
+          "orcarouter/deepseek/deepseek-v4-pro-0813",
+          "alibaba-token-plan/deepseek-v4-pro-0813",
+          "digitalocean/deepseek-v4-pro-0813",
+          "kilo/deepseek/deepseek-v4-pro-0813",
+          "merge-gateway/deepseek/deepseek-v4-pro-0813",
+          "tencent-tokenhub/deepseek-v4-pro-0813",
+          "keln/deepseek-ai/deepseek-v4-pro-0813",
+          "vercel/deepseek/deepseek-v4-pro-0813",
+          "bothub/deepseek-v4-pro-0813",
+          "alibaba-cn/vanchin/deepseek-v4-pro-0813",
+          "trustedrouter/deepseek/deepseek-v4-pro-0813",
+          "tensorx/deepseek/deepseek-v4-pro-0813",
+          "alibaba-token-plan-cn/deepseek-v4-pro-0813",
+          "vivgrid/deepseek-v4-pro-0813",
+          "edenai/deepseek-v4-pro-0813",
+          "tencent-token-plan/deepseek-v4-pro-0813",
+          "aihubmix/deepseek-v4-pro-0813",
+          "novita-ai/deepseek/deepseek-v4-pro-0813",
+          "boundless/deepseek-v4-pro-0813",
+          "concentrate/deepseek-v4-pro-0813",
+          "nano-gpt/deepseek/deepseek-v4-pro-0813",
+          "iteracompute/deepseek/deepseek-v4-pro-0813",
+          "aimlapi/deepseek/deepseek-v4-pro-0813",
+          "ofox/deepseek/deepseek-v4-pro-0813"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 1.32,
+        "output": 3.96
+      }
+    },
+    "grok-4-6": {
+      "vendor": "xai",
+      "released": "2026-08-12",
+      "aliases": {
+        "openrouter": [
+          "x-ai/grok-4.6",
+          "x-ai/grok-4.6-20260810"
+        ],
+        "models.dev": [
+          "zenmux/x-ai/grok-4.6",
+          "xai/grok-4.6",
+          "nearai/x-ai/grok-4.6",
+          "perplexity-agent/xai/grok-4.6",
+          "openrouter/x-ai/grok-4.6",
+          "llmgateway-providers/xai/grok-4-6",
+          "crossmodel/x-ai/grok-4.6",
+          "kilo/x-ai/grok-4.6",
+          "google-vertex/xai/grok-4.6",
+          "merge-gateway/xai/grok-4.6",
+          "commandcode/xai/grok-4.6",
+          "trustedrouter/x-ai/grok-4.6",
+          "prime/x-ai/grok-4.6",
+          "cloudflare-ai-gateway/xai/grok-4.6",
+          "fastrouter/x-ai/grok-4.6",
+          "nano-gpt/x-ai/grok-4.6",
+          "ofox/x-ai/grok-4.6"
+        ]
+      },
+      "routes": {
+        "grok-4.6": "grok-cli"
+      },
+      "price": {
+        "input": 2,
+        "output": 6
+      }
+    },
+    "muse-glimmer-30b": {
+      "vendor": "meta",
+      "released": "2026-08-09",
+      "aliases": {
+        "openrouter": [
+          "meta/muse-glimmer-30b",
+          "meta/muse-glimmer-30b-20260810"
+        ],
+        "models.dev": [
+          "openrouter/meta/muse-glimmer-30b",
+          "llmgateway-providers/deepinfra/muse-glimmer-30b",
+          "llmgateway-providers/together-ai/muse-glimmer-30b",
+          "empiriolabs/muse-glimmer-30b",
+          "llmgateway/muse-glimmer-30b",
+          "kilo/meta/muse-glimmer-30b",
+          "vercel/meta/muse-glimmer-30b",
+          "edenai/muse-glimmer-30b",
+          "nano-gpt/meta/muse-glimmer-30b",
+          "aimlapi/meta/muse-glimmer-30b"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.3,
+        "output": 1.2
+      }
+    },
+    "muse-spark-1-2": {
+      "vendor": "meta",
+      "released": "2026-08-05",
+      "aliases": {
+        "openrouter": [
+          "meta/muse-spark-1.2",
+          "meta/muse-spark-1.2-20260805"
+        ],
+        "models.dev": [
+          "openrouter/meta/muse-spark-1.2",
+          "llmgateway-providers/meta/muse-spark-1.2",
+          "tokenharbor/muse-spark-1.2",
+          "empiriolabs/muse-spark-1-2",
+          "llmgateway/muse-spark-1.2",
+          "orcarouter/meta/muse-spark-1.2",
+          "kilo/meta/muse-spark-1.2",
+          "kenari/muse-spark-1-2",
+          "abacus/muse-spark-1.2",
+          "commandcode/meta/muse-spark-1.2",
+          "vercel/meta/muse-spark-1.2",
+          "meta/muse-spark-1.2",
+          "trustedrouter/meta/muse-spark-1.2",
+          "opencode/muse-spark-1.2",
+          "edenai/muse-spark-1.2",
+          "cloudflare-ai-gateway/meta/muse-spark-1.2",
+          "aihubmix/muse-spark-1.2",
+          "fastrouter/meta/muse-spark-1.2",
+          "concentrate/muse-spark-1.2",
+          "nano-gpt/meta/muse-spark-1.2",
+          "aimlapi/meta/muse-spark-1.2",
+          "opper/muse-spark-1.2"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 1.25,
+        "output": 4.25
+      }
+    },
+    "deepseek-v4-flash-0731": {
+      "vendor": "deepseek",
+      "released": "2026-07-31",
+      "aliases": {
+        "openrouter": [
+          "deepseek/deepseek-v4-flash-0731",
+          "deepseek/deepseek-v4-flash-20260731"
+        ],
+        "models.dev": [
+          "klavo/deepseek/deepseek-v4-flash-0731",
+          "requesty/deepseek-v4-flash-0731",
+          "melious/deepseek-v4-flash-0731",
+          "openrouter/deepseek/deepseek-v4-flash-0731",
+          "phala/deepseek/deepseek-v4-flash-0731",
+          "llmgateway-providers/deepinfra/deepseek-v4-flash-0731",
+          "llmgateway-providers/bytedance/deepseek-v4-flash-0731",
+          "llmgateway-providers/flexai/deepseek-v4-flash-0731",
+          "llmgateway-providers/alibaba/deepseek-v4-flash-0731",
+          "llmgateway-providers/morph/deepseek-v4-flash-0731",
+          "llmgateway-providers/baidu/deepseek-v4-flash-0731",
+          "llmgateway-providers/canopywave/deepseek-v4-flash-0731",
+          "llmgateway-providers/novita/deepseek-v4-flash-0731",
+          "empiriolabs/deepseek-v4-flash-0731",
+          "llmgateway/deepseek-v4-flash-0731",
+          "standardcompute/deepseek/deepseek-v4-flash-0731",
+          "orcarouter/deepseek/deepseek-v4-flash-0731",
+          "alibaba-token-plan/deepseek-v4-flash-0731",
+          "digitalocean/deepseek-v4-flash-0731",
+          "alibaba/deepseek-v4-flash-0731",
+          "kilo/deepseek/deepseek-v4-flash-0731",
+          "engy/deepseek-v4-flash-0731",
+          "merge-gateway/deepseek/deepseek-v4-flash-0731",
+          "azure-cognitive-services/deepseek-v4-flash-0731",
+          "kenari/deepseek-v4-flash-0731",
+          "vercel/deepseek/deepseek-v4-flash-0731",
+          "bothub/deepseek-v4-flash-0731",
+          "alibaba-cn/deepseek-v4-flash-0731",
+          "trustedrouter/deepseek/deepseek-v4-flash-0731",
+          "tensorx/deepseek/deepseek-v4-flash-0731",
+          "alibaba-token-plan-cn/deepseek-v4-flash-0731",
+          "lyceum/deepseek/deepseek-v4-flash-0731",
+          "zenifra/zenifra/deepseek-v4-flash-0731",
+          "edenai/deepseek-v4-flash-0731",
+          "moark/deepseek-v4-flash-0731",
+          "prime/deepseek/deepseek-v4-flash-0731",
+          "aihubmix/deepseek-v4-flash-0731",
+          "saygm/deepseek-v4-flash-0731",
+          "novita-ai/deepseek/deepseek-v4-flash-0731",
+          "wally/deepseek-v4-flash-0731",
+          "liquid/deepseek-v4-flash-0731",
+          "concentrate/deepseek-v4-flash-0731",
+          "nano-gpt/deepseek/deepseek-v4-flash-0731",
+          "azure/deepseek-v4-flash-0731",
+          "openreason/deepseek-ai/deepseek-v4-flash-0731",
+          "scaleway/deepseek-v4-flash-0731",
+          "ofox/deepseek/deepseek-v4-flash-0731",
+          "cortecs/deepseek-v4-flash-0731"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.06,
+        "output": 0.18
+      }
+    },
+    "qwen3-7-flash": {
+      "vendor": "alibaba",
+      "released": "2026-07-27",
+      "aliases": {
+        "openrouter": [
+          "qwen/qwen3.7-flash",
+          "qwen/qwen3.7-flash-20260727"
+        ],
+        "models.dev": [
+          "openrouter/qwen/qwen3.7-flash",
+          "llmgateway-providers/alibaba/qwen3.7-flash",
+          "crossmodel/qwen/qwen3.7-flash",
+          "sparrowcodes/qwen/qwen3.7-flash",
+          "standardcompute/qwen/qwen3.7-flash",
+          "orcarouter/qwen/qwen3.7-flash",
+          "alibaba/qwen3.7-flash",
+          "kilo/qwen/qwen3.7-flash",
+          "vercel/alibaba/qwen3.7-flash",
+          "trustedrouter/qwen/qwen3.7-flash",
+          "nano-gpt/qwen/qwen3.7-flash"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.03,
+        "output": 0.13
+      }
+    },
+    "claude-opus-5": {
+      "vendor": "anthropic",
+      "released": "2026-07-24",
+      "aliases": {
+        "openrouter": [
+          "anthropic/claude-opus-5",
+          "anthropic/claude-opus-5-20260723"
+        ],
+        "models.dev": [
+          "anthropic/claude-opus-5",
+          "kunavo/claude-opus-5",
+          "requesty/claude-opus-5",
+          "nearai/anthropic/claude-opus-5",
+          "korouter/claude-opus-5",
+          "perplexity-agent/anthropic/claude-opus-5",
+          "snowflake-cortex/claude-opus-5",
+          "frogbot/claude-opus-5",
+          "openrouter/anthropic/claude-opus-5",
+          "respan/claude-opus-5",
+          "databricks/databricks-claude-opus-5",
+          "llmgateway-providers/anthropic/claude-opus-5",
+          "llmgateway-providers/aws-bedrock/claude-opus-5",
+          "llmgateway-providers/azure-anthropic/claude-opus-5",
+          "tokenharbor/claude-opus-5",
+          "crossmodel/anthropic/claude-opus-5",
+          "venice/claude-opus-5",
+          "llmgateway/claude-opus-5",
+          "amazon-bedrock/anthropic.claude-opus-5",
+          "standardcompute/anthropic/claude-opus-5",
+          "orcarouter/anthropic/claude-opus-5",
+          "xxapi/claude-opus-5",
+          "digitalocean/anthropic-claude-opus-5",
+          "kilo/anthropic/claude-opus-5",
+          "synthorai/claude-opus-5",
+          "merge-gateway/anthropic/claude-opus-5",
+          "azure-cognitive-services/claude-opus-5",
+          "kenari/claude-opus-5",
+          "outerlabs/claude-opus-5",
+          "abacus/claude-opus-5",
+          "commandcode/claude-opus-5",
+          "vercel/anthropic/claude-opus-5",
+          "teapot-router/claude-opus-5",
+          "trustedrouter/anthropic/claude-opus-5",
+          "vivgrid/claude-opus-5",
+          "opencode/claude-opus-5",
+          "edenai/claude-opus-5",
+          "prime/anthropic/claude-opus-5",
+          "neon/claude-opus-5",
+          "cloudflare-ai-gateway/anthropic/claude-opus-5",
+          "hostinger-router/claude-opus-5",
+          "302ai/claude-opus-5",
+          "agentrouter/claude-opus-5",
+          "aihubmix/claude-opus-5",
+          "saygm/claude-opus-5",
+          "jzstoken/claude-opus-5",
+          "fastrouter/anthropic/claude-opus-5",
+          "concentrate/claude-opus-5",
+          "nano-gpt/anthropic/claude-opus-5",
+          "azure/claude-opus-5",
+          "hubris/anthropic/claude-opus-5",
+          "aimlapi/anthropic/claude-opus-5",
+          "ofox/anthropic/claude-opus-5",
+          "opper/claude-opus-5",
+          "cortecs/claude-opus-5"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 5,
+        "output": 25
+      }
+    },
+    "gemini-3-6-flash": {
+      "vendor": "google",
+      "released": "2026-07-21",
+      "aliases": {
+        "openrouter": [
+          "google/gemini-3.6-flash",
+          "google/gemini-3.6-flash-20260721"
+        ],
+        "models.dev": [
+          "requesty/gemini-3.6-flash",
+          "perplexity-agent/google/gemini-3.6-flash",
+          "frogbot/gemini-3-6-flash",
+          "llmgateway-providers/google-vertex/gemini-3.6-flash",
+          "llmgateway-providers/google-ai-studio/gemini-3.6-flash",
+          "tokenharbor/gemini-3.6-flash",
+          "venice/gemini-3-6-flash",
+          "llmgateway/gemini-3.6-flash",
+          "orcarouter/google/gemini-3.6-flash",
+          "kilo/google/gemini-3.6-flash",
+          "merge-gateway/google/gemini-3.6-flash",
+          "abacus/gemini-3.6-flash",
+          "commandcode/google/gemini-3.6-flash",
+          "vercel/google/gemini-3.6-flash",
+          "trustedrouter/google/gemini-3.6-flash",
+          "opencode/gemini-3.6-flash",
+          "edenai/gemini-3.6-flash",
+          "impossibl/google/gemini-3.6-flash",
+          "prime/google/gemini-3.6-flash",
+          "sap-ai-core/gemini-3.6-flash",
+          "neon/gemini-3-6-flash",
+          "cloudflare-ai-gateway/google/gemini-3.6-flash",
+          "302ai/gemini-3.6-flash",
+          "aihubmix/gemini-3.6-flash",
+          "saygm/gemini-3.6-flash",
+          "concentrate/gemini-3.6-flash",
+          "nano-gpt/google/gemini-3.6-flash",
+          "google/gemini-3.6-flash",
+          "aimlapi/google/gemini-3.6-flash",
+          "cortecs/gemini-3.6-flash"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.75,
+        "output": 3.75
+      }
+    },
+    "gemini-3-5-flash-lite": {
+      "vendor": "google",
+      "released": "2026-07-21",
+      "aliases": {
+        "openrouter": [
+          "google/gemini-3.5-flash-lite",
+          "google/gemini-3.5-flash-lite-20260721"
+        ],
+        "models.dev": [
+          "requesty/gemini-3.5-flash-lite",
+          "nearai/google/gemini-3.5-flash-lite",
+          "perplexity-agent/google/gemini-3.5-flash-lite",
+          "frogbot/gemini-3-5-flash-lite",
+          "openrouter/google/gemini-3.5-flash-lite",
+          "respan/gemini-3.5-flash-lite",
+          "databricks/databricks-gemini-3-5-flash-lite",
+          "llmgateway-providers/google-vertex/gemini-3.5-flash-lite",
+          "llmgateway-providers/google-ai-studio/gemini-3.5-flash-lite",
+          "crossmodel/gemini/gemini-3.5-flash-lite",
+          "dothoosh/gemini-3.5-flash-lite",
+          "venice/gemini-3-5-flash-lite",
+          "llmgateway/gemini-3.5-flash-lite",
+          "sparrowcodes/google/gemini-3.5-flash-lite",
+          "aixy/gemini/gemini-3.5-flash-lite",
+          "standardcompute/google/gemini-3.5-flash-lite",
+          "orcarouter/google/gemini-3.5-flash-lite",
+          "kilo/google/gemini-3.5-flash-lite",
+          "google-vertex/gemini-3.5-flash-lite",
+          "merge-gateway/google/gemini-3.5-flash-lite",
+          "abacus/gemini-3.5-flash-lite",
+          "commandcode/google/gemini-3.5-flash-lite",
+          "vercel/google/gemini-3.5-flash-lite",
+          "trustedrouter/google/gemini-3.5-flash-lite",
+          "opencode/gemini-3.5-flash-lite",
+          "edenai/gemini-3.5-flash-lite",
+          "impossibl/google/gemini-3.5-flash-lite",
+          "sap-ai-core/gemini-3.5-flash-lite",
+          "neon/gemini-3-5-flash-lite",
+          "cloudflare-ai-gateway/google/gemini-3.5-flash-lite",
+          "302ai/gemini-3.5-flash-lite",
+          "aihubmix/gemini-3.5-flash-lite",
+          "saygm/gemini-3.5-flash-lite",
+          "fastrouter/google/gemini-3.5-flash-lite",
+          "concentrate/gemini-3.5-flash-lite",
+          "nano-gpt/google/gemini-3.5-flash-lite",
+          "uplinkswitch/gemini-3.5-flash-lite",
+          "google/gemini-3.5-flash-lite",
+          "ofox/google/gemini-3.5-flash-lite",
+          "opper/gemini-3.5-flash-lite",
+          "cortecs/gemini-3.5-flash-lite",
+          "poe/google/gemini-3.5-flash-lite",
+          "gisoo/gemini-3.5-flash-lite"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.3,
+        "output": 2.5
+      }
+    },
+    "inkling": {
+      "vendor": "thinkingmachines",
+      "released": "2026-07-17",
+      "aliases": {
+        "openrouter": [
+          "thinkingmachines/inkling",
+          "thinkingmachines/inkling-20260715"
+        ],
+        "models.dev": [
+          "openrouter/thinkingmachines/inkling",
+          "llmtr/thinkingmachines/inkling",
+          "kilo/thinkingmachines/inkling",
+          "merge-gateway/thinkingmachines/inkling",
+          "commandcode/thinkingmachines/inkling",
+          "edenai/inkling",
+          "impossibl/thinkingmachines/inkling",
+          "nano-gpt/thinkingmachines/inkling",
+          "aimlapi/thinkingmachines/inkling"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 1.2,
+        "output": 5
+      }
+    },
+    "kimi-k3": {
+      "vendor": "moonshotai",
+      "released": "2026-07-16",
+      "aliases": {
+        "openrouter": [
+          "moonshotai/kimi-k3",
+          "moonshotai/kimi-k3-20260715"
+        ],
+        "models.dev": [
+          "zenmux/moonshotai/kimi-k3",
+          "aiand/moonshotai/kimi-k3",
+          "requesty/kimi-k3",
+          "steadyrouter/kimi-k3",
+          "korouter/kimi-k3",
+          "perplexity-agent/perplexity/kimi-k3",
+          "frogbot/kimi-k3",
+          "openrouter/moonshotai/kimi-k3",
+          "respan/kimi-k3",
+          "arcee/moonshotai/kimi-k3",
+          "phala/moonshotai/kimi-k3",
+          "vancine/kimi-k3",
+          "databricks/databricks-kimi-k3",
+          "llmgateway-providers/scx-ai-gp/kimi-k3",
+          "llmgateway-providers/aws-bedrock/kimi-k3",
+          "llmgateway-providers/fireworks/kimi-k3",
+          "llmgateway-providers/alibaba/kimi-k3",
+          "llmgateway-providers/moonshot/kimi-k3",
+          "llmgateway-providers/morph/kimi-k3",
+          "llmgateway-providers/together-ai/kimi-k3",
+          "llmgateway-providers/tencent/kimi-k3",
+          "llmgateway-providers/baidu/kimi-k3",
+          "llmgateway-providers/canopywave/kimi-k3",
+          "llmgateway-providers/novita/kimi-k3",
+          "moonshotai-cn/kimi-k3",
+          "tokenharbor/kimi-k3",
+          "hyper/kimi-k3",
+          "cheapaimodel/kimi-k3",
+          "cheapest-token/kimi-k3",
+          "crossmodel/moonshot/kimi-k3",
+          "dothoosh/kimi-k3",
+          "wallaby/moonshotai/kimi-k3",
+          "venice/kimi-k3",
+          "empiriolabs/kimi-k3",
+          "llmgateway/kimi-k3",
+          "sensenova/kimi-k3",
+          "standardcompute/moonshotai/kimi-k3",
+          "ollama-cloud/kimi-k3",
+          "orcarouter/kimi/kimi-k3",
+          "adzuki/kimi-k3",
+          "digitalocean/kimi-k3",
+          "abliteratedllm/kimi-k3",
+          "alibaba/kimi-k3",
+          "alibaba/kimi/kimi-k3",
+          "kilo/moonshotai/kimi-k3",
+          "synthorai/kimi-k3",
+          "engy/kimi-k3",
+          "merge-gateway/moonshot/kimi-k3",
+          "kenari/kimi-k3",
+          "tencent-tokenhub/kimi-k3",
+          "vercel/moonshotai/kimi-k3",
+          "alibaba-cn/kimi-k3",
+          "alibaba-cn/kimi/kimi-k3",
+          "trustedrouter/moonshotai/kimi-k3",
+          "tensorx/moonshotai/kimi-k3",
+          "moonshotai/kimi-k3",
+          "inferris/kimi-k3",
+          "vivgrid/kimi-k3",
+          "zenifra/zenifra/kimi-k3",
+          "opencode/kimi-k3",
+          "cline-pass/cline-pass/kimi-k3",
+          "edenai/kimi-k3",
+          "impossibl/moonshotai/kimi-k3",
+          "moark/kimi-k3",
+          "tencent-token-plan/kimi-k3",
+          "prime/moonshotai/kimi-k3",
+          "neon/kimi-k3",
+          "cloudflare-ai-gateway/moonshotai/kimi-k3",
+          "doubleword/moonshotai/kimi-k3",
+          "hostinger-router/kimi-k3",
+          "302ai/kimi-k3",
+          "aihubmix/kimi-k3",
+          "saygm/kimi-k3",
+          "tokengo/moonshotai/kimi-k3",
+          "novita-ai/moonshotai/kimi-k3",
+          "sandbase/moonshotai/kimi-k3",
+          "jzstoken/kimi-k3",
+          "wally/kimi-k3",
+          "fastrouter/moonshotai/kimi-k3",
+          "tencent-token-plan-intl/kimi-k3",
+          "boundless/kimi-k3",
+          "liquid/kimi-k3",
+          "concentrate/kimi-k3",
+          "nano-gpt/moonshotai/kimi-k3",
+          "iteracompute/moonshotai/kimi-k3",
+          "opencode-go/kimi-k3",
+          "uplinkswitch/kimi-k3",
+          "aimlapi/moonshot/kimi-k3",
+          "ofox/moonshotai/kimi-k3",
+          "proxystacks/kimi-k3",
+          "opper/kimi-k3",
+          "cortecs/kimi-k3"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.192,
+        "output": 15.9
+      }
+    },
+    "muse-spark-1-1": {
+      "vendor": "meta",
+      "released": "2026-07-16",
+      "aliases": {
+        "openrouter": [
+          "meta/muse-spark-1.1",
+          "meta/muse-spark-1.1-20260709"
+        ],
+        "models.dev": [
+          "openrouter/meta/muse-spark-1.1",
+          "llmgateway-providers/meta/muse-spark-1.1",
+          "tokenharbor/muse-spark-1.1",
+          "empiriolabs/muse-spark-1-1",
+          "llmgateway/muse-spark-1.1",
+          "orcarouter/meta/muse-spark-1.1",
+          "kilo/meta/muse-spark-1.1",
+          "commandcode/meta/muse-spark-1.1",
+          "vercel/meta/muse-spark-1.1",
+          "meta/muse-spark-1.1",
+          "trustedrouter/meta/muse-spark-1.1",
+          "edenai/muse-spark-1.1",
+          "cloudflare-ai-gateway/meta/muse-spark-1.1",
+          "aihubmix/muse-spark-1.1",
+          "concentrate/muse-spark-1.1",
+          "nano-gpt/meta/muse-spark-1.1",
+          "aimlapi/meta/muse-spark-1.1"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 1.25,
+        "output": 4.25
+      }
+    },
+    "gpt-5-6-terra": {
+      "vendor": "openai",
+      "released": "2026-07-09",
+      "aliases": {
+        "openrouter": [
+          "openai/gpt-5.6-terra",
+          "openai/gpt-5.6-terra-20260709"
+        ],
+        "models.dev": [
+          "zenmux/openai/gpt-5.6-terra",
+          "kunavo/gpt-5-6-terra",
+          "requesty/gpt-5.6-terra",
+          "nearai/openai/gpt-5.6-terra",
+          "korouter/gpt-5.6-terra",
+          "perplexity-agent/openai/gpt-5.6-terra",
+          "snowflake-cortex/openai-gpt-5.6-terra",
+          "frogbot/gpt-5-6-terra",
+          "openrouter/openai/gpt-5.6-terra",
+          "databricks/databricks-gpt-5-6-terra",
+          "llmgateway-providers/aws-mantle/gpt-5.6-terra",
+          "llmgateway-providers/openai/gpt-5.6-terra",
+          "llmgateway-providers/azure/gpt-5.6-terra",
+          "xpersona/gpt-5.6-terra",
+          "tokenharbor/gpt-5.6-terra",
+          "cheapest-token/gpt-5.6-terra",
+          "crossmodel/openai/gpt-5.6-terra",
+          "llmgateway/gpt-5.6-terra",
+          "aixy/openai/gpt-5.6-terra",
+          "amazon-bedrock/openai.gpt-5.6-terra",
+          "standardcompute/openai/gpt-5.6-terra",
+          "orcarouter/openai/gpt-5.6-terra",
+          "xxapi/gpt-5.6-terra",
+          "digitalocean/openai-gpt-5.6-terra",
+          "kilo/openai/gpt-5.6-terra",
+          "ai-router/gpt-5.6-terra",
+          "merge-gateway/openai/gpt-5.6-terra",
+          "azure-cognitive-services/gpt-5.6-terra",
+          "outerlabs/gpt-5.6-terra",
+          "abacus/gpt-5.6-terra",
+          "commandcode/gpt-5.6-terra",
+          "vercel/openai/gpt-5.6-terra",
+          "toapis/gpt-5.6-terra",
+          "trustedrouter/openai/gpt-5.6-terra",
+          "ruapi/gpt-5.6-terra",
+          "vivgrid/gpt-5.6-terra",
+          "bumo/gpt-5.6-terra",
+          "opencode/gpt-5.6-terra",
+          "edenai/gpt-5.6-terra",
+          "impossibl/openai/gpt-5.6-terra",
+          "prime/openai/gpt-5.6-terra",
+          "sap-ai-core/gpt-5.6-terra",
+          "neon/gpt-5-6-terra",
+          "cloudflare-ai-gateway/openai/gpt-5.6-terra",
+          "302ai/gpt-5.6-terra",
+          "openai/gpt-5.6-terra",
+          "aihubmix/gpt-5.6-terra",
+          "saygm/gpt-5.6-terra",
+          "sandbase/openai/gpt-5.6-terra",
+          "jzstoken/gpt-5.6-terra",
+          "fastrouter/openai/gpt-5.6-terra",
+          "concentrate/gpt-5.6-terra",
+          "nano-gpt/openai/gpt-5.6-terra",
+          "azure/gpt-5.6-terra",
+          "aimlapi/openai/gpt-5.6-terra",
+          "ofox/openai/gpt-5.6-terra",
+          "proxystacks/gpt-5.6-terra",
+          "opper/gpt-5.6-terra",
+          "cortecs/gpt-5.6-terra",
+          "gisoo/gpt-5.6-terra"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 2,
+        "output": 12
+      }
+    },
+    "gpt-5-6-sol": {
+      "vendor": "openai",
+      "released": "2026-07-09",
+      "aliases": {
+        "openrouter": [
+          "openai/gpt-5.6-sol",
+          "openai/gpt-5.6-sol-20260709"
+        ],
+        "models.dev": [
+          "zenmux/openai/gpt-5.6-sol",
+          "kunavo/gpt-5-6-sol",
+          "requesty/gpt-5.6-sol",
+          "nearai/openai/gpt-5.6-sol",
+          "korouter/gpt-5.6-sol",
+          "perplexity-agent/openai/gpt-5.6-sol",
+          "snowflake-cortex/openai-gpt-5.6-sol",
+          "frogbot/gpt-5-6-sol",
+          "openrouter/openai/gpt-5.6-sol",
+          "databricks/databricks-gpt-5-6-sol",
+          "llmgateway-providers/aws-mantle/gpt-5.6-sol",
+          "llmgateway-providers/openai/gpt-5.6-sol",
+          "llmgateway-providers/azure/gpt-5.6-sol",
+          "xpersona/gpt-5.6-sol",
+          "tokenharbor/gpt-5.6-sol",
+          "cheapest-token/gpt-5.6-sol",
+          "github-copilot/gpt-5.6-sol",
+          "crossmodel/openai/gpt-5.6-sol",
+          "llmgateway/gpt-5.6-sol",
+          "aixy/openai/gpt-5.6-sol",
+          "amazon-bedrock/openai.gpt-5.6-sol",
+          "standardcompute/openai/gpt-5.6-sol",
+          "orcarouter/openai/gpt-5.6-sol",
+          "xxapi/gpt-5.6-sol",
+          "digitalocean/openai-gpt-5.6-sol",
+          "kilo/openai/gpt-5.6-sol",
+          "ai-router/gpt-5.6-sol",
+          "merge-gateway/openai/gpt-5.6-sol",
+          "azure-cognitive-services/gpt-5.6-sol",
+          "kenari/gpt-5-6-sol",
+          "outerlabs/gpt-5.6-sol",
+          "abacus/gpt-5.6-sol",
+          "commandcode/gpt-5.6-sol",
+          "vercel/openai/gpt-5.6-sol",
+          "toapis/gpt-5.6-sol",
+          "trustedrouter/openai/gpt-5.6-sol",
+          "vivgrid/gpt-5.6-sol",
+          "bumo/gpt-5.6-sol",
+          "opencode/gpt-5.6-sol",
+          "edenai/gpt-5.6-sol",
+          "impossibl/openai/gpt-5.6-sol",
+          "prime/openai/gpt-5.6-sol",
+          "sap-ai-core/gpt-5.6-sol",
+          "neon/gpt-5-6-sol",
+          "cloudflare-ai-gateway/openai/gpt-5.6-sol",
+          "302ai/gpt-5.6-sol",
+          "openai/gpt-5.6-sol",
+          "agentrouter/gpt-5.6-sol",
+          "aihubmix/gpt-5.6-sol",
+          "saygm/gpt-5.6-sol",
+          "sandbase/openai/gpt-5.6-sol",
+          "jzstoken/gpt-5.6-sol",
+          "fastrouter/openai/gpt-5.6-sol",
+          "concentrate/gpt-5.6-sol",
+          "nano-gpt/openai/gpt-5.6-sol",
+          "azure/gpt-5.6-sol",
+          "aimlapi/openai/gpt-5.6-sol",
+          "ofox/openai/gpt-5.6-sol",
+          "proxystacks/gpt-5.6-sol",
+          "opper/gpt-5.6-sol",
+          "cortecs/gpt-5.6-sol",
+          "gisoo/gpt-5.6-sol"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 5.5,
+        "output": 33
+      }
+    },
+    "grok-4-5": {
+      "vendor": "xai",
+      "released": "2026-07-08",
+      "aliases": {
+        "openrouter": [
+          "x-ai/grok-4.5",
+          "x-ai/grok-4.5-20260708"
+        ],
+        "models.dev": [
+          "zenmux/x-ai/grok-4.5",
+          "xai/grok-4.5",
+          "perplexity-agent/xai/grok-4.5",
+          "openrouter/x-ai/grok-4.5",
+          "llmgateway-providers/xai/grok-4-5",
+          "crossmodel/x-ai/grok-4.5",
+          "kilo/x-ai/grok-4.5",
+          "merge-gateway/xai/grok-4.5",
+          "commandcode/xai/grok-4.5",
+          "trustedrouter/x-ai/grok-4.5",
+          "impossibl/xai/grok-4.5",
+          "cloudflare-ai-gateway/xai/grok-4.5",
+          "fastrouter/x-ai/grok-4.5",
+          "nano-gpt/x-ai/grok-4.5",
+          "ofox/x-ai/grok-4.5"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 2,
+        "output": 6
+      }
+    },
+    "claude-sonnet-5": {
+      "vendor": "anthropic",
+      "released": "2026-06-30",
+      "aliases": {
+        "openrouter": [
+          "anthropic/claude-sonnet-5",
+          "anthropic/claude-sonnet-5-20260630"
+        ],
+        "models.dev": [
+          "zenmux/anthropic/claude-sonnet-5",
+          "anthropic/claude-sonnet-5",
+          "kunavo/claude-sonnet-5",
+          "requesty/claude-sonnet-5",
+          "nearai/anthropic/claude-sonnet-5",
+          "korouter/claude-sonnet-5",
+          "perplexity-agent/anthropic/claude-sonnet-5",
+          "snowflake-cortex/claude-sonnet-5",
+          "frogbot/claude-sonnet-5",
+          "openrouter/anthropic/claude-sonnet-5",
+          "respan/claude-sonnet-5",
+          "databricks/databricks-claude-sonnet-5",
+          "llmgateway-providers/anthropic/claude-sonnet-5",
+          "llmgateway-providers/aws-bedrock/claude-sonnet-5",
+          "llmgateway-providers/azure-anthropic/claude-sonnet-5",
+          "llmgateway-providers/vertex-anthropic/claude-sonnet-5",
+          "tokenharbor/claude-sonnet-5",
+          "github-copilot/claude-sonnet-5",
+          "crossmodel/anthropic/claude-sonnet-5",
+          "venice/claude-sonnet-5",
+          "llmgateway/claude-sonnet-5",
+          "amazon-bedrock/anthropic.claude-sonnet-5",
+          "standardcompute/anthropic/claude-sonnet-5",
+          "orcarouter/anthropic/claude-sonnet-5",
+          "model-oracle-ai/claude-sonnet-5",
+          "xxapi/claude-sonnet-5",
+          "kilo/anthropic/claude-sonnet-5",
+          "merge-gateway/anthropic/claude-sonnet-5",
+          "azure-cognitive-services/claude-sonnet-5",
+          "kenari/claude-sonnet-5",
+          "outerlabs/claude-sonnet-5",
+          "abacus/claude-sonnet-5",
+          "commandcode/claude-sonnet-5",
+          "vercel/anthropic/claude-sonnet-5",
+          "teapot-router/claude-sonnet-5",
+          "trustedrouter/anthropic/claude-sonnet-5",
+          "vivgrid/claude-sonnet-5",
+          "bumo/claude-sonnet-5",
+          "opencode/claude-sonnet-5",
+          "edenai/claude-sonnet-5",
+          "impossibl/anthropic/claude-sonnet-5",
+          "prime/anthropic/claude-sonnet-5",
+          "neon/claude-sonnet-5",
+          "cloudflare-ai-gateway/anthropic/claude-sonnet-5",
+          "unorouter/claude-sonnet-5",
+          "hostinger-router/claude-sonnet-5",
+          "302ai/claude-sonnet-5",
+          "aihubmix/claude-sonnet-5",
+          "saygm/claude-sonnet-5",
+          "jzstoken/claude-sonnet-5",
+          "fastrouter/anthropic/claude-sonnet-5",
+          "concentrate/claude-sonnet-5",
+          "nano-gpt/anthropic/claude-sonnet-5",
+          "azure/claude-sonnet-5",
+          "hubris/anthropic/claude-sonnet-5",
+          "aimlapi/anthropic/claude-sonnet-5",
+          "ofox/anthropic/claude-sonnet-5",
+          "proxystacks/claude-sonnet-5",
+          "opper/claude-sonnet-5",
+          "cortecs/claude-sonnet-5"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 2,
+        "output": 10
+      }
+    },
+    "glm-5-2": {
+      "vendor": "z-ai",
+      "released": "2026-06-16",
+      "aliases": {
+        "openrouter": [
+          "z-ai/glm-5.2",
+          "z-ai/glm-5.2-20260616"
+        ],
+        "models.dev": [
+          "zenmux/z-ai/glm-5.2",
+          "openrouter/z-ai/glm-5.2",
+          "phala/z-ai/glm-5.2",
+          "crossmodel/z-ai/glm-5.2",
+          "standardcompute/z-ai/glm-5.2",
+          "orcarouter/z-ai/glm-5.2",
+          "kilo/z-ai/glm-5.2",
+          "tokenify/z-ai/glm-5.2",
+          "trustedrouter/z-ai/glm-5.2",
+          "tensorx/z-ai/glm-5.2",
+          "prime/z-ai/glm-5.2",
+          "tokengo/z-ai/glm-5.2",
+          "nano-gpt/z-ai/glm-5.2",
+          "ofox/z-ai/glm-5.2"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.065,
+        "output": 5.2
+      }
+    },
+    "kimi-k2-7-code": {
+      "vendor": "moonshotai",
+      "released": "2026-06-12",
+      "aliases": {
+        "openrouter": [
+          "moonshotai/kimi-k2.7-code",
+          "moonshotai/kimi-k2.7-code-20260612"
+        ],
+        "models.dev": [
+          "zenmux/moonshotai/kimi-k2.7-code",
+          "requesty/kimi-k2.7-code",
+          "melious/kimi-k2.7-code",
+          "openrouter/moonshotai/kimi-k2.7-code",
+          "llmgateway-providers/scx-ai-gp/kimi-k2.7-code",
+          "llmgateway-providers/alibaba/kimi-k2.7-code",
+          "llmgateway-providers/moonshot/kimi-k2.7-code",
+          "llmgateway-providers/tencent/kimi-k2.7-code",
+          "llmgateway-providers/canopywave/kimi-k2.7-code",
+          "dothoosh/kimi-k2.7-code",
+          "empiriolabs/kimi-k2-7-code",
+          "llmgateway/kimi-k2.7-code",
+          "ollama-cloud/kimi-k2.7-code",
+          "orcarouter/kimi/kimi-k2.7-code",
+          "alibaba-token-plan/kimi-k2.7-code",
+          "kilo/moonshotai/kimi-k2.7-code",
+          "merge-gateway/moonshot/kimi-k2.7-code",
+          "azure-cognitive-services/kimi-k2.7-code",
+          "kenari/kimi-k2-7-code",
+          "tencent-tokenhub/kimi-k2.7-code",
+          "trustedrouter/moonshotai/kimi-k2.7-code",
+          "tensorx/moonshotai/kimi-k2.7-code",
+          "alibaba-token-plan-cn/kimi-k2.7-code",
+          "lyceum/moonshotai/kimi-k2.7-code",
+          "zenifra/zenifra/kimi-k2.7-code",
+          "edenai/kimi-k2.7-code",
+          "tencent-token-plan/kimi-k2.7-code",
+          "hpc-ai/moonshotai/kimi-k2.7-code",
+          "302ai/kimi-k2.7-code",
+          "aihubmix/kimi-k2.7-code",
+          "novita-ai/moonshotai/kimi-k2.7-code",
+          "concentrate/kimi-k2-7-code",
+          "routing-run/kimi-k2.7-code",
+          "nano-gpt/moonshotai/kimi-k2.7-code",
+          "azure/kimi-k2.7-code",
+          "iteracompute/moonshotai/kimi-k2.7-code",
+          "openreason/moonshotai/kimi-k2.7-code",
+          "ofox/moonshotai/kimi-k2.7-code",
+          "cortecs/kimi-k2.7-code"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.63,
+        "output": 3.5
+      }
+    },
+    "claude-fable-5": {
+      "vendor": "anthropic",
+      "released": "2026-06-09",
+      "aliases": {
+        "openrouter": [
+          "anthropic/claude-fable-5",
+          "anthropic/claude-5-fable-20260609"
+        ],
+        "models.dev": [
+          "zenmux/anthropic/claude-fable-5",
+          "anthropic/claude-fable-5",
+          "kunavo/claude-fable-5",
+          "requesty/claude-fable-5",
+          "nearai/anthropic/claude-fable-5",
+          "korouter/claude-fable-5",
+          "perplexity-agent/anthropic/claude-fable-5",
+          "snowflake-cortex/claude-fable-5",
+          "deepinfra/anthropic/claude-fable-5",
+          "frogbot/claude-fable-5",
+          "openrouter/anthropic/claude-fable-5",
+          "databricks/databricks-claude-fable-5",
+          "llmgateway-providers/anthropic/claude-fable-5",
+          "llmgateway-providers/aws-bedrock/claude-fable-5",
+          "llmgateway-providers/azure-anthropic/claude-fable-5",
+          "xpersona/claude-fable-5",
+          "tokenharbor/claude-fable-5",
+          "crossmodel/anthropic/claude-fable-5",
+          "venice/claude-fable-5",
+          "llmgateway/claude-fable-5",
+          "amazon-bedrock/anthropic.claude-fable-5",
+          "standardcompute/anthropic/claude-fable-5",
+          "orcarouter/anthropic/claude-fable-5",
+          "model-oracle-ai/claude-fable-5",
+          "xxapi/claude-fable-5",
+          "digitalocean/anthropic-claude-fable-5",
+          "kilo/anthropic/claude-fable-5",
+          "merge-gateway/anthropic/claude-fable-5",
+          "azure-cognitive-services/claude-fable-5",
+          "kenari/claude-fable-5",
+          "outerlabs/claude-fable-5",
+          "abacus/claude-fable-5",
+          "commandcode/claude-fable-5",
+          "vercel/anthropic/claude-fable-5",
+          "trustedrouter/anthropic/claude-fable-5",
+          "vivgrid/claude-fable-5",
+          "bumo/claude-fable-5",
+          "opencode/claude-fable-5",
+          "edenai/claude-fable-5",
+          "impossibl/anthropic/claude-fable-5",
+          "prime/anthropic/claude-fable-5",
+          "neon/claude-fable-5",
+          "cloudflare-ai-gateway/anthropic/claude-fable-5",
+          "hostinger-router/claude-fable-5",
+          "302ai/claude-fable-5",
+          "aihubmix/claude-fable-5",
+          "saygm/claude-fable-5",
+          "modelis/claude-fable-5",
+          "fastrouter/anthropic/claude-fable-5",
+          "concentrate/claude-fable-5",
+          "nano-gpt/anthropic/claude-fable-5",
+          "azure/claude-fable-5",
+          "hubris/anthropic/claude-fable-5",
+          "aimlapi/anthropic/claude-fable-5",
+          "ofox/anthropic/claude-fable-5",
+          "proxystacks/claude-fable-5",
+          "opper/claude-fable-5"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 10,
+        "output": 50
+      }
+    },
+    "qwen3-7-plus": {
+      "vendor": "alibaba",
+      "released": "2026-06-03",
+      "aliases": {
+        "openrouter": [
+          "qwen/qwen3.7-plus",
+          "qwen/qwen3.7-plus-20260602"
+        ],
+        "models.dev": [
+          "zenmux/qwen/qwen3.7-plus",
+          "openrouter/qwen/qwen3.7-plus",
+          "llmgateway-providers/alibaba/qwen3.7-plus",
+          "crossmodel/qwen/qwen3.7-plus",
+          "sparrowcodes/qwen/qwen3.7-plus",
+          "standardcompute/qwen/qwen3.7-plus",
+          "orcarouter/qwen/qwen3.7-plus",
+          "llmtr/qwen/qwen3.7-plus",
+          "alibaba/qwen3.7-plus",
+          "kilo/qwen/qwen3.7-plus",
+          "merge-gateway/qwen/qwen3.7-plus",
+          "vercel/alibaba/qwen3.7-plus",
+          "trustedrouter/qwen/qwen3.7-plus",
+          "impossibl/qwen/qwen3.7-plus",
+          "cloudflare-ai-gateway/alibaba/qwen3.7-plus",
+          "sandbase/alibaba/qwen3.7-plus",
+          "modelis/qwen/qwen3.7-plus",
+          "nano-gpt/qwen/qwen3.7-plus",
+          "ofox/qwen/qwen3.7-plus"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.32,
+        "output": 1.28
+      }
+    },
+    "minimax-m3": {
+      "vendor": "minimax",
+      "released": "2026-05-31",
+      "aliases": {
+        "openrouter": [
+          "minimax/minimax-m3",
+          "minimax/minimax-m3-20260531"
+        ],
+        "models.dev": [
+          "zenmux/minimax/minimax-m3",
+          "modular/minimax/minimax-m3",
+          "openrouter/minimax/minimax-m3",
+          "llmgateway-providers/minimax/minimax-m3",
+          "crossmodel/minimax/minimax-m3",
+          "ambient/minimax/minimax-m3",
+          "standardcompute/minimax/minimax-m3",
+          "orcarouter/minimax/minimax-m3",
+          "kilo/minimax/minimax-m3",
+          "merge-gateway/minimax/minimax-m3",
+          "vercel/minimax/minimax-m3",
+          "trustedrouter/minimax/minimax-m3",
+          "tensorx/minimax/minimax-m3",
+          "novita-ai/minimax/minimax-m3",
+          "nano-gpt/minimax/minimax-m3",
+          "iteracompute/minimax/minimax-m3",
+          "ofox/minimax/minimax-m3"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.3,
+        "output": 1.2
+      }
+    },
+    "claude-opus-4-8": {
+      "vendor": "anthropic",
+      "released": "2026-05-27",
+      "aliases": {
+        "openrouter": [
+          "anthropic/claude-opus-4.8",
+          "anthropic/claude-4.8-opus-20260528"
+        ],
+        "models.dev": [
+          "zenmux/anthropic/claude-opus-4.8",
+          "anthropic/claude-opus-4-8",
+          "nearai/anthropic/claude-opus-4-8",
+          "perplexity-agent/anthropic/claude-opus-4-8",
+          "openrouter/anthropic/claude-opus-4.8",
+          "llmgateway-providers/anthropic/claude-opus-4-8",
+          "gmicloud/anthropic/claude-opus-4.8",
+          "orcarouter/anthropic/claude-opus-4.8",
+          "kilo/anthropic/claude-opus-4.8",
+          "merge-gateway/anthropic/claude-opus-4-8",
+          "vercel/anthropic/claude-opus-4.8",
+          "trustedrouter/anthropic/claude-opus-4.8",
+          "impossibl/anthropic/claude-opus-4-8",
+          "prime/anthropic/claude-opus-4.8",
+          "cloudflare-ai-gateway/anthropic/claude-opus-4.8",
+          "fastrouter/anthropic/claude-opus-4.8",
+          "nano-gpt/anthropic/claude-opus-4.8",
+          "hubris/anthropic/claude-opus-4.8",
+          "aimlapi/anthropic/claude-opus-4.8",
+          "ofox/anthropic/claude-opus-4.8",
+          "poe/anthropic/claude-opus-4.8"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 5,
+        "output": 25
+      }
+    },
+    "qwen3-7-max": {
+      "vendor": "alibaba",
+      "released": "2026-05-21",
+      "aliases": {
+        "openrouter": [
+          "qwen/qwen3.7-max",
+          "qwen/qwen3.7-max-20260520"
+        ],
+        "models.dev": [
+          "zenmux/qwen/qwen3.7-max",
+          "openrouter/qwen/qwen3.7-max",
+          "llmgateway-providers/alibaba/qwen3.7-max",
+          "crossmodel/qwen/qwen3.7-max",
+          "standardcompute/qwen/qwen3.7-max",
+          "orcarouter/qwen/qwen3.7-max",
+          "alibaba/qwen3.7-max",
+          "kilo/qwen/qwen3.7-max",
+          "merge-gateway/qwen/qwen3.7-max",
+          "vercel/alibaba/qwen3.7-max",
+          "trustedrouter/qwen/qwen3.7-max",
+          "impossibl/qwen/qwen3.7-max",
+          "cloudflare-ai-gateway/alibaba/qwen3.7-max",
+          "novita-ai/qwen/qwen3.7-max",
+          "sandbase/alibaba/qwen3.7-max",
+          "modelis/qwen/qwen3.7-max",
+          "nano-gpt/qwen/qwen3.7-max",
+          "ofox/qwen/qwen3.7-max"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 1.475,
+        "output": 4.425
+      }
+    },
+    "gemini-3-5-flash": {
+      "vendor": "google",
+      "released": "2026-05-19",
+      "aliases": {
+        "openrouter": [
+          "google/gemini-3.5-flash",
+          "google/gemini-3.5-flash-20260519"
+        ],
+        "models.dev": [
+          "zenmux/google/gemini-3.5-flash",
+          "requesty/gemini-3.5-flash",
+          "openrouter/google/gemini-3.5-flash",
+          "databricks/databricks-gemini-3-5-flash",
+          "llmgateway-providers/google-vertex/gemini-3.5-flash",
+          "xpersona/gemini-3.5-flash",
+          "venice/gemini-3-5-flash",
+          "llmgateway/gemini-3.5-flash",
+          "orcarouter/google/gemini-3.5-flash",
+          "kilo/google/gemini-3.5-flash",
+          "google-vertex/gemini-3.5-flash",
+          "merge-gateway/google/gemini-3.5-flash",
+          "abacus/gemini-3.5-flash",
+          "commandcode/google/gemini-3.5-flash",
+          "vercel/google/gemini-3.5-flash",
+          "trustedrouter/google/gemini-3.5-flash",
+          "opencode/gemini-3.5-flash",
+          "edenai/gemini-3.5-flash",
+          "impossibl/google/gemini-3.5-flash",
+          "prime/google/gemini-3.5-flash",
+          "sap-ai-core/gemini-3.5-flash",
+          "neon/gemini-3-5-flash",
+          "cloudflare-ai-gateway/google/gemini-3.5-flash",
+          "unorouter/gemini-3.5-flash",
+          "302ai/gemini-3.5-flash",
+          "fastrouter/google/gemini-3.5-flash",
+          "concentrate/gemini-3.5-flash",
+          "nano-gpt/google/gemini-3.5-flash",
+          "ofox/google/gemini-3.5-flash",
+          "opper/gemini-3.5-flash",
+          "cortecs/gemini-3.5-flash",
+          "poe/google/gemini-3.5-flash"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 1.5,
+        "output": 9
+      }
+    },
+    "gemini-3-1-flash-lite": {
+      "vendor": "google",
+      "released": "2026-05-07",
+      "aliases": {
+        "openrouter": [
+          "google/gemini-3.1-flash-lite",
+          "google/gemini-3.1-flash-lite-20260507"
+        ],
+        "models.dev": [
+          "zenmux/google/gemini-3.1-flash-lite",
+          "requesty/gemini-3.1-flash-lite",
+          "nearai/google/gemini-3.1-flash-lite",
+          "openrouter/google/gemini-3.1-flash-lite",
+          "databricks/databricks-gemini-3-1-flash-lite",
+          "llmgateway-providers/google-vertex/gemini-3.1-flash-lite",
+          "llmgateway-providers/google-ai-studio/gemini-3.1-flash-lite",
+          "llmgateway/gemini-3.1-flash-lite",
+          "sparrowcodes/google/gemini-3.1-flash-lite",
+          "orcarouter/google/gemini-3.1-flash-lite",
+          "kilo/google/gemini-3.1-flash-lite",
+          "google-vertex/gemini-3.1-flash-lite",
+          "merge-gateway/google/gemini-3.1-flash-lite",
+          "abacus/gemini-3.1-flash-lite",
+          "commandcode/google/gemini-3.1-flash-lite",
+          "vercel/google/gemini-3.1-flash-lite",
+          "trustedrouter/google/gemini-3.1-flash-lite",
+          "edenai/gemini-3.1-flash-lite",
+          "impossibl/google/gemini-3.1-flash-lite",
+          "sap-ai-core/gemini-3.1-flash-lite",
+          "cloudflare-ai-gateway/google/gemini-3.1-flash-lite",
+          "302ai/gemini-3.1-flash-lite",
+          "aihubmix/gemini-3.1-flash-lite",
+          "saygm/gemini-3.1-flash-lite",
+          "nano-gpt/google/gemini-3.1-flash-lite",
+          "google/gemini-3.1-flash-lite",
+          "ofox/google/gemini-3.1-flash-lite",
+          "cortecs/gemini-3.1-flash-lite",
+          "poe/google/gemini-3.1-flash-lite"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.25,
+        "output": 1.5
+      }
+    },
+    "grok-4-3": {
+      "vendor": "xai",
+      "released": "2026-04-30",
+      "aliases": {
+        "openrouter": [
+          "x-ai/grok-4.3",
+          "x-ai/grok-4.3-20260430"
+        ],
+        "models.dev": [
+          "zenmux/x-ai/grok-4.3",
+          "xai/grok-4.3",
+          "perplexity-agent/xai/grok-4.3",
+          "openrouter/x-ai/grok-4.3",
+          "llmgateway-providers/xai/grok-4-3",
+          "crossmodel/x-ai/grok-4.3",
+          "standardcompute/x-ai/grok-4.3",
+          "kilo/x-ai/grok-4.3",
+          "google-vertex/xai/grok-4.3",
+          "merge-gateway/xai/grok-4.3",
+          "trustedrouter/x-ai/grok-4.3",
+          "impossibl/xai/grok-4.3",
+          "cloudflare-ai-gateway/xai/grok-4.3",
+          "fastrouter/x-ai/grok-4.3",
+          "nano-gpt/x-ai/grok-4.3",
+          "ofox/x-ai/grok-4.3",
+          "anyapi/xai/grok-4.3"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 1.25,
+        "output": 2.5
+      }
+    },
+    "mistral-medium-3-5": {
+      "vendor": "mistralai",
+      "released": "2026-04-30",
+      "aliases": {
+        "openrouter": [
+          "mistralai/mistral-medium-3-5",
+          "mistralai/mistral-medium-3.5-20260430"
+        ],
+        "models.dev": [
+          "openrouter/mistralai/mistral-medium-3-5",
+          "kilo/mistralai/mistral-medium-3-5",
+          "nano-gpt/mistralai/mistral-medium-3.5",
+          "aimlapi/mistralai/mistral-medium-3-5"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 1.5,
+        "output": 7.5
+      }
+    },
+    "qwen3-6-35b-a3b": {
+      "vendor": "alibaba",
+      "released": "2026-04-27",
+      "aliases": {
+        "openrouter": [
+          "qwen/qwen3.6-35b-a3b",
+          "qwen/qwen3.6-35b-a3b-20260415"
+        ],
+        "models.dev": [
+          "klavo/qwen/qwen3.6-35b-a3b",
+          "openrouter/qwen/qwen3.6-35b-a3b",
+          "phala/qwen/qwen3.6-35b-a3b",
+          "llmgateway-providers/alibaba/qwen3.6-35b-a3b",
+          "ambient/qwen/qwen3.6-35b-a3b",
+          "orcarouter/qwen/qwen3.6-35b-a3b",
+          "alibaba/qwen3.6-35b-a3b",
+          "kilo/qwen/qwen3.6-35b-a3b",
+          "merge-gateway/qwen/qwen3.6-35b-a3b",
+          "vercel/alibaba/qwen3.6-35b-a3b",
+          "trustedrouter/qwen/qwen3.6-35b-a3b",
+          "novita-ai/qwen/qwen3.6-35b-a3b",
+          "mallard/qwen/qwen3.6-35b-a3b",
+          "nano-gpt/qwen/qwen3.6-35b-a3b"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.12,
+        "output": 0.9
+      }
+    },
+    "qwen3-6-27b": {
+      "vendor": "alibaba",
+      "released": "2026-04-27",
+      "aliases": {
+        "openrouter": [
+          "qwen/qwen3.6-27b",
+          "qwen/qwen3.6-27b-20260422"
+        ],
+        "models.dev": [
+          "openrouter/qwen/qwen3.6-27b",
+          "phala/qwen/qwen3.6-27b",
+          "ambient/qwen/qwen3.6-27b",
+          "alibaba/qwen3.6-27b",
+          "kilo/qwen/qwen3.6-27b",
+          "merge-gateway/qwen/qwen3.6-27b",
+          "vercel/alibaba/qwen3.6-27b",
+          "trustedrouter/qwen/qwen3.6-27b",
+          "nano-gpt/qwen/qwen3.6-27b"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.45,
+        "output": 3.2
+      }
+    },
+    "gpt-5-5-pro": {
+      "vendor": "openai",
+      "released": "2026-04-24",
+      "aliases": {
+        "openrouter": [
+          "openai/gpt-5.5-pro",
+          "openai/gpt-5.5-pro-20260423"
+        ],
+        "models.dev": [
+          "zenmux/openai/gpt-5.5-pro",
+          "requesty/gpt-5.5-pro",
+          "openrouter/openai/gpt-5.5-pro",
+          "databricks/databricks-gpt-5-5-pro",
+          "llmgateway-providers/openai/gpt-5.5-pro",
+          "crossmodel/openai/gpt-5.5-pro",
+          "llmgateway/gpt-5.5-pro",
+          "orcarouter/openai/gpt-5.5-pro",
+          "kilo/openai/gpt-5.5-pro",
+          "vercel/openai/gpt-5.5-pro",
+          "trustedrouter/openai/gpt-5.5-pro",
+          "opencode/gpt-5.5-pro",
+          "edenai/gpt-5.5-pro",
+          "impossibl/openai/gpt-5.5-pro",
+          "neon/gpt-5-5-pro",
+          "cloudflare-ai-gateway/openai/gpt-5.5-pro",
+          "openai/gpt-5.5-pro",
+          "aihubmix/gpt-5.5-pro",
+          "saygm/gpt-5.5-pro",
+          "fastrouter/openai/gpt-5.5-pro",
+          "aimlapi/openai/gpt-5.5-pro",
+          "opper/gpt-5.5-pro",
+          "poe/openai/gpt-5.5-pro"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 30,
+        "output": 180
+      }
+    },
+    "gpt-5-5": {
+      "vendor": "openai",
+      "released": "2026-04-24",
+      "aliases": {
+        "openrouter": [
+          "openai/gpt-5.5",
+          "openai/gpt-5.5-20260423"
+        ],
+        "models.dev": [
+          "zenmux/openai/gpt-5.5",
+          "kunavo/gpt-5-5",
+          "requesty/gpt-5.5",
+          "nearai/openai/gpt-5.5",
+          "daoxe/gpt-5.5",
+          "perplexity-agent/openai/gpt-5.5",
+          "snowflake-cortex/openai-gpt-5.5",
+          "frogbot/gpt-5-5",
+          "openrouter/openai/gpt-5.5",
+          "databricks/databricks-gpt-5-5",
+          "llmgateway-providers/aws-mantle/gpt-5.5",
+          "llmgateway-providers/openai/gpt-5.5",
+          "llmgateway-providers/azure/gpt-5.5",
+          "obscurify/openai/gpt-5.5",
+          "xpersona/gpt-5.5",
+          "cheapest-token/gpt-5.5",
+          "crossmodel/openai/gpt-5.5",
+          "llmgateway/gpt-5.5",
+          "gmicloud/openai/gpt-5.5",
+          "amazon-bedrock/openai.gpt-5.5",
+          "orcarouter/openai/gpt-5.5",
+          "model-oracle-ai/gpt-5.5",
+          "digitalocean/openai-gpt-5.5",
+          "kilo/openai/gpt-5.5",
+          "ai-router/gpt-5.5",
+          "merge-gateway/openai/gpt-5.5",
+          "azure-cognitive-services/gpt-5.5",
+          "abacus/gpt-5.5",
+          "commandcode/gpt-5.5",
+          "vercel/openai/gpt-5.5",
+          "trustedrouter/openai/gpt-5.5",
+          "ruapi/gpt-5.5",
+          "bumo/gpt-5.5",
+          "opencode/gpt-5.5",
+          "edenai/gpt-5.5",
+          "impossibl/openai/gpt-5.5",
+          "prime/openai/gpt-5.5",
+          "sap-ai-core/gpt-5.5",
+          "neon/gpt-5-5",
+          "cloudflare-ai-gateway/openai/gpt-5.5",
+          "hpc-ai/openai/gpt-5.5",
+          "unorouter/gpt-5.5",
+          "302ai/gpt-5.5",
+          "openai/gpt-5.5",
+          "aihubmix/gpt-5.5",
+          "saygm/gpt-5.5",
+          "jzstoken/gpt-5.5",
+          "fastrouter/openai/gpt-5.5",
+          "concentrate/gpt-5.5",
+          "nano-gpt/openai/gpt-5.5",
+          "azure/gpt-5.5",
+          "uplinkswitch/gpt-5.5",
+          "aimlapi/openai/gpt-5-5",
+          "ofox/openai/gpt-5.5",
+          "proxystacks/gpt-5.5",
+          "opper/gpt-5.5",
+          "poe/openai/gpt-5.5"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 5,
+        "output": 30
+      }
+    },
+    "deepseek-v4-pro": {
+      "vendor": "deepseek",
+      "released": "2026-04-24",
+      "aliases": {
+        "openrouter": [
+          "deepseek/deepseek-v4-pro",
+          "deepseek/deepseek-v4-pro-20260423"
+        ],
+        "models.dev": [
+          "zenmux/deepseek/deepseek-v4-pro",
+          "auriko/deepseek-v4-pro",
+          "ezkielyna/deepseek-v4-pro",
+          "requesty/deepseek-v4-pro",
+          "frogbot/deepseek-v4-pro",
+          "openrouter/deepseek/deepseek-v4-pro",
+          "respan/deepseek-v4-pro",
+          "llmgateway-providers/deepinfra/deepseek-v4-pro",
+          "llmgateway-providers/bytedance/deepseek-v4-pro",
+          "llmgateway-providers/alibaba/deepseek-v4-pro",
+          "llmgateway-providers/tencent/deepseek-v4-pro",
+          "llmgateway-providers/baidu/deepseek-v4-pro",
+          "llmgateway-providers/deepseek/deepseek-v4-pro",
+          "tokenharbor/deepseek-v4-pro",
+          "crossmodel/deepseek/deepseek-v4-pro",
+          "dothoosh/deepseek-v4-pro",
+          "empiriolabs/deepseek-v4-pro",
+          "llmgateway/deepseek-v4-pro",
+          "standardcompute/deepseek/deepseek-v4-pro",
+          "ollama-cloud/deepseek-v4-pro",
+          "orcarouter/deepseek/deepseek-v4-pro",
+          "model-oracle-ai/deepseek-v4-pro",
+          "alibaba-token-plan/deepseek-v4-pro",
+          "adzuki/deepseek-v4-pro",
+          "digitalocean/deepseek-v4-pro",
+          "kilo/deepseek/deepseek-v4-pro",
+          "apiko/deepseek-v4-pro",
+          "byteplus/deepseek-v4-pro-260425",
+          "merge-gateway/deepseek/deepseek-v4-pro",
+          "azure-cognitive-services/deepseek-v4-pro",
+          "kenari/deepseek-v4-pro",
+          "commandcode/deepseek/deepseek-v4-pro",
+          "tencent-tokenhub/deepseek-v4-pro",
+          "vercel/deepseek/deepseek-v4-pro",
+          "alibaba-cn/deepseek-v4-pro",
+          "alibaba-cn/vanchin/deepseek-v4-pro",
+          "trustedrouter/deepseek/deepseek-v4-pro",
+          "alibaba-token-plan-cn/deepseek-v4-pro",
+          "vivgrid/deepseek-v4-pro",
+          "opencode/deepseek-v4-pro",
+          "cline-pass/cline-pass/deepseek-v4-pro",
+          "edenai/deepseek-v4-pro",
+          "impossibl/deepseek/deepseek-v4-pro",
+          "prime/deepseek/deepseek-v4-pro",
+          "hpc-ai/deepseek/deepseek-v4-pro",
+          "unorouter/deepseek-v4-pro",
+          "tokengo/deepseek/deepseek-v4-pro",
+          "novita-ai/deepseek/deepseek-v4-pro",
+          "sandbase/deepseek/deepseek-v4-pro",
+          "modelis/deepseek-v4-pro",
+          "jzstoken/deepseek-v4-pro",
+          "fastrouter/deepseek/deepseek-v4-pro",
+          "concentrate/deepseek-v4-pro",
+          "routing-run/deepseek-v4-pro",
+          "nano-gpt/deepseek/deepseek-v4-pro-20260423",
+          "azure/deepseek-v4-pro",
+          "opencode-go/deepseek-v4-pro",
+          "aimlapi/deepseek/deepseek-v4-pro",
+          "opper/deepseek-v4-pro",
+          "anyapi/deepseek/deepseek-v4-pro",
+          "cortecs/deepseek-v4-pro",
+          "gisoo/deepseek-v4-pro"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.89,
+        "output": 1.5069
+      }
+    },
+    "deepseek-v4-flash": {
+      "vendor": "deepseek",
+      "released": "2026-04-24",
+      "aliases": {
+        "openrouter": [
+          "deepseek/deepseek-v4-flash",
+          "deepseek/deepseek-v4-flash-20260423"
+        ],
+        "models.dev": [
+          "zenmux/deepseek/deepseek-v4-flash",
+          "auriko/deepseek-v4-flash",
+          "requesty/deepseek-v4-flash",
+          "steadyrouter/deepseek-v4-flash",
+          "inferx/deepseek-v4-flash",
+          "openrouter/deepseek/deepseek-v4-flash",
+          "llmgateway-providers/deepinfra/deepseek-v4-flash",
+          "llmgateway-providers/runware/deepseek-v4-flash",
+          "llmgateway-providers/consensusprotocol/deepseek-v4-flash",
+          "llmgateway-providers/flexai/deepseek-v4-flash",
+          "llmgateway-providers/inference.net/deepseek-v4-flash",
+          "obscurify/deepseek/deepseek-v4-flash",
+          "tokenharbor/deepseek-v4-flash",
+          "venice/deepseek-v4-flash",
+          "llmgateway/deepseek-v4-flash",
+          "sensenova/deepseek-v4-flash",
+          "standardcompute/deepseek/deepseek-v4-flash",
+          "orcarouter/deepseek/deepseek-v4-flash",
+          "kilo/deepseek/deepseek-v4-flash",
+          "byteplus/deepseek-v4-flash-260425",
+          "merge-gateway/deepseek/deepseek-v4-flash",
+          "azure-cognitive-services/deepseek-v4-flash",
+          "commandcode/deepseek/deepseek-v4-flash",
+          "vercel/deepseek/deepseek-v4-flash",
+          "trustedrouter/deepseek/deepseek-v4-flash",
+          "edenai/deepseek-v4-flash",
+          "impossibl/deepseek/deepseek-v4-flash",
+          "prime/deepseek/deepseek-v4-flash",
+          "hpc-ai/deepseek/deepseek-v4-flash",
+          "agentrouter/deepseek-v4-flash",
+          "tokengo/deepseek/deepseek-v4-flash",
+          "sandbase/deepseek/deepseek-v4-flash",
+          "modelis/deepseek-v4-flash",
+          "jzstoken/deepseek-v4-flash",
+          "pendra/deepseek-v4-flash",
+          "nano-gpt/deepseek/deepseek-v4-flash",
+          "azure/deepseek-v4-flash",
+          "huawei-maas/deepseek-v4-flash",
+          "opper/deepseek-v4-flash",
+          "anyapi/deepseek/deepseek-v4-flash"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.09,
+        "output": 0.18
+      }
+    },
+    "kimi-k2-6": {
+      "vendor": "moonshotai",
+      "released": "2026-04-20",
+      "aliases": {
+        "openrouter": [
+          "moonshotai/kimi-k2.6",
+          "moonshotai/kimi-k2.6-20260420"
+        ],
+        "models.dev": [
+          "zenmux/moonshotai/kimi-k2.6",
+          "auriko/kimi-k2.6",
+          "requesty/kimi-k2.6",
+          "steadyrouter/kimi-k2.6",
+          "melious/kimi-k2.6",
+          "frogbot/kimi-k2-6",
+          "openrouter/moonshotai/kimi-k2.6",
+          "phala/moonshotai/kimi-k2.6",
+          "llmgateway-providers/moonshot/kimi-k2.6",
+          "llmgateway-providers/tencent/kimi-k2.6",
+          "llmgateway-providers/novita/kimi-k2.6",
+          "tokenharbor/kimi-k2.6",
+          "dothoosh/kimi-k2.6",
+          "venice/kimi-k2-6",
+          "empiriolabs/kimi-k2-6",
+          "llmgateway/kimi-k2.6",
+          "ollama-cloud/kimi-k2.6",
+          "orcarouter/kimi/kimi-k2.6",
+          "alibaba-token-plan/kimi-k2.6",
+          "digitalocean/kimi-k2.6",
+          "kilo/moonshotai/kimi-k2.6",
+          "merge-gateway/moonshot/kimi-k2.6",
+          "azure-cognitive-services/kimi-k2.6",
+          "kenari/kimi-k2-6",
+          "tencent-tokenhub/kimi-k2.6",
+          "vercel/moonshotai/kimi-k2.6",
+          "alibaba-cn/kimi-k2.6",
+          "trustedrouter/moonshotai/kimi-k2.6",
+          "alibaba-token-plan-cn/kimi-k2.6",
+          "edenai/kimi-k2.6",
+          "unorouter/kimi-k2.6",
+          "302ai/kimi-k2.6",
+          "aihubmix/kimi-k2.6",
+          "tokengo/moonshotai/kimi-k2.6",
+          "novita-ai/moonshotai/kimi-k2.6",
+          "jzstoken/kimi-k2.6",
+          "fastrouter/moonshotai/kimi-k2.6",
+          "tencent-token-plan-intl/kimi-k2.6",
+          "concentrate/kimi-k2-6",
+          "nano-gpt/moonshotai/kimi-k2.6",
+          "azure/kimi-k2.6",
+          "iteracompute/moonshotai/kimi-k2.6",
+          "ofox/moonshotai/kimi-k2.6",
+          "cortecs/kimi-k2.6",
+          "poe/novita/kimi-k2.6"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.65,
+        "output": 3.41
+      }
+    },
+    "claude-opus-4-7": {
+      "vendor": "anthropic",
+      "released": "2026-04-16",
+      "aliases": {
+        "openrouter": [
+          "anthropic/claude-opus-4.7",
+          "anthropic/claude-4.7-opus-20260416"
+        ],
+        "models.dev": [
+          "zenmux/anthropic/claude-opus-4.7",
+          "anthropic/claude-opus-4-7",
+          "nearai/anthropic/claude-opus-4-7",
+          "perplexity-agent/anthropic/claude-opus-4-7",
+          "openrouter/anthropic/claude-opus-4.7",
+          "llmgateway-providers/anthropic/claude-opus-4-7",
+          "gmicloud/anthropic/claude-opus-4.7",
+          "orcarouter/anthropic/claude-opus-4.7",
+          "kilo/anthropic/claude-opus-4.7",
+          "merge-gateway/anthropic/claude-opus-4-7",
+          "vercel/anthropic/claude-opus-4.7",
+          "trustedrouter/anthropic/claude-opus-4.7",
+          "impossibl/anthropic/claude-opus-4-7",
+          "prime/anthropic/claude-opus-4.7",
+          "cloudflare-ai-gateway/anthropic/claude-opus-4.7",
+          "hpc-ai/anthropic/claude-opus-4.7",
+          "fastrouter/anthropic/claude-opus-4.7",
+          "nano-gpt/anthropic/claude-opus-4.7",
+          "hubris/anthropic/claude-opus-4.7",
+          "aimlapi/anthropic/claude-opus-4.7",
+          "ofox/anthropic/claude-opus-4.7",
+          "anyapi/anthropic/claude-opus-4-7",
+          "poe/anthropic/claude-opus-4.7"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 5,
+        "output": 25
+      }
+    },
+    "glm-5-1": {
+      "vendor": "z-ai",
+      "released": "2026-04-07",
+      "aliases": {
+        "openrouter": [
+          "z-ai/glm-5.1",
+          "z-ai/glm-5.1-20260406"
+        ],
+        "models.dev": [
+          "zenmux/z-ai/glm-5.1",
+          "openrouter/z-ai/glm-5.1",
+          "phala/z-ai/glm-5.1",
+          "crossmodel/z-ai/glm-5.1",
+          "orcarouter/z-ai/glm-5.1",
+          "kilo/z-ai/glm-5.1",
+          "trustedrouter/z-ai/glm-5.1",
+          "tokengo/z-ai/glm-5.1",
+          "fastrouter/z-ai/glm-5.1",
+          "nano-gpt/z-ai/glm-5.1",
+          "ofox/z-ai/glm-5.1"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 1.95,
+        "output": 6.2
+      }
+    },
+    "gemma-4-31b-it": {
+      "vendor": "google",
+      "released": "2026-04-02",
+      "aliases": {
+        "openrouter": [
+          "google/gemma-4-31b-it",
+          "google/gemma-4-31b-it-20260402"
+        ],
+        "models.dev": [
+          "modular/google/gemma-4-31b-it",
+          "aiand/google/gemma-4-31b-it",
+          "requesty/gemma-4-31b-it",
+          "crusoe/google/gemma-4-31b-it",
+          "openrouter/google/gemma-4-31b-it",
+          "phala/google/gemma-4-31b-it",
+          "llmgateway-providers/deepinfra/gemma-4-31b-it",
+          "llmgateway-providers/prime-intellect/gemma-4-31b-it",
+          "llmgateway-providers/consensusprotocol/gemma-4-31b-it",
+          "venice/google-gemma-4-31b-it",
+          "llmgateway/gemma-4-31b-it",
+          "orcarouter/google/gemma-4-31b-it",
+          "kilo/google/gemma-4-31b-it",
+          "merge-gateway/google/gemma-4-31b-it",
+          "abacus/google/gemma-4-31b-it",
+          "keln/google/gemma-4-31b-it",
+          "vercel/google/gemma-4-31b-it",
+          "trustedrouter/google/gemma-4-31b-it",
+          "adaption/gemma-4-31b-it",
+          "fastrouter/google/gemma-4-31b-it",
+          "nano-gpt/google/gemma-4-31b-it",
+          "google/gemma-4-31b-it",
+          "aimlapi/google/gemma-4-31b-it",
+          "opper/gemma-4-31b-it",
+          "cortecs/gemma-4-31b-it"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.059,
+        "output": 0.098
+      }
+    },
+    "qwen3-6-plus": {
+      "vendor": "alibaba",
+      "released": "2026-04-02",
+      "aliases": {
+        "openrouter": [
+          "qwen/qwen3.6-plus",
+          "qwen/qwen3.6-plus-04-02"
+        ],
+        "models.dev": [
+          "zenmux/qwen/qwen3.6-plus",
+          "openrouter/qwen/qwen3.6-plus",
+          "llmgateway-providers/alibaba/qwen3.6-plus",
+          "orcarouter/qwen/qwen3.6-plus",
+          "llmtr/qwen/qwen3.6-plus",
+          "alibaba/qwen3.6-plus",
+          "kilo/qwen/qwen3.6-plus",
+          "merge-gateway/qwen/qwen3.6-plus",
+          "vercel/alibaba/qwen3.6-plus",
+          "trustedrouter/qwen/qwen3.6-plus",
+          "nano-gpt/qwen/qwen3.6-plus"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.325,
+        "output": 1.95
+      }
+    },
+    "grok-4-20": {
+      "vendor": "xai",
+      "released": "2026-03-31",
+      "aliases": {
+        "openrouter": [
+          "x-ai/grok-4.20",
+          "x-ai/grok-4.20-20260309"
+        ],
+        "models.dev": [
+          "openrouter/x-ai/grok-4.20",
+          "kilo/x-ai/grok-4.20",
+          "nano-gpt/x-ai/grok-4.20"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 1.25,
+        "output": 2.5
+      }
+    },
+    "minimax-m2-7": {
+      "vendor": "minimax",
+      "released": "2026-03-18",
+      "aliases": {
+        "openrouter": [
+          "minimax/minimax-m2.7",
+          "minimax/minimax-m2.7-20260318"
+        ],
+        "models.dev": [
+          "zenmux/minimax/minimax-m2.7",
+          "openrouter/minimax/minimax-m2.7",
+          "llmgateway-providers/minimax/minimax-m2.7",
+          "orcarouter/minimax/minimax-m2.7",
+          "kilo/minimax/minimax-m2.7",
+          "merge-gateway/minimax/minimax-m2.7",
+          "trustedrouter/minimax/minimax-m2.7",
+          "novita-ai/minimax/minimax-m2.7",
+          "fastrouter/minimax/minimax-m2.7",
+          "nano-gpt/minimax/minimax-m2.7",
+          "ofox/minimax/minimax-m2.7"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.6,
+        "output": 1.8
+      }
+    },
+    "gpt-5-4-nano": {
+      "vendor": "openai",
+      "released": "2026-03-17",
+      "aliases": {
+        "openrouter": [
+          "openai/gpt-5.4-nano",
+          "openai/gpt-5.4-nano-20260317"
+        ],
+        "models.dev": [
+          "zenmux/openai/gpt-5.4-nano",
+          "requesty/gpt-5.4-nano",
+          "nearai/openai/gpt-5.4-nano",
+          "frogbot/gpt-5-4-nano",
+          "openrouter/openai/gpt-5.4-nano",
+          "databricks/databricks-gpt-5-4-nano",
+          "llmgateway-providers/openai/gpt-5.4-nano",
+          "llmgateway-providers/azure/gpt-5.4-nano",
+          "github-copilot/gpt-5.4-nano",
+          "llmgateway/gpt-5.4-nano",
+          "orcarouter/openai/gpt-5.4-nano",
+          "model-oracle-ai/gpt-5.4-nano",
+          "digitalocean/openai-gpt-5.4-nano",
+          "kilo/openai/gpt-5.4-nano",
+          "merge-gateway/openai/gpt-5.4-nano",
+          "azure-cognitive-services/gpt-5.4-nano",
+          "abacus/gpt-5.4-nano",
+          "zerogpu/gpt-5.4-nano",
+          "vercel/openai/gpt-5.4-nano",
+          "trustedrouter/openai/gpt-5.4-nano",
+          "opencode/gpt-5.4-nano",
+          "edenai/gpt-5.4-nano",
+          "impossibl/openai/gpt-5.4-nano",
+          "prime/openai/gpt-5.4-nano",
+          "neon/gpt-5-4-nano",
+          "cloudflare-ai-gateway/openai/gpt-5.4-nano",
+          "302ai/gpt-5.4-nano",
+          "aihubmix/gpt-5.4-nano",
+          "saygm/gpt-5.4-nano",
+          "fastrouter/openai/gpt-5.4-nano",
+          "nano-gpt/openai/gpt-5.4-nano",
+          "azure/gpt-5.4-nano",
+          "aimlapi/openai/gpt-5.4-nano",
+          "ofox/openai/gpt-5.4-nano",
+          "opper/gpt-5.4-nano",
+          "poe/openai/gpt-5.4-nano"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.2,
+        "output": 1.25
+      }
+    },
+    "gpt-5-4-mini": {
+      "vendor": "openai",
+      "released": "2026-03-17",
+      "aliases": {
+        "openrouter": [
+          "openai/gpt-5.4-mini",
+          "openai/gpt-5.4-mini-20260317"
+        ],
+        "models.dev": [
+          "zenmux/openai/gpt-5.4-mini",
+          "requesty/gpt-5.4-mini",
+          "nearai/openai/gpt-5.4-mini",
+          "steadyrouter/gpt-5.4-mini",
+          "frogbot/gpt-5-4-mini",
+          "openrouter/openai/gpt-5.4-mini",
+          "databricks/databricks-gpt-5-4-mini",
+          "llmgateway-providers/openai/gpt-5.4-mini",
+          "llmgateway-providers/azure/gpt-5.4-mini",
+          "moneo/gpt-5-4-mini",
+          "xpersona/gpt-5.4-mini",
+          "crossmodel/openai/gpt-5.4-mini",
+          "llmgateway/gpt-5.4-mini",
+          "orcarouter/openai/gpt-5.4-mini",
+          "model-oracle-ai/gpt-5.4-mini",
+          "digitalocean/openai-gpt-5.4-mini",
+          "kilo/openai/gpt-5.4-mini",
+          "merge-gateway/openai/gpt-5.4-mini",
+          "azure-cognitive-services/gpt-5.4-mini",
+          "abacus/gpt-5.4-mini",
+          "commandcode/gpt-5.4-mini",
+          "vercel/openai/gpt-5.4-mini",
+          "trustedrouter/openai/gpt-5.4-mini",
+          "ruapi/gpt-5.4-mini",
+          "opencode/gpt-5.4-mini",
+          "edenai/gpt-5.4-mini",
+          "impossibl/openai/gpt-5.4-mini",
+          "prime/openai/gpt-5.4-mini",
+          "neon/gpt-5-4-mini",
+          "cloudflare-ai-gateway/openai/gpt-5.4-mini",
+          "302ai/gpt-5.4-mini",
+          "openai/gpt-5.4-mini",
+          "aihubmix/gpt-5.4-mini",
+          "saygm/gpt-5.4-mini",
+          "fastrouter/openai/gpt-5.4-mini",
+          "nano-gpt/openai/gpt-5.4-mini",
+          "azure/gpt-5.4-mini",
+          "aimlapi/openai/gpt-5.4-mini",
+          "ofox/openai/gpt-5.4-mini",
+          "opper/gpt-5.4-mini",
+          "poe/openai/gpt-5.4-mini"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.75,
+        "output": 4.5
+      }
+    },
+    "qwen3-5-9b": {
+      "vendor": "alibaba",
+      "released": "2026-03-10",
+      "aliases": {
+        "openrouter": [
+          "qwen/qwen3.5-9b",
+          "qwen/qwen3.5-9b-20260310"
+        ],
+        "models.dev": [
+          "openrouter/qwen/qwen3.5-9b",
+          "merge-gateway/qwen/qwen3.5-9b",
+          "trustedrouter/qwen/qwen3.5-9b",
+          "mixlayer/qwen/qwen3.5-9b",
+          "nano-gpt/qwen/qwen3.5-9b"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.085,
+        "output": 0.125
+      }
+    },
+    "gpt-5-4-pro": {
+      "vendor": "openai",
+      "released": "2026-03-05",
+      "aliases": {
+        "openrouter": [
+          "openai/gpt-5.4-pro",
+          "openai/gpt-5.4-pro-20260305"
+        ],
+        "models.dev": [
+          "zenmux/openai/gpt-5.4-pro",
+          "requesty/gpt-5.4-pro",
+          "openrouter/openai/gpt-5.4-pro",
+          "llmgateway-providers/openai/gpt-5.4-pro",
+          "llmgateway-providers/azure/gpt-5.4-pro",
+          "llmgateway/gpt-5.4-pro",
+          "orcarouter/openai/gpt-5.4-pro",
+          "digitalocean/openai-gpt-5.4-pro",
+          "kilo/openai/gpt-5.4-pro",
+          "azure-cognitive-services/gpt-5.4-pro",
+          "vercel/openai/gpt-5.4-pro",
+          "trustedrouter/openai/gpt-5.4-pro",
+          "opencode/gpt-5.4-pro",
+          "edenai/gpt-5.4-pro",
+          "impossibl/openai/gpt-5.4-pro",
+          "prime/openai/gpt-5.4-pro",
+          "cloudflare-ai-gateway/openai/gpt-5.4-pro",
+          "openai/gpt-5.4-pro",
+          "concentrate/gpt-5.4-pro",
+          "azure/gpt-5.4-pro",
+          "aimlapi/openai/gpt-5.4-pro",
+          "ofox/openai/gpt-5.4-pro",
+          "opper/gpt-5.4-pro",
+          "poe/openai/gpt-5.4-pro"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 30,
+        "output": 180
+      }
+    },
+    "gpt-5-4": {
+      "vendor": "openai",
+      "released": "2026-03-05",
+      "aliases": {
+        "openrouter": [
+          "openai/gpt-5.4",
+          "openai/gpt-5.4-20260305"
+        ],
+        "models.dev": [
+          "zenmux/openai/gpt-5.4",
+          "requesty/gpt-5.4",
+          "nearai/openai/gpt-5.4",
+          "steadyrouter/gpt-5.4",
+          "daoxe/gpt-5.4",
+          "snowflake-cortex/openai-gpt-5.4",
+          "openrouter/openai/gpt-5.4",
+          "databricks/databricks-gpt-5-4",
+          "llmgateway-providers/aws-mantle/gpt-5.4",
+          "llmgateway-providers/openai/gpt-5.4",
+          "llmgateway-providers/azure/gpt-5.4",
+          "xpersona/gpt-5.4",
+          "crossmodel/openai/gpt-5.4",
+          "llmgateway/gpt-5.4",
+          "amazon-bedrock/openai.gpt-5.4",
+          "orcarouter/openai/gpt-5.4",
+          "model-oracle-ai/gpt-5.4",
+          "digitalocean/openai-gpt-5.4",
+          "kilo/openai/gpt-5.4",
+          "ai-router/gpt-5.4",
+          "merge-gateway/openai/gpt-5.4",
+          "azure-cognitive-services/gpt-5.4",
+          "abacus/gpt-5.4",
+          "commandcode/gpt-5.4",
+          "vercel/openai/gpt-5.4",
+          "trustedrouter/openai/gpt-5.4",
+          "ruapi/gpt-5.4",
+          "opencode/gpt-5.4",
+          "edenai/gpt-5.4",
+          "impossibl/openai/gpt-5.4",
+          "prime/openai/gpt-5.4",
+          "sap-ai-core/gpt-5.4",
+          "neon/gpt-5-4",
+          "cloudflare-ai-gateway/openai/gpt-5.4",
+          "302ai/gpt-5.4",
+          "openai/gpt-5.4",
+          "aihubmix/gpt-5.4",
+          "saygm/gpt-5.4",
+          "fastrouter/openai/gpt-5.4",
+          "concentrate/gpt-5.4",
+          "nano-gpt/openai/gpt-5.4",
+          "azure/gpt-5.4",
+          "aimlapi/openai/gpt-5-4",
+          "ofox/openai/gpt-5.4",
+          "proxystacks/gpt-5.4",
+          "opper/gpt-5.4",
+          "anyapi/openai/gpt-5.4",
+          "cortecs/gpt-5.4",
+          "poe/openai/gpt-5.4"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 2.5,
+        "output": 15
+      }
+    },
+    "qwen3-5-35b-a3b": {
+      "vendor": "alibaba",
+      "released": "2026-02-25",
+      "aliases": {
+        "openrouter": [
+          "qwen/qwen3.5-35b-a3b",
+          "qwen/qwen3.5-35b-a3b-20260224"
+        ],
+        "models.dev": [
+          "openrouter/qwen/qwen3.5-35b-a3b",
+          "llmgateway-providers/alibaba/qwen3.5-35b-a3b",
+          "orcarouter/qwen/qwen3.5-35b-a3b",
+          "kilo/qwen/qwen3.5-35b-a3b",
+          "merge-gateway/qwen/qwen3.5-35b-a3b",
+          "trustedrouter/qwen/qwen3.5-35b-a3b",
+          "mixlayer/qwen/qwen3.5-35b-a3b",
+          "novita-ai/qwen/qwen3.5-35b-a3b",
+          "nano-gpt/qwen/qwen3.5-35b-a3b"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.14,
+        "output": 1
+      }
+    },
+    "qwen3-5-27b": {
+      "vendor": "alibaba",
+      "released": "2026-02-25",
+      "aliases": {
+        "openrouter": [
+          "qwen/qwen3.5-27b",
+          "qwen/qwen3.5-27b-20260224"
+        ],
+        "models.dev": [
+          "openrouter/qwen/qwen3.5-27b",
+          "phala/qwen/qwen3.5-27b",
+          "llmgateway-providers/alibaba/qwen3.5-27b",
+          "orcarouter/qwen/qwen3.5-27b",
+          "kilo/qwen/qwen3.5-27b",
+          "merge-gateway/qwen/qwen3.5-27b",
+          "trustedrouter/qwen/qwen3.5-27b",
+          "mixlayer/qwen/qwen3.5-27b",
+          "novita-ai/qwen/qwen3.5-27b",
+          "nano-gpt/qwen/qwen3.5-27b"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.26,
+        "output": 2.6
+      }
+    },
+    "gpt-5-3-codex": {
+      "vendor": "openai",
+      "released": "2026-02-24",
+      "aliases": {
+        "openrouter": [
+          "openai/gpt-5.3-codex",
+          "openai/gpt-5.3-codex-20260224"
+        ],
+        "models.dev": [
+          "zenmux/openai/gpt-5.3-codex",
+          "requesty/gpt-5.3-codex",
+          "frogbot/gpt-5-3-codex",
+          "openrouter/openai/gpt-5.3-codex",
+          "databricks/databricks-gpt-5-3-codex",
+          "llmgateway-providers/openai/gpt-5.3-codex",
+          "llmgateway-providers/azure/gpt-5.3-codex",
+          "github-copilot/gpt-5.3-codex",
+          "llmgateway/gpt-5.3-codex",
+          "orcarouter/openai/gpt-5.3-codex",
+          "digitalocean/openai-gpt-5.3-codex",
+          "kilo/openai/gpt-5.3-codex",
+          "abacus/gpt-5.3-codex",
+          "commandcode/gpt-5.3-codex",
+          "vercel/openai/gpt-5.3-codex",
+          "trustedrouter/openai/gpt-5.3-codex",
+          "bumo/gpt-5.3-codex",
+          "opencode/gpt-5.3-codex",
+          "edenai/gpt-5.3-codex",
+          "impossibl/openai/gpt-5.3-codex",
+          "prime/openai/gpt-5.3-codex",
+          "neon/gpt-5-3-codex",
+          "aihubmix/gpt-5.3-codex",
+          "fastrouter/openai/gpt-5.3-codex",
+          "nano-gpt/openai/gpt-5.3-codex",
+          "uplinkswitch/gpt-5.3-codex",
+          "aimlapi/openai/gpt-5.3-codex",
+          "ofox/openai/gpt-5.3-codex",
+          "opper/gpt-5.3-codex",
+          "poe/openai/gpt-5.3-codex"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 1.75,
+        "output": 14
+      }
+    },
+    "gemini-3-1-pro-preview": {
+      "vendor": "google",
+      "released": "2026-02-19",
+      "aliases": {
+        "openrouter": [
+          "google/gemini-3.1-pro-preview",
+          "google/gemini-3.1-pro-preview-20260219"
+        ],
+        "models.dev": [
+          "zenmux/google/gemini-3.1-pro-preview",
+          "auriko/gemini-3.1-pro-preview",
+          "requesty/gemini-3.1-pro-preview",
+          "daoxe/gemini-3.1-pro-preview",
+          "perplexity-agent/google/gemini-3.1-pro-preview",
+          "frogbot/gemini-3-1-pro-preview",
+          "openrouter/google/gemini-3.1-pro-preview",
+          "respan/gemini-3.1-pro-preview",
+          "llmgateway-providers/google-vertex/gemini-3.1-pro-preview",
+          "llmgateway-providers/quartz/gemini-3.1-pro-preview",
+          "llmgateway-providers/google-ai-studio/gemini-3.1-pro-preview",
+          "crossmodel/gemini/gemini-3.1-pro-preview",
+          "venice/gemini-3-1-pro-preview",
+          "llmgateway/gemini-3.1-pro-preview",
+          "standardcompute/google/gemini-3.1-pro-preview",
+          "orcarouter/google/gemini-3.1-pro-preview",
+          "kilo/google/gemini-3.1-pro-preview",
+          "synthorai/gemini-3.1-pro-preview",
+          "google-vertex/gemini-3.1-pro-preview",
+          "merge-gateway/google/gemini-3.1-pro-preview",
+          "abacus/gemini-3.1-pro-preview",
+          "vercel/google/gemini-3.1-pro-preview",
+          "trustedrouter/google/gemini-3.1-pro-preview",
+          "bumo/gemini-3.1-pro-preview",
+          "edenai/gemini-3.1-pro-preview",
+          "impossibl/google/gemini-3.1-pro-preview",
+          "prime/google/gemini-3.1-pro-preview",
+          "302ai/gemini-3.1-pro-preview",
+          "aihubmix/gemini-3.1-pro-preview",
+          "saygm/gemini-3.1-pro-preview",
+          "fastrouter/google/gemini-3.1-pro-preview",
+          "concentrate/gemini-3.1-pro-preview",
+          "nano-gpt/google/gemini-3.1-pro-preview",
+          "google/gemini-3.1-pro-preview",
+          "aimlapi/google/gemini-3.1-pro-preview",
+          "ofox/google/gemini-3.1-pro-preview",
+          "opper/gemini-3.1-pro-preview",
+          "gisoo/gemini-3.1-pro-preview"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 2,
+        "output": 12
+      }
+    },
+    "qwen3-5-397b-a17b": {
+      "vendor": "alibaba",
+      "released": "2026-02-16",
+      "aliases": {
+        "openrouter": [
+          "qwen/qwen3.5-397b-a17b",
+          "qwen/qwen3.5-397b-a17b-20260216"
+        ],
+        "models.dev": [
+          "openrouter/qwen/qwen3.5-397b-a17b",
+          "phala/qwen/qwen3.5-397b-a17b",
+          "sokkan/qwen/qwen3.5-397b-a17b",
+          "orcarouter/qwen/qwen3.5-397b-a17b",
+          "llmtr/qwen/qwen3.5-397b-a17b",
+          "kilo/qwen/qwen3.5-397b-a17b",
+          "merge-gateway/qwen/qwen3.5-397b-a17b",
+          "trustedrouter/qwen/qwen3.5-397b-a17b",
+          "cloudflare-ai-gateway/alibaba/qwen3.5-397b-a17b",
+          "tokengo/qwen/qwen3.5-397b-a17b",
+          "mixlayer/qwen/qwen3.5-397b-a17b",
+          "novita-ai/qwen/qwen3.5-397b-a17b",
+          "nano-gpt/qwen/qwen3.5-397b-a17b"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.5,
+        "output": 3.6
+      }
+    },
+    "minimax-m2-5": {
+      "vendor": "minimax",
+      "released": "2026-02-12",
+      "aliases": {
+        "openrouter": [
+          "minimax/minimax-m2.5",
+          "minimax/minimax-m2.5-20260211"
+        ],
+        "models.dev": [
+          "zenmux/minimax/minimax-m2.5",
+          "openrouter/minimax/minimax-m2.5",
+          "llmgateway-providers/minimax/minimax-m2.5",
+          "qiniu-ai/minimax/minimax-m2.5",
+          "orcarouter/minimax/minimax-m2.5",
+          "kilo/minimax/minimax-m2.5",
+          "merge-gateway/minimax/minimax-m2.5",
+          "vercel/minimax/minimax-m2.5",
+          "trustedrouter/minimax/minimax-m2.5",
+          "tokengo/minimax/minimax-m2.5",
+          "novita-ai/minimax/minimax-m2.5",
+          "nano-gpt/minimax/minimax-m2.5",
+          "ofox/minimax/minimax-m2.5"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.3,
+        "output": 1.2
+      }
+    },
+    "glm-5": {
+      "vendor": "z-ai",
+      "released": "2026-02-11",
+      "aliases": {
+        "openrouter": [
+          "z-ai/glm-5",
+          "z-ai/glm-5-20260211"
+        ],
+        "models.dev": [
+          "zenmux/z-ai/glm-5",
+          "openrouter/z-ai/glm-5",
+          "qiniu-ai/z-ai/glm-5",
+          "orcarouter/z-ai/glm-5",
+          "kilo/z-ai/glm-5",
+          "trustedrouter/z-ai/glm-5",
+          "tokengo/z-ai/glm-5",
+          "fastrouter/z-ai/glm-5",
+          "nano-gpt/z-ai/glm-5",
+          "ofox/z-ai/glm-5"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.6,
+        "output": 1.92
+      }
+    },
+    "claude-opus-4-6": {
+      "vendor": "anthropic",
+      "released": "2026-02-04",
+      "aliases": {
+        "openrouter": [
+          "anthropic/claude-opus-4.6",
+          "anthropic/claude-4.6-opus-20260205"
+        ],
+        "models.dev": [
+          "zenmux/anthropic/claude-opus-4.6",
+          "anthropic/claude-opus-4-6",
+          "nearai/anthropic/claude-opus-4-6",
+          "perplexity-agent/anthropic/claude-opus-4-6",
+          "openrouter/anthropic/claude-opus-4.6",
+          "llmgateway-providers/anthropic/claude-opus-4-6",
+          "gmicloud/anthropic/claude-opus-4.6",
+          "orcarouter/anthropic/claude-opus-4.6",
+          "kilo/anthropic/claude-opus-4.6",
+          "merge-gateway/anthropic/claude-opus-4-6",
+          "vercel/anthropic/claude-opus-4.6",
+          "trustedrouter/anthropic/claude-opus-4.6",
+          "impossibl/anthropic/claude-opus-4-6",
+          "prime/anthropic/claude-opus-4.6",
+          "cloudflare-ai-gateway/anthropic/claude-opus-4.6",
+          "nano-gpt/anthropic/claude-opus-4.6",
+          "hubris/anthropic/claude-opus-4.6",
+          "anyapi/anthropic/claude-opus-4-6",
+          "poe/anthropic/claude-opus-4.6"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 5,
+        "output": 25
+      }
+    },
+    "kimi-k2-5": {
+      "vendor": "moonshotai",
+      "released": "2026-01-27",
+      "aliases": {
+        "openrouter": [
+          "moonshotai/kimi-k2.5",
+          "moonshotai/kimi-k2.5-0127"
+        ],
+        "models.dev": [
+          "auriko/kimi-k2.5",
+          "daoxe/kimi-k2.5",
+          "llmgateway-providers/alibaba/kimi-k2.5",
+          "llmgateway-providers/moonshot/kimi-k2.5",
+          "llmgateway/kimi-k2.5",
+          "kilo/moonshotai/kimi-k2.5",
+          "merge-gateway/moonshot/kimi-k2.5",
+          "azure-cognitive-services/kimi-k2.5",
+          "vercel/moonshotai/kimi-k2.5",
+          "trustedrouter/moonshotai/kimi-k2.5",
+          "zenifra/zenifra/kimi-k2.5",
+          "edenai/kimi-k2.5",
+          "jiekou/moonshotai/kimi-k2.5",
+          "302ai/kimi-k2.5",
+          "aihubmix/kimi-k2.5",
+          "concentrate/kimi-k2-5",
+          "nano-gpt/moonshotai/kimi-k2.5",
+          "azure/kimi-k2.5",
+          "iteracompute/moonshotai/kimi-k2.5"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 0.6,
+        "output": 3
+      }
+    },
+    "gpt-5-2-codex": {
+      "vendor": "openai",
+      "released": "2026-01-14",
+      "aliases": {
+        "openrouter": [
+          "openai/gpt-5.2-codex",
+          "openai/gpt-5.2-codex-20260114"
+        ],
+        "models.dev": [
+          "zenmux/openai/gpt-5.2-codex",
+          "openrouter/openai/gpt-5.2-codex",
+          "llmgateway-providers/azure/gpt-5.2-codex",
+          "llmgateway/gpt-5.2-codex",
+          "kilo/openai/gpt-5.2-codex",
+          "vercel/openai/gpt-5.2-codex",
+          "opencode/gpt-5.2-codex",
+          "edenai/gpt-5.2-codex",
+          "impossibl/openai/gpt-5.2-codex",
+          "jiekou/gpt-5.2-codex",
+          "aihubmix/gpt-5.2-codex",
+          "nano-gpt/openai/gpt-5.2-codex"
+        ]
+      },
+      "routes": {},
+      "price": {
+        "input": 1.75,
+        "output": 14
+      }
+    }
+  },
+  "unrated": {
+    "perplexity-manual": "Manual bridge through the Perplexity web app; no agent benchmark applies.",
+    "copilot-default": "Copilot picks the model itself, so it changes without notice.",
+    "kiro-qwen3-coder-next": "Its only current result is 0% on Terminal-Bench 4.1: weak on long tasks, but not how weak. Our own bench sets the scores.",
+    "junie-lite": "JetBrains names GPT-6 Luna, but runs on 2026-11-19 used Qwen 3.6 27B; the model behind it is not fixed.",
+    "kilo-free": "Auto pick: the free model behind it changes.",
+    "ollama-example": "An example for the user's own local model."
+  }
+}
