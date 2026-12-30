@@ -47,6 +47,11 @@ Your own login through the provider's official CLI.
 | Gemini | Google account | [Antigravity CLI guide](https://antigravity.google/docs/install) | `agy` |
 | JetBrains AI | JetBrains AI plan | automatic | `junie` |
 
+Choose your Copilot plan in setup. It sets the monthly AI credits, the number of parallel runs and which listed
+models the plan covers. See [Provider setup](PROVIDERS.md#installing-provider-clis).
+
+Antigravity defaults to Gemini 4 Hydrogen. Gemini Helium is also available on every plan.
+
 **Antigravity and your data:** Google may use your prompts and code to improve its products unless you turn that off in the
 Antigravity settings, so it gets no work until you run `quota-boss set training on`. See [Provider terms](PROVIDERS.md#provider-terms).
 
@@ -65,7 +70,7 @@ A project can also opt out with `quota-boss set training off --project`.
 | Devin (SWE-2 Flash Medium) | off by default. Choose it in setup and sign in to the Devin CLI with a free account | none published | yes |
 | Kiro (Qwen3 Coder Next) | off by default. Choose it in setup and sign in to the Kiro CLI with a free account. A paid plan is detected and adds its Claude, GPT and Grok models | 50 credits a month | treated as yes |
 | Gemini media | off by default. Choose it in setup. Needs the Gemini API CLI and a key from a project without billing | one file up to 14 MiB or one public YouTube link (video, Short or live) per job | treated as yes |
-| OpenRouter free models (needs OpenCode) | choose it in the setup | 50 requests/day | treated as yes |
+| OpenRouter free models (needs OpenCode) | choose it in the setup | Quota Boss allows 10 runs/day, or 200 with a paid OpenRouter account switched on | treated as yes |
 | Cloudflare Workers AI (needs OpenCode) | choose it in the setup | 10,000 Neurons/day | treated as yes |
 | Cohere trial (needs OpenCode) | choose it in the setup | 1,000 calls/month and 20 chat requests/minute | treated as yes |
 | Gemini API (needs OpenCode) | choose it in the setup | not confirmed | yes, and humans may read it |
@@ -76,12 +81,14 @@ A project can also opt out with `quota-boss set training off --project`.
 
 ### Paid OpenCode accounts
 
-If you already pay for a provider through OpenCode, run `quota-boss accounts` to see which accounts Quota Boss found. They also appear in setup and interactive settings. Each starts off.
+Run `quota-boss accounts` to list eligible accounts you already have in OpenCode. Each starts off. Setup can offer
+paid accounts. Keys that could be for a free tier appear in the command output and get no setup suggestion.
 
 - For a flat plan, run `quota-boss accounts opencode-go on`.
 - For an account that bills per token, set a monthly USD budget. For example, `quota-boss accounts openrouter 10 monthly`. OpenRouter and OpenCode Zen require paid credit in the account. A key alone is insufficient.
 
-Quota Boss routes rated models and uses per-token accounts when your plans are running low or cannot take the job. Turn an account off with `quota-boss accounts <id> off`.
+Quota Boss routes rated models. It uses per-token accounts when your plans run low or cannot take the job. It stops
+the run when reported usage reaches the monthly budget. Turn an account off with `quota-boss accounts <id> off`.
 
 ### Any other API
 

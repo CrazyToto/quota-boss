@@ -186,11 +186,15 @@ function copilotCredits(cost, provider) {
   return Math.round(Math.max(COPILOT_CREDITS_MIN, Math.min((Number.isFinite(cost) ? cost : 0) * 40, (Number.isFinite(budget) ? budget : 0) / 5)));
 }
 
-/** Streams complete JSON lines so earlier billed steps survive long output and failed runs. */
-function openCodeReader(price, limit = Infinity) {
+// Booked for a step, or a whole run, that OpenCode billed without saying how much.
+const UNKNOWN_USD = 0.25;
+
+/** Streams complete JSON lines so earlier billed steps survive long output and failed runs. onStep gets each step's cost
+ *  at once, so a runner that dies later has already booked it. */
+function openCodeReader(price, limit = Infinity, onStep = () => {}) {
   const valid = value => Number.isFinite(value) && value >= 0;
   const count = value => valid(value) ? value : 0;
-  let rest = '', skipping = false, text = '', error = '', usd = 0, measured = false, unmeasured = false, over = false;
+  let rest = '', skipping = false, text = '', error = '', usd = 0, steps = 0, over = false;
   const line = raw => {
     if (raw.length > TAIL_CHARS) return;
     let event;
@@ -205,17 +209,20 @@ function openCodeReader(price, limit = Infinity) {
     const tokens = part?.tokens;
     const input = [tokens?.input, tokens?.cache?.read, tokens?.cache?.write];
     const output = [tokens?.output, tokens?.reasoning];
-    if (valid(part?.cost)) { usd += part.cost; measured = true; }
+    let cost = UNKNOWN_USD, known = true;
+    if (valid(part?.cost)) cost = part.cost;
     else if (price && [...input, ...output].some(valid)) {
-      usd += (input.reduce((sum, value) => sum + count(value), 0) * price.input
+      cost = (input.reduce((sum, value) => sum + count(value), 0) * price.input
         + output.reduce((sum, value) => sum + count(value), 0) * price.output) / 1e6;
-      measured = true;
-    } else unmeasured = true;
+    } else known = false;
+    usd += cost; steps++;
     // Another step would cost more than the user allowed. The last step of a run is paid for already, so it may end by itself.
-    if (usd >= limit && part?.reason !== 'stop') over = true;
+    // Without a cost nobody can tell when the budget is used up, so a limited run does not go on blind either.
+    if (part?.reason !== 'stop' && !over) over = usd >= limit ? 'budget' : !known && limit < Infinity ? 'unmeasured' : false;
+    onStep(cost);
   };
   return {
-    /** What this run may still spend; over() says when that is used up. */
+    /** What this run may still spend; over() says why it must stop: 'budget', 'unmeasured' or false. */
     allow(value) { limit = value; },
     over: () => over,
     push(chunk) {
@@ -230,7 +237,8 @@ function openCodeReader(price, limit = Infinity) {
     end() {
       if (!skipping && rest) line(rest);
       rest = '';
-      return { text, error, usd: Math.min(1e9, usd + (!measured || unmeasured ? 0.25 : 0)) };
+      if (!steps) { steps = 1; usd = UNKNOWN_USD; onStep(usd); }
+      return { text, error, usd: Math.min(1e9, usd) };
     },
   };
 }
@@ -298,7 +306,9 @@ function gitStatus(cwd, env, platform, spawnSync = childProcess.spawnSync) {
 }
 
 /** Async spawn keeps the watchdog alive even if a grandchild inherits stdout. */
+const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'];
 function execute(plan, deps = {}) {
+  const host = deps.host || process;
   const spawn = deps.spawn || childProcess.spawn;
   const platform = deps.platform || process.platform;
   const schedule = deps.setTimeout || setTimeout, cancel = deps.clearTimeout || clearTimeout;
@@ -308,7 +318,9 @@ function execute(plan, deps = {}) {
     const windows = { stdout: '', stderr: '' };
     const finish = () => {
       if (settled) return;
-      settled = true; cancel(timer); cancel(reapTimer);
+      settled = true;
+      for (const signal of SIGNALS) host.removeListener(signal, interrupted);
+      cancel(timer); cancel(reapTimer);
       if (poller) (deps.clearInterval || clearInterval)(poller);
       if (result.timedOut || result.settled) {
         // Pipes inherited by an orphan must not keep this runner alive after the watchdog.
@@ -317,11 +329,14 @@ function execute(plan, deps = {}) {
       }
       resolve(result);
     };
+    // The CLI runs in its own process group: when this runner is told to stop, it would go on working and spending alone.
+    const interrupted = () => { kill(); host.exit(1); };
     const collect = (stream, data) => {
       const text = String(data);
       if (deps.reader && stream === 'stdout') {
         deps.reader.push(text);
-        if (deps.reader.over?.() && !result.overBudget) { result.overBudget = true; kill(true); }
+        const over = deps.reader.over?.();
+        if (over && !result.overBudget) { result.overBudget = over; kill(true); }
         return;
       }
       const scan = windows[stream] + text;
@@ -352,6 +367,8 @@ function execute(plan, deps = {}) {
     try {
       child = spawn(plan.file, plan.args, plan.options);
       result.pid = child.pid;
+      for (const signal of SIGNALS) host.once(signal, interrupted);
+      deps.started?.(child.pid);
       child.stdout?.setEncoding('utf8'); child.stderr?.setEncoding('utf8');
       child.stdout?.on('data', data => collect('stdout', data));
       child.stderr?.on('data', data => collect('stderr', data));
@@ -378,6 +395,7 @@ function execute(plan, deps = {}) {
 }
 
 function classify(result, expectChanges, before, after, env, claude = false, junie = false, devin = false, kiro = false) {
+  if (result.overBudget === 'unmeasured') return { kind: 'failed', reason: 'stopped: OpenCode reported no cost for a step, so the monthly budget cannot be watched. Check the edits it already made' };
   if (result.overBudget) return { kind: 'failed', reason: 'stopped: the monthly OpenCode budget is used up. Check the edits it already made' };
   if (result.timedOut) return { kind: 'timeout', reason: '10-minute timeout' };
   if (devin) {
@@ -438,7 +456,7 @@ function tail(text, count, env) {
 
 async function takeSlot(id, provider, deps) {
   const cap = Number.isSafeInteger(provider.maxParallel) && provider.maxParallel > 0 ? provider.maxParallel : id === 'copilot' ? 2 : 0;
-  if (!cap) return { release() {} };
+  if (!cap) return { started() {}, release() {} };
   const now = deps.now || Date.now;
   const sleep = deps.sleep || (ms => new Promise(resolve => setTimeout(resolve, ms)));
   const pidAlive = deps.pidAlive || (pid => {
@@ -455,18 +473,26 @@ async function takeSlot(id, provider, deps) {
         const stat = lib.regularStat(file, true);
         if (stat) {
           const started = Number.isFinite(old?.started) ? old.started : stat.mtimeMs;
-          const dead = Number.isInteger(old?.pid) && old.pid > 0 && !pidAlive(old.pid);
+          const valid = pid => Number.isInteger(pid) && pid > 0;
+          // A killed runner can leave its CLI behind, which still works on the account.
+          const dead = valid(old?.pid) && !pidAlive(old.pid) && !(valid(old.child) && pidAlive(old.child));
           if (!dead && now() - started <= TIMEOUT_MS + 60000) continue;
           fs.unlinkSync(file);
         }
-        const encoded = JSON.stringify({ pid: process.pid, started: now(), nonce: crypto.randomBytes(16).toString('hex') });
+        let encoded = JSON.stringify({ pid: process.pid, started: now(), nonce: crypto.randomBytes(16).toString('hex') });
         const fd = lib.openRegular(file, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL, true);
         try { fs.writeFileSync(fd, encoded); } finally { fs.closeSync(fd); }
-        return { release() {
-          lib.withLock(guard, () => {
-            if (JSON.stringify(lib.readJson(file)) === encoded) fs.unlinkSync(file);
-          });
-        } };
+        const own = action => lib.withLock(guard, () => { if (JSON.stringify(lib.readJson(file)) === encoded) action(); });
+        return {
+          started(child) {
+            own(() => {
+              const entry = { ...JSON.parse(encoded), child };
+              lib.writeJson(file, entry);
+              encoded = JSON.stringify(entry);
+            });
+          },
+          release() { own(() => fs.unlinkSync(file)); },
+        };
       }
       return null;
     });
@@ -515,7 +541,12 @@ async function run(argv, deps = {}) {
   if (creditFlag >= 0 && args[creditFlag + 1] === String(COPILOT_CREDITS_MIN)) args[creditFlag + 1] = String(copilotCredits(selected.cost, selected.provider));
   // Kiro's rules are written before every run; without them it must not start.
   if (kiro) (deps.kiroSetup || kiroRules.setup)();
-  const openCode = selected.provider.apiAccount ? openCodeReader(selected.apiPrice) : null;
+  // Spending of a metered run that is not in the journal yet. A busy journal is retried at the next step and at the end.
+  let unbooked = 0, book = () => {};
+  const openCode = selected.provider.apiAccount ? openCodeReader(selected.apiPrice, Infinity, cost => {
+    unbooked += cost;
+    try { book(); } catch { /* booked with the next step */ }
+  }) : null;
   const reader = kiro ? kiroRules.reader() : openCode;
   const status = deps.gitStatus || (() => gitStatus(cwd, env, platform, deps.spawnSync));
   const before = options['expect-changes'] ? status() : null;
@@ -553,21 +584,28 @@ async function run(argv, deps = {}) {
       billingConfig = latest.providers;
       const limits = (deps.readProviderLimits || lib.readProviderLimits)(billingConfig, {}, started);
       if (lib.providerContext(billingConfig, limits).usage[options.provider]?.capped) throw new Error('Monthly OpenCode budget exhausted.');
+      book = () => {
+        if (!(unbooked > 0)) return;
+        (deps.appendUsage || lib.appendUsage)(options.provider, Math.min(1e9, unbooked), 'usd', billingConfig, now());
+        unbooked = 0;
+      };
       openCode.allow(current.provider.quota.windows.monthly.budget - (limits[options.provider]?.windows?.monthly?.counted ?? 0));
     }
     result = slot.timeout ? { timedOut: true, status: null, stdout: '', stderr: '' }
-      : await execute(spawnPlan(target, args, lib.childEnv(selected.cli.command, env, native, platform), platform, cwd, selected.stdin ? fullPrompt : undefined), { ...deps, platform, claude: selected.claude, reader,
+      : await execute(spawnPlan(target, args, lib.childEnv(selected.cli.command, env, native, platform), platform, cwd, selected.stdin ? fullPrompt : undefined), { ...deps, platform, claude: selected.claude, reader, started: pid => { try { slot.started(pid); } catch { /* the runner's own pid still holds the slot */ } },
         ...(selected.cli.settleMinutes && before !== null ? { settle: { ms: selected.cli.settleMinutes * 60000, poll: status, before } } : {}) });
     if (openCode) {
+      const ran = result.pid > 0 || result.status !== null;
+      if (!ran) book = () => {};
       const log = openCode.end();
       result.stdout = log.text;
       if (log.error) {
         result.stderr += '\n' + log.error;
         if (result.status === 0) result.status = 1;
       }
-      if (metered && (result.pid > 0 || result.status !== null)) {
+      if (metered && ran) {
         usd = log.usd;
-        if (usd > 0) record('usage', () => (deps.appendUsage || lib.appendUsage)(options.provider, usd, 'usd', billingConfig, now()));
+        if (usd > 0) record('usage', book);
       }
     }
   } catch (error) {

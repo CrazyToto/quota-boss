@@ -122,7 +122,7 @@ function validate(input, options) {
   if (own(policy, 'routeCost')) scoreFields.routeCost = ['factors'];
   for (const [field, keys] of Object.entries(scoreFields)) {
     const at = policyAt + '.' + field;
-    scorePolicy[field] = record(policy[field], at, [...keys, 'reason']);
+    scorePolicy[field] = record(policy[field], at, [...keys, 'reason'], field === 'routeCost' ? ['listPrice'] : []);
     string(at, 'reason', scorePolicy[field].reason);
   }
   const at = field => policyAt + '.' + field;
@@ -177,6 +177,10 @@ function validate(input, options) {
     reference(location, 'table entry', route, tableModels);
     check(location, 'factor', positive(factor), 'positive');
   });
+  if (scorePolicy.routeCost && own(scorePolicy.routeCost, 'listPrice')) {
+    const pools = new Set(Object.values(tableModels).map(model => model?.pool));
+    check(at('routeCost'), 'listPrice', uniqueStrings(scorePolicy.routeCost.listPrice) && scorePolicy.routeCost.listPrice.every(pool => pools.has(pool)), 'an array of unique provider ids of the table');
+  }
   if (scorePolicy.routeCost) entries(scorePolicy.routeCost.factors, at('routeCost.factors'), (value, location, route) => {
     const item = record(value, location, ['from', 'factor']);
     reference(location, 'table entry', route, tableModels);

@@ -488,6 +488,14 @@ test('a route through another plan follows the cost on the model\'s own route', 
   assert.equal(run()['kiro-claude-haiku-5-5'].cost.value, Math.round(before['claude-haiku-5-5'].cost.value * rule.factor * 100) / 100);
 });
 
+test('plans that bill at list price take the measured cost of the model, free routes stay free', () => {
+  const { input } = readInput(repo);
+  const { models, catalog } = build(input, { today: require('../data/scores.generated.json').today });
+  assert.equal(models['copilot-gpt-6.1-sol'].cost.value, Math.round(catalog['gpt-6.1-sol'].cost * 100) / 100);
+  assert.equal(models['jetbrains-gpt-6.2-sol'].cost.value, models['devin-gpt-6.2-sol'].cost.value);
+  assert.equal(models['devin-swe-2'].cost, null);
+});
+
 test('real-data build adds catalog scores and reproduces the shipped file byte for byte', t => {
   const root = writeFixture(t, fixture());
   const out = path.join(root, 'real.json');

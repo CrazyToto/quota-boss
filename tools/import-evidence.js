@@ -391,7 +391,8 @@ function appendRows(evidenceText, candidates, today) {
   const rows = [];
   for (const candidate of candidates) {
     const old = latest.get(stream(candidate));
-    if (candidate.source === 'artificial-analysis' && !candidate.effort && measurements.has(measurement(candidate))) continue;
+    // Its first row only when nobody has that value yet. Later ones follow the site, also back to an earlier value.
+    if (!old && candidate.source === 'artificial-analysis' && !candidate.effort && measurements.has(measurement(candidate))) continue;
     if (old && (old.date > candidate.date || old.version === candidate.version && old.value === candidate.value)) continue;
     const base = candidate.benchmark + '-' + candidate.version + '/' + candidate.model + '/' + candidate.source + '/' + candidate.date;
     let id = base;

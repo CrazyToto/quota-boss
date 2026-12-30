@@ -129,6 +129,18 @@ test('ignores ineligible variants, expired or unqualified entries, huge prices, 
   assert.throws(() => importEvidence(args), /Duplicate OpenRouter model id/);
 });
 
+test('a site that corrects a value back to an earlier one is followed', () => {
+  const args = fixture();
+  let previous;
+  const values = [45, 50, 45].map((value, i) => {
+    args.aa = { intelligence_index_version: 5.1, data: [{ slug: 'example-new', evaluations: { artificial_analysis_intelligence_index: value } }] };
+    const out = importEvidence({ ...args, today: '2027-01-0' + (i + 1), ...(previous ? { previous } : {}) });
+    previous = out;
+    return out.rows.filter(row => row.model === 'example-new' && row.benchmark === 'aa-intelligence-index').map(row => row.value);
+  });
+  assert.deepEqual(values, [[45], [50], [45]]);
+});
+
 test('ambiguous display names remain unmatched while direct AA aliases and ids resolve', () => {
   const args = fixture();
   args.openrouter.data[1].name = 'Example: Same Display';

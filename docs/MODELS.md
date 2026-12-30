@@ -1,8 +1,9 @@
 # Model data
 
-Last checked: 2026-12-26. Everything here goes stale quickly, so check the sources before you rely on a number.
+Last checked: 2026-12-30. Everything here goes stale quickly, so check the sources before you rely on a number.
 
-`config/models.json` holds three things per model. This file says where they come from.
+`config/models.json` ships the usual models for each provider. Eligible models from your own provider's listing
+can join when there is a benchmark rating for them. This file explains where the routing values come from.
 
 | Field | Meaning |
 |---|---|
@@ -20,11 +21,11 @@ reference model (Opus 5.5, GPT-6.2 Sol, Gemini 4 Argon) on the same benchmarks, 
 multiplies by a plan factor where a plan weighs a model unlike its list price. `tools/build-scores.js` does this; see
 [data/README.md](../data/README.md).
 
-List prices, USD per million tokens at the standard rate, and the resulting `cost`:
+List prices, USD per million tokens at the standard rate, and the shipped `cost`:
 
 | Model | Input | Cached | Output | `cost` |
 |---|---|---|---|---|
-| GPT-6 Astra | 10.00 | 1.00 | 50.00 | 33.6 |
+| GPT-6 Astra | 10.00 | 1.00 | 50.00 | 28.1 |
 | GPT-6.2 Astra | 8.00 | 0.40 | 40.00 | 16.9 |
 | GPT-6.3 Astra | 8.00 | 0.40 | 40.00 | 8.1 (list price as GPT-6.2 Astra, see below) |
 | Claude Fable 5.2 | 8.00 | 0.20 | 40.00 | 17.1 |
@@ -68,10 +69,12 @@ threads to GPT-6.2 Sol and GPT-6.1 Terra from 2026-12-23.
 
 ## Scores
 
-`tools/build-scores.js` builds the scores from public benchmark results in `data/evidence.jsonl` (about 480 lines, each with its
+`tools/build-scores.js` builds the scores from public benchmark results in `data/evidence.jsonl` (each with its
 source). It fits one ability per model and benchmark family, maps abilities to the 0-10 scale with the frozen hand scores in
-`data/hand-scores.json`, and marks every score `high`, `medium` or `low` confidence. A low-confidence score keeps the hand score,
-and the router trusts it less. Before the table changes, `tools/validate-scores.js` predicts each benchmark from the others and
+`data/hand-scores.json`, and marks every score `high`, `medium` or `low` confidence. Copies and versions of a board
+count as one family. A low-confidence score keeps an available hand score when there are too few independent benchmarks.
+With enough benchmarks, the build uses their results even when they disagree. The router gives low-confidence scores less weight.
+`tools/validate-scores.js` predicts each benchmark from the others and
 replays logged outcomes with the old and the new table; the 2026-12-19 build ranks models better than the hand scores did. The
 logged outcomes put one global shift of +0.5 on the built scores. Logged outcomes then move the scores per user.
 
@@ -107,8 +110,8 @@ Specialist task types, checked on 2026-11-17 (no own routing row, because the le
 | writing | [Arena creative writing](https://arena.ai/leaderboard/chat/text/creative-writing) (2026-11-11), [EQ-Bench longform](https://eqbench.com/creative_writing_longform) | Arena: Gemini 4 Argon 1523, Opus 5.5 1517, Sonnet 5.5 1464, GPT-6.1 Sol 1449. EQ longform (LLM judge): Opus 5.5 84.6, Grok 4.7 83.0, GPT-6 Sol 82.8. Neither measures technical docs. |
 | vision | [Arena image-to-webdev](https://arena.ai/leaderboard/code/image-to-webdev) (2026-11-13), [Chartography](https://surgehq.ai/benchmarks/chartography), [MMMU-Pro](https://artificialanalysis.ai/evaluations/mmmu-pro) | Screenshot to code: Opus 5.5 1756, Sonnet 5.5 1745, GPT-6.1 Sol 1694. Charts: Gemini 4 Argon 71.6%, Opus 5.5 66.3%, GPT-6 Sol 53.6%. MMMU-Pro: Argon and Opus 5.5 both 88%. |
 
-No public data: Fable 5.2 for debugging and mechanical work, GPT-6.1 Terra for architecture, Grok Build apart from Grok 4.7,
-and most models for mechanical work.
+In this snapshot, there were gaps for Fable 5.2 in debugging and mechanical work, GPT-6.1 Terra in architecture,
+and most models in mechanical work.
 
 The table follows these numbers and your logged results, so run `quota-boss route` for yours. On 2026-12-26 with an
 Opus 5.5 boss at default effort and spare quota it read:
@@ -171,27 +174,30 @@ work and hands more of it down.
 
 Each gets several models and, where its CLI allows it, a reasoning level. A CLI template takes the level through `{effort}`.
 
-| Provider | Models | Effort | Run on this project's machine? |
+| Provider | Models | Effort | Testing |
 |---|---|---|---|
-| Grok | `grok-4.7` (cost 10, 37.6% on Terminal-Bench 4.0 at xhigh with Grok Build) and `grok-build-0.1` (cost 4.2, no benchmark found) | `--effort` | No, the CLI is not installed. Flags are from xAI's reference. |
-| Google Antigravity | Gemini 4 Argon (cost 10, 64 on the Coding Agent Index), Gemini 4 Hydrogen (cost 1.4, on once `agy models` lists it for your account; Google reports 57% on Terminal-Bench 4.1), Gemini 4 Neon (cost 3.3, paid Pro and Ultra, the same way; Google reports 65.2% on Terminal-Bench 4.1), Gemini 4 Carbon (cost 9.6, Ultra only, the same way; 65.2% on Terminal-Bench 4.0 in Google's table, 63.1% on Vals) Gemini 3.8 Flash (cost 4.9, 19.1% on Terminal-Bench 4.0 from one site) and Claude Sonnet 4.6 (cost 8, own bench: every hidden check until the quota ran out; Claude and GPT-OSS share a third-party quota apart from Gemini) | part of the slug, for example `gemini-4-argon-high`: Argon takes `medium` and `high`, Hydrogen `low` to `xhigh`, Neon and Carbon `low` to `high`; Claude Sonnet 4.6 takes no level | No, the CLI is not installed. Slugs are from Google's headless docs. |
-| Devin | SWE-2 Flash (free), plus SWE-2.1, SWE-2 and Claude Opus 5.5, Claude Sonnet 5.5 and GPT-6.2-Sol through Devin, off by default because only paid plans include them. SWE-2.1 and SWE-2 use Cognition's own numbers (Terminal-Bench 4.1 50.0% and 24.2%); the others reuse the scores of the same model | part of the slug, fixed at `medium` | Yes, the free plan |
+| Grok | `grok-4.7` (cost 10) and `grok-4.6` (cost 5). Grok Build 0.1 is gone. | `--effort` | Not run yet. Flags are from xAI's reference |
+| Google Antigravity | Gemini 4 Hydrogen (default, cost 1.38) and Gemini Helium (cost 0.99) on every plan. Gemini 4 Neon and Carbon on paid Pro and Ultra. Gemini 4 Argon, Gemini 3.8 Flash and Claude Sonnet 4.6 stay off until an Enterprise account lists them. | part of the slug, for example `gemini-4-hydrogen-high`. Hydrogen and Helium take `low` to `xhigh`. Claude Sonnet 4.6 takes no level. | Not run yet. Slugs are from Google's headless docs |
+| Devin | SWE-2 Flash on free accounts. Paid plans include SWE-2 Flash, SWE-2 and SWE-2.1 for free. Other models use the plan quota. SWE-2.1 and SWE-2 use Cognition's Terminal-Bench 4.1 results (50.0% and 24.2%). | part of the slug, fixed at `medium` | Free plan tested |
 | Kiro | Qwen3 Coder Next (free plan credits). [SWE-rebench](https://swe-rebench.com/): 54.4% on tasks of February 2026, 24th of 34. [Artificial Analysis](https://artificialanalysis.ai/models/qwen3-coder-next): Terminal-Bench 2.1 38.2%, 4.1 0%. Rated by our [own bench](BENCHMARKS.md#kiro-qwen3-coder-next-2026-12-30) for small, clear jobs. On paid plans also Claude Opus 5.5, Sonnet 5.6, 5.5, 4.6 and Haiku 5.5, Grok 4.7 and GPT-5.6 Luna, for Enterprise GPT-6 Luna, GPT-6.2 Astra and Fable 5.2, with the scores of the same model and its benchmark cost per task, converted with [Kiro's credit rates](https://kiro.dev/docs/models/) (`policy.routeCost` in `data/benchmarks.json`) | `--effort` for Sonnet 5.5, Sonnet 4.6 and GPT-5.6 Luna, the ones Kiro documents | Yes, the free plan |
-| GitHub Copilot | `auto`, plus `gpt-6.1-sol` and `gpt-6-luna`, which are off by default because they depend on the plan | `--reasoning-effort` on pinned models; `auto` refuses it | Yes, `auto` only |
+| GitHub Copilot | `auto` and rated models listed by the CLI and included in the plan chosen in setup | `--reasoning-effort` on pinned models | `auto` tested |
 
 Costs for Gemini use the prices that apply from 2026-12-01 (Argon) and 2027-01-01 (Flash), when both double.
 
-A test account on a limited Copilot plan rejected every pinned model tried. With `auto`, `--auto-tier intelligence` selected GPT-5.6 Luna,
-and the `efficiency` tier no longer exists. So `copilot-default` is priced like GPT-5.6 Luna but rated lower, because `auto` may pick another model; logged outcomes raise it on better plans.
-Models that only some plans include ship off. For Devin, Kiro, Kilo and Antigravity, Quota Boss asks the CLI what your account offers, at setup, once
-a day and after an update. Models your account lists without a price then go on and the ones it lacks go off, with no switch
-needed. A Devin model shown with a price stays off until you turn it on, because Devin reports no usage that could stop it
-before billing beyond the allowance. Kiro reports its plan and credits, so on a paid Kiro plan every model of the table that the account lists goes on.
-`quota-boss providers models <id>` checks right away and shows which models are routed, which are off and which the table names but
-your account lacks. A manual `quota-boss use <model-id> on|off` always wins. Copilot and JetBrains AI have no list command: turn
-their pinned models on with `quota-boss use <model-id> on` if your plan includes them.
+Quota Boss checks provider listings at setup, daily and after an update. It checks Devin, Kiro, Antigravity,
+Kilo, Grok, Copilot, JetBrains AI through Junie, and free OpenRouter and OpenCode Zen models. For Copilot and
+Junie it uses `copilot help config` and `junie list-models`, then applies the plan chosen in setup.
+Codex discovery only reports models. The separate provisional catalog has its own Codex rules below.
+
+`quota-boss providers models <id>` checks right away and shows which models are routed, off or missing from the
+listing. A manual `quota-boss use <model-id> on|off` takes precedence for regular entries.
 
 ## Catalog
+
+The weekly CI build imports public benchmark results and rebuilds ratings for about 115 models. It signs
+and publishes the ratings with the provisional catalog. Quota Boss checks for both weekly in the background.
+It verifies downloads before applying updated scores and costs. New models with ratings can join from a
+provider listing without a new release. Eligible listings must be less than eight days old.
 
 A new model your CLI lists can get a provisional entry before the next release rates it: scores from public
 benchmarks (at most 7.5), a price and a rated table model it copies everything else from. It runs only when your own CLI
@@ -205,8 +211,9 @@ to the `catalog` branch. It also runs when the entries change on main or is star
 Each publication expires 35 days after its UTC issue date. Once a week Quota Boss also downloads `catalog.json` from the `catalog` branch
 on GitHub, in the background, and uses it only when its Ed25519 signature, dates and sequence check out. The download
 shows your IP address to GitHub; nothing else is sent. Opt out with `quota-boss catalog off` or the environment
-variable `QUOTA_BOSS_NO_CATALOG=1`; then only the shipped entries count. `quota-boss catalog` shows the set in use and
-why each entry is active or not, and `quota-boss catalog refresh` checks right away.
+variable `QUOTA_BOSS_NO_CATALOG=1`. Both switches use the shipped ratings and provisional entries.
+`quota-boss catalog` shows which ratings are in use and why each provisional entry is on or off.
+`quota-boss catalog refresh` checks right away.
 
 ## Sources
 

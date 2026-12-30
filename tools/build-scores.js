@@ -537,6 +537,11 @@ function build(input, { today, sha256, fitMap = false }) {
       if (keptCells.length) models[route].provisional = true;
     }
   }
+  // Plans that bill by token at list price: the cost of their routes is the measured one of the model itself.
+  for (const [route, { pool, cost }] of Object.entries(table.models)) {
+    const listed = cost !== 0 && policy.routeCost?.listPrice?.includes(pool) && listCosts.get(models[route]?.catalog)?.cost;
+    if (listed > 0) models[route].cost = { value: round(listed, 2), from: 'list price', factor: 1 };
+  }
   // The same model through another plan: its cost follows the cost on its own route, so new prices reach both.
   for (const [route, { from, factor }] of Object.entries(policy.routeCost?.factors ?? {})) {
     models[route].cost = { value: round((models[from].cost?.value ?? table.models[from].cost) * factor, 2), from, factor };

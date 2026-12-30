@@ -4,16 +4,23 @@ This format follows Keep a Changelog, and the project uses Semantic Versioning.
 
 ## [Unreleased]
 
-## [0.6.6] - 2026-12-30
+## [0.7.0] - 2026-12-30
 
 ### Added
 
+- Routing scores now follow signed weekly benchmark ratings for about 115 models. Rated models your provider's CLI lists can join the table between releases if your plan includes them. Stop downloads with `quota-boss catalog off` or `QUOTA_BOSS_NO_CATALOG=1`.
 - Opt in to rated models from paid OpenCode accounts. Metered accounts require a monthly USD budget and route when your plans run low or cannot take the job.
 - Kiro (AWS) as a free provider, off by default. It runs Qwen3 Coder Next through the official Kiro CLI on the 50 free credits a month, and Quota Boss books the credits Kiro reports for each run. Kiro may only read and edit files in the working folder: other folders, shell commands, deleting, Git hooks, the web and `.env` files are blocked, and Quota Boss checks after each run what it changed. Kiro counts as a training provider, and its terms do not name use from another tool, so read the note in setup first.
 - Paid Kiro plans are detected. Quota Boss reads the plan, the credits and the reset day from Kiro, turns on the models of that plan (Claude Opus 5.5, Sonnet 5.6 and 5.5, Haiku 5.5, Grok 4.7, GPT-5.6 Luna and more) and routes them by the benchmarks of the same model and by Kiro's credit rates. Credits spent outside Quota Boss count too. Built from Kiro's documentation; only the free plan has been run.
 
 ### Changed
 
+- Benchmark scoring counts copies of the same board once. It uses results from enough independent benchmarks even when they disagree, and limits how far a rating can move in one weekly update.
+- Choose your Copilot plan in setup to set the monthly AI credits, parallel runs and eligible models. Each run gets a credit limit based on its model.
+- Antigravity defaults to Gemini 4 Hydrogen and adds Gemini Helium on every plan. Gemini 4 Neon and Carbon are available on Pro and Ultra. Gemini 4 Argon, Gemini 3.8 Flash and Claude Sonnet 4.6 stay off until an Enterprise account lists them.
+- Devin's free plan runs SWE-2 Flash. Paid plans can also run SWE-2 and SWE-2.1 for free. Other models use the plan quota.
+- Grok 4.6 joins Grok 4.7. Grok Build 0.1 is removed.
+- Metered OpenCode runs stop when reported usage reaches the monthly budget. Turning on a paid OpenRouter account also raises the default free-route limit from 10 to 200 runs a day.
 - When a paid plan offers several models, only the one with the best value for the job gets trial jobs. Before, the strongest one got them, so a plan could spend its most expensive model on trivial work.
 
 ## [0.6.5] - 2026-12-30

@@ -85,6 +85,7 @@
       "reason": "Route id -> multiplier where a vendor plan weighs a model unlike list price. GPT-6.3 Astra: ChatGPT plans count it about 2.3 times cheaper than list (measured 2026-12-16 on Plus), and a run on our effort task used about 1.6 times the quota of GPT-6.2 Sol, while benchmark list cost per task is 2.2 times Sol: 1.6 / 2.2 = 0.73. Not the full 1/2.3, because two Pro users report no discount and our direct quota measurement is the closer evidence."
     },
     "routeCost": {
+      "listPrice": ["copilot", "jetbrains", "devin"],
       "factors": {
         "kiro-claude-opus-5-5": { "from": "claude-opus-5-5", "factor": 1 },
         "kiro-claude-sonnet-5-6": { "from": "claude-sonnet-5-6", "factor": 1.3 },

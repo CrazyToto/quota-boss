@@ -756,7 +756,7 @@
       "pool": "devin",
       "label": "Devin Claude Sonnet 5.5",
       "enabled": false,
-      "cost": 5,
+      "cost": 4.44,
       "cliModel": "claude-sonnet-5-5-medium",
       "scores": {
         "architecture": 8.9,
@@ -780,7 +780,7 @@
       "pool": "devin",
       "label": "Devin GPT-6.2-Sol",
       "enabled": false,
-      "cost": 5,
+      "cost": 1.26,
       "cliModel": "gpt-6-2-sol-medium",
       "scores": {
         "architecture": 8.4,
@@ -1157,7 +1157,7 @@
       "pool": "copilot",
       "label": "Copilot GPT-6.1-Sol",
       "enabled": false,
-      "cost": 5,
+      "cost": 1.74,
       "cliModel": "gpt-6.1-sol",
       "efforts": [
         "low",
@@ -1186,7 +1186,7 @@
       "pool": "copilot",
       "label": "Copilot GPT-6-Luna",
       "enabled": false,
-      "cost": 0.32,
+      "cost": 0.38,
       "cliModel": "gpt-6-luna",
       "efforts": [
         "low",
@@ -1489,7 +1489,7 @@
     "jetbrains-gpt-6-luna": {
       "pool": "jetbrains",
       "label": "JetBrains GPT-6-Luna",
-      "cost": 0.32,
+      "cost": 0.38,
       "cliModel": "gpt-6-luna",
       "efforts": [
         "low",
@@ -1519,7 +1519,7 @@
       "pool": "jetbrains",
       "label": "JetBrains GPT-6.2-Sol",
       "enabled": false,
-      "cost": 5,
+      "cost": 1.26,
       "cliModel": "gpt-6.2-sol",
       "efforts": [
         "low",
@@ -1548,7 +1548,7 @@
       "pool": "jetbrains",
       "label": "JetBrains Sonnet 5.5",
       "enabled": false,
-      "cost": 5,
+      "cost": 4.44,
       "cliModel": "claude-sonnet-5-5",
       "efforts": [
         "low",

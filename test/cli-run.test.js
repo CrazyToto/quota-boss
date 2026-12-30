@@ -102,7 +102,7 @@ test('metered OpenCode runs book all steps even when they fail and stop at budge
   assert.equal(result.code, 1);
   assert.match(result.report, /\$1\.0000[\s\S]*partial answer/);
   assert.doesNotMatch(result.report, /step_finish/);
-  assert.deepEqual(records.usage.map(item => item.slice(0, 3)), [['trial', 1, 'usd']]);
+  assert.deepEqual(records.usage.map(item => item.slice(0, 3)), [['trial', 0.25, 'usd'], ['trial', 0.75, 'usd']]);
   assert.ok(records.spawns[0].args.includes('--variant'));
   await blocked;
   assert.equal(records.spawns.length, 1);
@@ -1272,12 +1272,48 @@ test('an OpenCode run stops at the step that uses up the budget and books it, bu
   const over = await go([step(0.2, 'tool-calls'), step(0.4, 'tool-calls')], 0.5);
   assert.equal(over.result.code, 1);
   assert.match(over.result.report, /monthly OpenCode budget is used up/);
-  assert.deepEqual(over.records.usage.map(item => item.slice(0, 3)), [['trial', 0.6000000000000001, 'usd']]);
+  assert.deepEqual(over.records.usage.map(item => item.slice(0, 3)), [['trial', 0.2, 'usd'], ['trial', 0.4, 'usd']]);
   const last = await go([step(0.2, 'tool-calls'), step(0.4, 'stop')], 0.5);
   assert.equal(last.result.code, 0, 'a finished run is paid for and keeps its result');
   const reader = runner.openCodeReader(null, 1);
   reader.push(step(0.9, 'tool-calls') + '\n'); assert.equal(reader.over(), false);
-  reader.push(step(0.1, 'tool-calls') + '\n'); assert.equal(reader.over(), true);
+  reader.push(step(0.1, 'tool-calls') + '\n'); assert.equal(reader.over(), 'budget');
+
+  // Steps without a cost: a limited run stops at the first one, a flat plan has nothing to watch.
+  const blind = openCodeLine('step_finish', { reason: 'tool-calls' });
+  const unmeasured = await go([blind, step(0.1, 'stop')], 0);
+  assert.equal(unmeasured.result.code, 1);
+  assert.match(unmeasured.result.report, /reported no cost for a step/);
+  assert.deepEqual(unmeasured.records.usage[0].slice(0, 3), ['trial', 0.25, 'usd']);
+  assert.equal((await go([openCodeLine('step_finish', { reason: 'stop' })], 0)).result.code, 0);
+  const flat = runner.openCodeReader(null);
+  flat.push((blind + '\n').repeat(3));
+  assert.equal(flat.over(), false);
+  assert.equal(flat.end().usd, 0.75);
+});
+
+test('each metered step is booked while the run goes on, and a busy journal gets it later', async t => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'quota-boss-opencode-book-'));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const { deps } = harness({}, openCodeConfig());
+  deps.getPaths = () => ({ quotaBossHome: home });
+  deps.readProviderLimits = () => ({ trial: { windows: { monthly: { used_percent: 0, counted: 0 } } } });
+  const child = new EventEmitter();
+  child.pid = 4242; child.stdout = new PassThrough(); child.stderr = new PassThrough();
+  deps.spawn = () => child;
+  const booked = []; let busy = false;
+  deps.appendUsage = (id, usd) => { if (busy) throw new Error('Usage journal is busy; retry.'); booked.push(usd); };
+  const tick = () => new Promise(resolve => setImmediate(resolve));
+  const step = (cost, reason) => child.stdout.write(openCodeLine('step_finish', { cost, reason }) + '\n');
+  const running = runner.run(['--provider', 'trial', '--model', 'tiny', '--effort', 'high'], deps);
+  await tick(); step(0.125, 'tool-calls'); await tick();
+  assert.deepEqual(booked, [0.125], 'in the journal before the run ends');
+  busy = true; step(0.25, 'tool-calls'); await tick();
+  assert.deepEqual(booked, [0.125]);
+  busy = false; step(0.125, 'stop'); await tick();
+  assert.deepEqual(booked, [0.125, 0.375]);
+  child.emit('close', 0); await running;
+  assert.deepEqual(booked, [0.125, 0.375], 'nothing twice');
 });
 
 test('Copilot gets a credit limit that fits the model, at most a fifth of the month', () => {

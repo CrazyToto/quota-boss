@@ -112,17 +112,22 @@ nothing, and routing skips them by itself when they are spent.
 
 ## Model discovery and catalog
 
-`quota-boss providers models <id>` compares the account listing with the table for `devin`, `kiro`, `antigravity`, `kilo-free` or `codex`.
+`quota-boss providers models <id>` compares the CLI listing with the table. It supports Devin, Kiro, Antigravity,
+Kilo, Codex, Grok, Copilot, JetBrains AI through Junie, and the free OpenRouter and OpenCode Zen routes.
 Discovery runs at setup, after updates and daily in the background. Manual switches take precedence.
-Codex discovery reports models without changing the shipped model switches. Kilo counts only models marked free.
+An eligible listed model joins the table when it has a benchmark rating. For Copilot and Junie, the plan you
+choose in setup determines which listed models count. Codex discovery only reports models. Kilo and the free
+OpenCode routes count only models marked free.
 
 The weekly signed catalog can add provisional models between releases. Each uses a rated template from the same pool
 and catalog scores capped at 7.5. Confidence is low. Only normal and trivial jobs can be delegated to these models.
 Codex entries must appear in the visible Codex model cache. Kilo entries must end in `:free` and appear as included
 in a CLI listing less than eight days old. The provider must be on.
 
-`quota-boss catalog` shows why each entry is on or off. Use `quota-boss catalog refresh` to check now.
-`quota-boss catalog off` or `QUOTA_BOSS_NO_CATALOG=1` keeps only shipped entries. `quota-boss catalog on` enables downloads again.
+The weekly catalog check also downloads signed benchmark ratings. The routing table uses them automatically.
+`quota-boss catalog` shows which ratings are in use and why each provisional entry is on or off.
+Use `quota-boss catalog refresh` to check now. Use `quota-boss catalog off` or `QUOTA_BOSS_NO_CATALOG=1` to
+use the shipped ratings and provisional entries. `quota-boss catalog on` enables downloads again when the variable is unset.
 Use `quota-boss use <id> off` to disable one entry.
 
 ## Installing provider CLIs
@@ -152,21 +157,39 @@ every provider it showed as answered.
 | gemini-media | Google's Gemini API CLI install script | no | none |
 | junie (junie-lite, jetbrains) | JetBrains' install script | no | Windows: a saved login in the folder `~/.junie/dpapi_credentials`; elsewhere none |
 
-Copilot defaults to 2 parallel CLI runs; set `maxParallel` to 4 on Pro/Pro+ or 8 on Max. Its monthly budget is 200 AI
-credits (the Student plan); set `quota.windows.monthly.budget` to 1500 on Pro, 7000 on Pro+ or 20000 on Max.
+Choose your Copilot plan in setup. It sets the monthly AI credits and parallel CLI runs.
+
+| Plan | Monthly AI credits | Parallel runs |
+|---|---:|---:|
+| Free or Student | 200 | 2 |
+| Pro | 1,500 | 4 |
+| Pro+ | 7,000 | 4 |
+| Max | 20,000 | 8 |
+| Business | 1,900 | 4 |
+| Enterprise | 3,900 | 4 |
+
+Pro excludes Claude Opus and Fable, GPT Sol and Astra, and Gemini 4 Carbon and Neon. New models on Pro need a
+release that adds them to the plan list. On larger plans, supported listed models can join when they have ratings.
 
 Install commands live in `scripts/tools.js`, not in `providers.json`, so a config file can never supply one. npm and uv are
 pinned to the public registries, and environment overrides for them are removed before they start.
 
 ## Paid accounts through OpenCode
 
-`quota-boss accounts` lists accounts OpenCode reports with an API credential and eligible models. Your key stays in OpenCode. OAuth accounts, GitHub Copilot and free-only offers are excluded. Setup and interactive settings show the accounts found on this machine.
+`quota-boss accounts` lists existing accounts OpenCode reports with an API credential and eligible models. Each
+starts off and your key stays in OpenCode. OAuth accounts, GitHub Copilot and free-only offers are excluded.
+Keys that may belong to a free tier appear in this list with a paid-credit note. Quota Boss never suggests turning
+them on. Setup and interactive settings show confirmed paid options and accounts you already switched on.
 
 - Turn on a flat plan with `quota-boss accounts <id> on`. Rated models on that plan use its listed prices for routing, with benchmark list prices as a fallback.
 - Turn on a per-token account with `quota-boss accounts <id> <usd> monthly`. Set a budget from 1 to 10000 USD. OpenRouter and OpenCode Zen are for accounts with paid credit. A key alone is insufficient.
 - Turn off either kind with `quota-boss accounts <id> off`.
 
-Metered accounts enter the routing table when the best usable prepaid option is running low or no prepaid option qualifies for the job. Quota Boss sums the cost OpenCode reports for every step, including failed runs. It estimates from token counts when cost is missing and uses $0.25 when neither is available. The budget counts Quota Boss runs in the current UTC calendar month. A run can cross the budget, and new runs stop at the limit even when you select a model explicitly.
+Metered accounts enter the routing table when the best usable prepaid option is running low or no prepaid option
+qualifies for the job. Quota Boss sums the cost OpenCode reports for every step, including failed runs. It estimates
+from token counts when cost is missing. When neither is available, it books $0.25 for the step and stops the run, because
+the budget can no longer be watched. The budget counts Quota Boss runs in the current UTC calendar month. Each step is
+booked at once. When a step uses up the budget, Quota Boss stops the run before another step. The billed step can take spending over the budget. New runs are blocked at the limit, including explicit model picks.
 
 ## Adding any API
 
@@ -198,7 +221,8 @@ five minutes on Windows for its saved login. The CLI's "Cannot find authorizatio
   account default model uses paid credits.
   Setup turns it on by default unless you turned it off before (`quota-boss use junie-lite off`).
 - **jetbrains** uses a JetBrains AI Pro or Ultimate plan, which is included for verified GitHub Education students.
-  Models are chosen with `--model`; only `jetbrains-gpt-6-luna` is on by default.
+  Models are chosen with `--model`. Only `jetbrains-gpt-6-luna` ships on. With a paid plan chosen in setup,
+  rated models from `junie list-models` can join the table.
 - Junie runs with `--output-format=json` and `--skip-update-check`. cli-run adds `--json-output-file` with a private
   temp file, which it reads and deletes: request errors appear only there (stdout shows the readable answer). A refused
   license (code 492, "Untrusted license") counts as unavailable, a limit as limited, and the report line shows the
@@ -210,11 +234,10 @@ five minutes on Windows for its saved login. The CLI's "Cannot find authorizatio
 
 Devin runs Cognition's official [Devin CLI](https://docs.devin.ai/cli) in print mode (`devin -p`), by default with
 `--model swe-2-flash-medium`, which `devin models list` shows without a price. The other Devin models ship off and
-follow your plan by themselves: at setup, once a day and after an update, Quota Boss reads the Plan line of
-`devin auth status` (nothing else from it) and the models list. Included models go on and missing models go off.
-SWE-2 requires a detected paid plan even when listed without a price. A model shown with a price stays off on every plan: Devin reports no usage,
-so Quota Boss cannot stop it before use beyond the plan's allowance gets billed. Turn one on yourself with
-`quota-boss use <model-id> on` if your plan covers it. `quota-boss providers models devin` checks right away and shows
+follow your plan. At setup, once a day and after an update, Quota Boss reads the Plan line of
+`devin auth status` and the models list. A free account runs SWE-2 Flash only. On paid plans, listed SWE-2 Flash,
+SWE-2 and SWE-2.1 are free. Other listed models use the plan quota. If you bought extra usage at Devin, they can also
+spend that, and Quota Boss cannot see it. `quota-boss providers models devin` checks right away and shows
 the result. A manual `quota-boss use <model-id> on|off` always wins. `--permission-mode accept-edits` lets it edit files; it refuses shell commands in print mode, so it
 cannot run tests itself and the boss's check matters more. `--respect-workspace-trust false` skips the trust prompt
 that print mode cannot show. It prints plain text with no usage, and there is no CLI quota command (only `/usage` in
@@ -284,7 +307,9 @@ editors.
   turned it off at Google, set `"antigravity": { "trainsOnData": false }` in `~/.claude/quota-boss/config/providers.json`.
 - It stays off until you turn it on.
 
-Once you turn it on, its models follow `agy models` the same way: a model in the list goes on and one your account lacks goes off.
+Once you turn it on, the default is Gemini 4 Hydrogen. Hydrogen and Gemini Helium are available on every plan.
+Gemini 4 Neon and Carbon are available on paid Pro and Ultra. Gemini 4 Argon, Gemini 3.8 Flash and Claude Sonnet 4.6
+are Enterprise only and stay off until `agy models` lists them for your account.
 
 ## Security
 
@@ -347,15 +372,18 @@ get an account suspended. This is a summary from December 2026, not legal advice
   activity. Do not use an account you cannot lose.
 - **GitHub Copilot** uses AI credits. Each worker run gets its own session id. Quota Boss reads the credits from
   `~/.copilot/session-state/<id>/events.jsonl`. Copilot used outside Quota Boss is not counted.
-  The preset passes `--max-ai-credits 30` and `--disable-builtin-mcps`.
+  The preset passes `--disable-builtin-mcps`. The runner sets `--max-ai-credits` from the model's routing cost.
+  The default limit is 40 times that cost, capped at one fifth of the monthly budget, with a minimum of 30 credits.
 - **ChatGPT through Codex** documents `codex exec` for scripts, and it reuses your saved login. OpenAI recommends an API
   key for automation and [says not to use a ChatGPT login in CI for public or open-source repositories](https://learn.chatgpt.com/docs/non-interactive-mode).
   Use that login on your own machine only, never on a CI runner.
-- **OpenCode Zen** needs no key. Quota Boss offers only DeepSeek V4.1 Flash, whose provider, [according to OpenCode](https://opencode.ai/docs/zen/),
-  keeps no data and does not train on it. It is free for a limited time.
+- **OpenCode Zen** needs no key for its free preset. It starts with DeepSeek V4.1 Flash, whose provider, [according to OpenCode](https://opencode.ai/docs/zen/),
+  keeps no data and does not train on it. It is free for a limited time. Other rated free models can join from the OpenCode list.
 - **[OpenCode Go](https://opencode.ai/docs/go/)** is a paid OpenCode plan. Sign in with an API key in OpenCode, then run
   `quota-boss accounts opencode-go on` to use the rated models. Check Extra Usage in the console before routing work.
-- **OpenRouter Free** uses Flint v1.1 and also offers Nemotron Ultra. The local counter budgets 10 runs a day (Cohere: 200 runs for 1,000 calls a month).
+- **OpenRouter Free** starts with Flint v1.1 and also offers Nemotron Ultra. Other rated free models can join from the
+  OpenCode list. The local counter defaults to 10 runs a day and rises to 200 when you turn on a paid OpenRouter
+  account through `quota-boss accounts`. A daily limit you set yourself takes precedence.
   When OpenRouter answers "free-models-per-day" anyway, the route pauses until 00:00 UTC.
 - **Other free API offers** are off until you add them. Each shows its limit and warning first. Gemini's unpaid tier
   is not used to train for users in the EEA, UK or Switzerland. Elsewhere Google may use content to improve products

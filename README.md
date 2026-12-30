@@ -104,7 +104,8 @@ In your terminal:
 | `quota-boss doctor` | Check the installation and list each problem with its fix |
 | `quota-boss savings` | Estimate savings across all projects. Add `--project` for this one |
 | `quota-boss handoff continue codex` | Print the first message to send in Codex from a saved handoff |
-| `quota-boss catalog` | Show provisional models and why each is on or off |
+| `quota-boss catalog` | Show which benchmark ratings are in use and why provisional models are on or off |
+| `quota-boss accounts` | List existing OpenCode accounts and show which are on |
 | `quota-boss route --explain implementation normal` | Show every candidate model with its numbers and why it won or lost |
 | `quota-boss use <provider\|model> on\|off` | Choose which subscriptions and models may get work |
 | `quota-boss settings` | Show all settings, what each does and the command that changes it |
@@ -158,6 +159,9 @@ utility = P(success) ^ alpha(tier, profile) / (job cost × quota price + relay c
 The full algorithm is in [docs/ROUTING.md](docs/ROUTING.md). Model scores, prices and their sources are in
 [docs/MODELS.md](docs/MODELS.md).
 
+Weekly benchmark ratings update the scores automatically. When your provider's CLI lists an eligible model with a
+rating, it can join the routing table between releases.
+
 ## Does it pay off?
 
 Quota Boss hands down the work your expensive model does not need to do, and keeps the work where handing it over
@@ -186,13 +190,14 @@ in [bench/](https://github.com/CrazyToto/quota-boss/blob/main/bench/README.md), 
 | Research | Perplexity Pro | The boss writes the prompt and copies it to your clipboard; you paste the answer back with `/pplx-result` |
 | Free CLI offers | Junie Lite, Devin, Kiro, Kilo, Gemini media | Junie Lite is preselected in setup. Devin starts with SWE-2 Flash on free accounts. Kiro runs Qwen3 Coder Next on its 50 free credits a month, and on a paid plan also Claude, GPT and Grok models. Gemini media (Google's `gemini-api` CLI) is the route for video, audio and YouTube links |
 | Free API offers | OpenCode Zen, OpenRouter, Cloudflare, Cohere, Gemini, NVIDIA, Z.ai | Off until you choose them; each shows its limit and data warning first |
+| Paid OpenCode accounts | OpenCode Go, OpenRouter with paid credit | Off until you choose them. Accounts that bill per token need a monthly budget |
 | Local models | Ollama | `/boss-local` |
 | Anything else | Any API with a key | `/boss-add-api` |
 
-Claude, ChatGPT / Codex, Junie Lite, Devin and Kiro are tested end to end. Copilot, Grok, Antigravity and JetBrains AI are
-built from their official documentation and stay off until you turn them on; Grok has not been run by the maintainer
-yet, and Antigravity gets no work until you allow training providers. A paid one gets work only after its self-test
-passes on your machine (setup runs it for you); a free one starts with small jobs and earns more with each verified pass.
+Claude, ChatGPT / Codex, Junie Lite, Devin and Kiro are tested end to end, the last two on their free plans. Copilot, Grok,
+Antigravity, JetBrains AI and the paid OpenCode accounts are built from their official documentation and stay off until you
+turn them on. Antigravity also needs permission to use training providers. A paid provider gets work after its self-test
+passes on your machine; setup runs it for you. A free one starts with small jobs and earns more with each verified pass.
 
 Free offers can take simple work instead of your paid quota. Some of them train on what you send, so those stay off
 unless you allow them globally or for a project. Details are in [docs/PROVIDERS.md](docs/PROVIDERS.md).
@@ -204,8 +209,9 @@ unless you allow them globally or for a project. Details are in [docs/PROVIDERS.
 ## Safety and privacy
 
 - **No credentials.** Quota Boss never reads keys, tokens or cookies. API keys stay in OpenCode.
-- **No dependencies.** Plain Node.js; the package pulls in no other npm packages. By default Quota Boss checks the [signed model catalog](docs/MODELS.md#catalog)
-  on GitHub weekly. `quota-boss catalog off` stops the download.
+- **No dependencies.** Plain Node.js; the package pulls in no other npm packages. Quota Boss checks GitHub weekly for
+  [signed benchmark ratings and provisional models](docs/MODELS.md#catalog). Use `quota-boss catalog off` or
+  `QUOTA_BOSS_NO_CATALOG=1` to stop the downloads.
 - **Opt-in, never from a repository.** Settings live in your home folder and count for all projects unless you add
   `--project`. A cloned repository cannot turn boss mode on or give consent to send data to a provider that trains on it.
 - **Reversible.** The installer backs up your settings and removes exactly what it added.
@@ -260,7 +266,7 @@ and routes around it.
 ## Contributing
 
 Contributions are welcome; start with [CONTRIBUTING.md](https://github.com/CrazyToto/quota-boss/blob/main/CONTRIBUTING.md). The most useful one needs no code: if you
-have a plan the maintainer lacks (Grok, JetBrains AI, Antigravity, a paid Copilot plan), run
+use Grok, JetBrains AI, Antigravity or a paid Copilot plan, run
 `quota-boss providers report <id>` and attach the file it writes to the issue it opens. Those numbers go into the
 shipped routing table for everyone. Better model scores, a worker for another CLI and routing experiments with tests
 are welcome too.
